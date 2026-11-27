@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Pipeline (Focus)</title>
+<!-- Mockup only. The app bundles these fonts from Fontsource instead of loading them online. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="../shared.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="word"><b>Accountable</b><i>Your customers and sales, in one place</i></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="search" id="search">Search</div>
+</header>
+<main style="max-width:none">
+  <div class="phead">
+    <div><h1>Pipeline</h1><div class="sub">Drag a deal to change its stage. Drop it on Won or Lost to close it.</div></div>
+    <div class="track">
+      <div class="figs2">
+        <div><div class="label">Open deals</div><div class="mono">55</div></div>
+        <div><div class="label">Open value</div><div class="mono">US$1.9M</div></div>
+        <div><div class="label">Expected revenue</div><div class="mono">US$782K</div></div>
+      </div>
+      <div class="trackbar" id="trackbar" role="img" aria-label="Share of open value by stage"></div>
+    </div>
+  </div>
+  <section class="board" id="board"></section>
+</main>
+<script>
+$("#nav").innerHTML = [["dashboard","Dashboard"],["org","Organizations"],["contacts","Contacts"],["deals","Deals"],["pipeline","Pipeline",1]]
+  .map(([i,t,on]) => `<a class="${on?"on":""}">${icon(i)}${t}</a>`).join("");
+$("#search").insertAdjacentHTML("afterbegin", icon("search"));
+$("#search").insertAdjacentHTML("afterend", `<button class="btn">${icon("plus")}Add deal</button>`);
+const open = MOCK.stages.slice(0, 4), openTotal = open.reduce((a, s) => a + s.valueK, 0);
+$("#trackbar").innerHTML = open.map(s => `<i style="flex:${s.valueK};background:${s.color}" title="${s.name}"></i>`).join("");
+
+const ring = (p, color) => {
+  const r = 15, c = 2 * Math.PI * r;
+  return `<div class="ring"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><circle cx="19" cy="19" r="${r}" fill="none" stroke="#E3EAEC" stroke-width="4"/>
+    <circle cx="19" cy="19" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 19 19)"/></svg><span class="mono">${p}%</span></div>`;
+};
+const card = (c, s, extra = "") => `<div class="card ${extra}">
+  <div class="n">${c.name}</div>${ring(s.prob, s.key === "lost" ? "#8AA1A8" : s.color)}<div class="o">${c.org}</div>
+  <div class="foot"><span class="v mono">${fmt.usd(c.value)}</span>
+    ${c.late ? `<span class="mono late">${c.close}</span><span class="pill late">Late</span>` : `<span class="mono">${c.close}</span>`}
+    <span class="who">${c.who}</span></div></div>`;
+$("#board").innerHTML = MOCK.stages.map(s => {
+  const isOpen = s.prob > 0 && s.prob < 100;
+  let cards = MOCK.cards[s.key].map(c => card(c, s));
+  if (s.key === "won") cards.unshift('<div class="slot"></div>');
+  if (s.key === "negotiation") cards[0] = card(MOCK.cards.negotiation[0], s, "drag");
+  return `<div class="col ${isOpen ? "" : "closed"}">
+    <div class="chead">
+      <div class="a"><span class="sdot" style="background:${s.color}"></span>${s.name}<span class="c mono">${s.count}</span><span class="add">${icon("plus")}</span></div>
+      <div class="b"><span class="mono">${fmt.k(s.valueK)}</span>${isOpen ? `<span>Expected <span class="mono">${fmt.k(Math.round(s.valueK * s.prob / 100))}</span></span>` : `<span>Closed</span>`}</div>
+    </div>${cards.join("")}</div>`;
+}).join("");
+</script>
+</body>
+</html>

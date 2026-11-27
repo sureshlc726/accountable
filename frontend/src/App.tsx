@@ -1,0 +1,59 @@
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { Toaster } from "sonner";
+import { MetaProvider } from "./api/meta";
+import { AppShell } from "./components/AppShell";
+import { LoadingPanel } from "./components/Display";
+import { NotFound } from "./components/NotFound";
+import { ContactPage } from "./features/contacts/ContactPage";
+import { ContactsPage } from "./features/contacts/ContactsPage";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { DealPage } from "./features/deals/DealPage";
+import { DealsPage } from "./features/deals/DealsPage";
+import { OrganizationPage } from "./features/organizations/OrganizationPage";
+import { OrganizationsPage } from "./features/organizations/OrganizationsPage";
+import { PipelinePage } from "./features/pipeline/PipelinePage";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <AppShell />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: "organizations", element: <OrganizationsPage /> },
+      { path: "organizations/:id", element: <OrganizationPage /> },
+      { path: "contacts", element: <ContactsPage /> },
+      { path: "contacts/:id", element: <ContactPage /> },
+      { path: "deals", element: <DealsPage /> },
+      { path: "deals/:id", element: <DealPage /> },
+      { path: "pipeline", element: <PipelinePage /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
+export function makeQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 0 },
+      mutations: { retry: 0 },
+    },
+  });
+}
+
+const queryClient = makeQueryClient();
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Tooltip.Provider delayDuration={300}>
+        <MetaProvider fallback={<div style={{ padding: 24 }}><LoadingPanel rows={4} /></div>}>
+          <RouterProvider router={router} />
+        </MetaProvider>
+        <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
+      </Tooltip.Provider>
+    </QueryClientProvider>
+  );
+}

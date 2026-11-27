@@ -21,6 +21,6 @@ Testing will cover:
 
 1. Unit tests for the frontend, using Vitest
 2. Unit tests for the backend, using pytest
-3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
+3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with Playwright's own Chromium, which the tests install if it's missing. They start the app themselves, so `npm test` needs nothing else running. `npm run test:e2e:chrome` runs the same tests in the installed Google Chrome.
 
 The tests use a database of their own, so running them never changes your data.

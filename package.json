@@ -1,0 +1,24 @@
+{
+  "name": "accountable",
+  "private": true,
+  "description": "Accountable: a sales CRM that grows into a Business OS",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "node scripts/seed.mjs",
+    "gen:api": "node scripts/gen-api.mjs",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm run test -w frontend",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:chrome": "playwright test --project=chrome"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

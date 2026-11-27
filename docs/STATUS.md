@@ -1,1 +1,166 @@
-The project has not yet started.
+The MVP is being built from `docs/plan.md`, phase by phase. See Progress below.
+
+## How to run Accountable
+
+### Install two things, once
+
+1. **Node.js 24 or later** (the current LTS is best): download it from https://nodejs.org and run the installer. On a Mac with Homebrew, `brew install node` also works.
+2. **uv**, which runs the Python backend:
+   - Mac or Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+   Open a new terminal afterwards so it's on your path.
+
+You don't need to install Python. uv downloads Python 3.12 the first time.
+
+### The commands
+
+Run them from the repo's folder:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts Accountable and opens it in your browser at http://localhost:5173. The first run installs everything it needs, which takes a few minutes and needs the internet. After that, no internet is needed. Ctrl+C stops it |
+| `npm run seed` | Replaces all data with fresh sample data, dated from today. It works while the app is running: refresh the browser afterwards |
+| `npm test` | Runs every test: backend (pytest), frontend (type check and Vitest), then end-to-end (Playwright's own Chromium, several at once). About 30 seconds. It fails if any test fails, and never touches your data. The first run downloads Chromium, which needs the internet once |
+| `npm run test:e2e:chrome` | The end-to-end tests in the installed Google Chrome instead. On a laptop where company policy adds extensions to Chrome, it takes several minutes |
+
+- **Ports:** the backend runs on port 8000 and the frontend on 5173. The end-to-end tests use ports from 8101 and from 5201, one pair per worker, so they can run while the app is open.
+- **Your data** lives in `data/accountable.db`. Delete that file to start again with fresh sample data.
+
+### For developers
+
+- **API types:** after changing any backend route or schema, run `npm run gen:api` to regenerate `frontend/src/api/openapi.json` and `schema.d.ts`, and commit both. `npm test` fails if they're out of date.
+- **Database migrations:** after changing a table in `backend/crm/<module>/tables.py`:
+  1. Run `uv run alembic revision --autogenerate -m "what changed"`.
+  2. Read the new file in `backend/migrations/versions/` and fix it by hand.
+  3. Run `uv run pytest backend/tests/test_migrations.py`.
+
+  The app applies new migrations by itself the next time it starts.
+- **Opening the browser:** set `ACCOUNTABLE_NO_OPEN=1` to stop `npm run dev` from opening a browser tab.
+- **How the end-to-end tests run:**
+  - Global setup runs `uv sync` and builds the frontend once.
+  - The tests then run in parallel. Each Playwright worker starts its own backend (port 8101+n, database `data/e2e-n.db`) and its own `vite preview` of the build (port 5201+n). See `e2e/servers.ts`.
+  - Before each test, the worker's data is reset with the seed command.
+  - The day is fixed at 27 Nov 2026 (`ACCOUNTABLE_TODAY`), in UTC.
+  - A test fails on any console error or warning, and on any request that leaves the computer.
+- **npm registry:** `package-lock.json` resolves every package from `https://registry.npmjs.org/`. If your npm uses a private mirror, it still installs through it, but an `npm install` that changes packages can write the mirror's address into the lockfile. Put those URLs back to `https://registry.npmjs.org/` before committing.
+- **Workers:** half the CPU cores, at most one per 3 GB of memory. The cap is 8 for Chromium and 3 for `test:e2e:chrome`. `ACCOUNTABLE_E2E_WORKERS` overrides it.
+- **Where the build differs from `docs/plan.md`:**
+  - **Production build for e2e:** the end-to-end tests use a production build, not the dev server. A fresh browser per test made the dev server's hundreds of files too slow.
+  - **No fixed browser clock:** the browser's clock isn't fixed in e2e. The app never reads it, because "today" always comes from `/api/meta`.
+  - **CSS tooltips:** row tooltips are CSS-only, not Radix, to keep tables fast.
+  - **`meta.tsx`:** the plan's `api/meta.ts` is `api/meta.tsx`, because it holds a React provider.
+
+## Known issues and ideas
+
+- **Windows and Linux are untested.** `npm run dev` and `npm test` have only been run on a Mac. `scripts/dev.mjs` uses plain Node, with `npm.cmd` and `taskkill` on Windows, but nobody has tried it there yet.
+- **Why the end-to-end tests were slow:** a managed Chrome extension on the development laptop applies to every Chrome profile, including Playwright's.
+  - **Measured on the same pages:** the managed Chrome took 4 to 15 seconds per page; Playwright's own Chromium took 100 to 180ms.
+  - **What changed:** the tests run in parallel, each worker with its own servers and database, and `npm test` uses Playwright's Chromium.
+  - **Chrome:** `npm run test:e2e:chrome` still runs them in Chrome. That takes several minutes on this laptop; on a machine without that extension, Chrome is fast as well.
+- **Deprecation warning:** pytest shows a Starlette warning asking for `httpx2` in place of `httpx`. Swapping it was blocked by the permission check, since the package name couldn't be confirmed. Check `httpx2` before switching.
+
+## Progress
+
+- 2026-11-27: Intent clarified with the product owner and `docs/intent.md` updated (delete rules, required fields, stage probabilities, close date on Won/Lost, pipeline columns, timelines, dashboard windows, setup, sample data volume and dates). No code yet.
+- 2026-11-27: `docs/spec.md` written: requirements with IDs, design (architecture, libraries, data model, API, brand tokens, screens) and verification plan. 14 concerns listed at the top with proposed answers, awaiting the product owner's confirmation. No code yet.
+- 2026-11-27: Product owner confirmed every proposed answer to the concerns in `docs/spec.md`. The spec is ready to build from.
+- 2026-11-27: Three dashboard and pipeline mockups added in `docs/mockups/` (1-classic, 2-focus, 3-command), each with an HTML page and a Playwright screenshot per screen. A design still has to be chosen.
+- 2026-11-27: Design chosen: the Focus top bar and dashboard with the Command board, plus a Raspberry tint on late cards. It's in `docs/mockups/final/` with screenshots, and `docs/spec.md` is updated to match: R-DASH-1, R-PIPE-1, -2, -5 and -6, the new R-PIPE-8, and sections 2.5 and 2.6.
+- 2026-11-27: `docs/plan.md` written: files that change, eight phases (0–7), risks and the tests that prove the work. No code yet.
+- 2026-11-27: Structure revised for the long term, in `docs/spec.md` (§2.1–2.4, §2.7, §2.8, §3, R-RUN-2/3, concern 8) and `docs/plan.md`:
+  - Alembic migrations from the first table.
+  - The backend is grouped by business area, under `core/` and `crm/<module>/`.
+  - The frontend's API types are generated from OpenAPI, and stages and today come from `GET /api/meta`.
+  - Timestamps are stored in UTC.
+  - No reset route in the app: the e2e tests reset with the seed command.
+- 2026-11-27: **Phase 0 done.**
+  - **What's in place:**
+    - the npm workspace and Python project,
+    - `npm run dev`, which installs what's missing, starts both servers once the backend answers, prefixes their output, and stops both on Ctrl+C,
+    - the `core/` plumbing: settings, clock, database, UTC column type, errors and migrations,
+    - API type generation, with a test that fails when the types are out of date,
+    - Vitest, pytest, and Playwright on Chrome, with fixtures that reseed, fail on console problems and block outside requests.
+  - **Tests:** `npm test` passes.
+  - **Not done:** `npm run dev` was checked on a Mac only.
+- 2026-11-27: **Phase 1 done.**
+  - **What's in place:**
+    - the CRM modules (organizations, contacts, deals, activities), each with tables, schemas, service, router and tests,
+    - the initial Alembic migration, edited by hand,
+    - timelines and `GET /api/meta`,
+    - errors returned as `{"detail", "fields"}`,
+    - regenerated API types.
+  - **Tests:** 72 backend tests pass.
+- 2026-11-27: **Phase 2 done.**
+  - **What's in place:** the seed (40 organizations, 150 contacts, 120 deals, 282 stage changes and 428 activities, dated from today with a fixed random seed) and the `crm/dashboard` module.
+  - **Checked by hand:** `npm run seed` while `npm run dev` was running.
+  - **Tests:** 89 backend tests pass.
+- 2026-11-27: **Phase 3 done.**
+  - **What's in place:**
+    - brand tokens and bundled fonts,
+    - the Focus top bar, routes and the "Page not found" page,
+    - the typed client with plain error messages, and `/api/meta` loaded at start,
+    - shared components: table, dialogs, delete confirmation, picker, pills.
+- 2026-11-27: **Phase 4 done.**
+  - **What's in place:**
+    - tables, record pages and forms for organizations, contacts and deals,
+    - timelines with logging, editing, marking done and deleting activities.
+  - **Found by the end-to-end tests:**
+    - Each test's fresh browser loads hundreds of files from the dev server, which was slow, so the tests serve a production build (`npm run serve:e2e`).
+    - Table re-renders were slow, so table columns are kept stable between renders and row tooltips are CSS-only.
+    - A delete was refetching the deleted record's own queries, which answered 404, so deletes no longer refetch them.
+  - **Tests:** 34 Vitest tests and 14 end-to-end tests pass.
+  - **Note:** Chrome on this laptop runs about 3 times slower than normal, because of the managed setup and battery power. The e2e timeouts are generous for that reason.
+- 2026-11-27: **Phase 5 done.**
+  - **What's in place:** the pipeline board.
+    - Tinted stage headers, "Add deal" in each column, compact cards, and the Open value, Expected revenue, Open deals and Late chips.
+    - Late cards tinted Raspberry (R-PIPE-8).
+    - Drag and drop with dnd-kit, by mouse and by keyboard: up and down within a column, left and right across columns.
+    - The board updates at once; the move is then saved, and put back with a message if saving fails.
+  - **Fixed along the way:**
+    - The board could briefly show the server's old order after a drop.
+    - A keyboard move went one column too far.
+- 2026-11-27: **Phase 6 done.**
+  - **What's in place:** the dashboard, as in the Focus mockup.
+    - The key figures panel with the revenue line.
+    - The stepped funnel and the won/lost bars.
+    - Follow-ups grouped Overdue / Next 7 days, with a done checkbox.
+    - The recent activity timeline.
+- 2026-11-27: **Phase 7 done.**
+  - **Tests:** smoke, offline and seed end-to-end tests written, and the full `npm test` run (results below).
+  - **Upgrade check:** a copy of a real database opened with its 120 deals intact, still at migration `0001`.
+  - **Quality pass:**
+    - Contrast checked on pills, headers, buttons and links. The Lead pill text was too faint (4.31:1), so it was darkened to `#0B6683` (5.48:1).
+    - Every control is a real button, link or input, with a visible focus ring.
+    - The board works by keyboard.
+  - **By-eye pass by the agent:** every screen, the deal form with its picker, and the delete confirmation were screenshotted in Chrome and compared with `docs/mockups/final/` and the brand. They match, with no console errors or warnings.
+  - **Still to do:** success criterion 8 asks for a person to use the app end to end. That pass hasn't happened yet: run `npm run dev` and try every section and action.
+- 2026-11-27: **Fixed after the full test run.** Sample entries dated today could carry times later than now, so a deal won just after seeding could appear below them in recent activity. Seeded entries dated today now fall before the current hour.
+- 2026-11-27: **Final test results.** The last full `npm test` took about 15 minutes.
+  - **Backend:** 90 pytest tests pass.
+  - **Frontend:** the type check and 51 Vitest tests pass.
+  - **End-to-end:** 22 of 23 tests pass. The one failure was Playwright failing to write its own trace file (`ENOENT` in `test-results/`), not an app or assertion failure. The same test then passed 3 times out of 3 on its own.
+  - **Watch for:** on this laptop, background software and sleep have each interrupted a full run once. Use `caffeinate -i npm test` on a Mac.
+- 2026-11-27: **Faster end-to-end tests.**
+  - **What changed:**
+    - Parallel workers, each with its own servers and database.
+    - `npm run test:e2e:fast`, using Chromium.
+    - The tests call the project's Python directly, not through `uv run`, which stalled with many workers at once.
+    - A dnd-kit drop-animation wait in the drag tests.
+  - **Results on this laptop:**
+    - `npm test` passes in full: 90 backend, 51 frontend and 23 end-to-end tests, in 8.6 minutes. That was 15 to 23 minutes.
+    - `npm run test:e2e:fast` passes the 23 end-to-end tests in about 10 seconds, four runs out of four.
+- 2026-11-27: **The end-to-end tests now run in Playwright's Chromium by default**, as the product owner decided. Chrome stays available as `npm run test:e2e:chrome`. Global setup installs Chromium if it's missing. `docs/TECH_STACK.md`, `docs/spec.md` and `docs/plan.md` are updated to match.
+- 2026-11-27: **Compared the running app with `docs/mockups/final/`** using Playwright, at the mockup's viewports, and fixed what differed.
+  - **Follow-ups and recent activity** now show the organization next to the deal or contact ("Halvorsen Freight · Fleet telematics", "Ana Ruiz · Brightwell Clinics"). The dashboard API returns `organization_id` and `organization_name` for each.
+  - **Follow-up due dates** read "Mon 30 Nov" ("Today" for today).
+  - **The revenue line** ends with a dot on the current month.
+  - **The pipeline board** uses the full window width.
+  - **Screenshots:** `docs/mockups/final/app-*-before.png` and `app-*-after.png`.
+  - **Tests:** `npm test` passes: 91 backend, 52 frontend and 23 end-to-end.
+- 2026-11-27: **Fixes from the branch review** (`docs/REVIEW.md`).
+  - **Tables keep their page** after a save or when a dialog opens. A refetch, or a status filter's new row list, used to send the table back to page 1. Search, sorting and changing the status filter still go to page 1, and if rows are removed the table moves to the last page that has any.
+  - **The backend only answers `localhost` and `127.0.0.1`.** Any other Host header gets a 400, which stops a web page from reaching the app by DNS rebinding.
+  - **`package-lock.json` points at the public npm registry**, not a private mirror.
+  - **Laptop-specific security details** were removed from this file.
+  - **Tests:** backend pytest, the frontend type check, 57 Vitest tests and the 23 end-to-end tests pass.

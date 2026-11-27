@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Pipeline (Command)</title>
+<!-- Mockup only. The app bundles these fonts from Fontsource instead of loading them online. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="../shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail"><div class="mark" title="Accountable">A</div><nav id="nav"></nav></aside>
+  <main>
+    <div class="head">
+      <h1>Pipeline</h1>
+      <div class="sum">
+        <div class="chip"><span class="label">Open value</span><span class="mono">US$1.9M</span></div>
+        <div class="chip"><span class="label">Expected revenue</span><span class="mono">US$782K</span></div>
+        <div class="chip"><span class="label">Open deals</span><span class="mono">55</span></div>
+        <div class="chip alert"><span class="label">Late</span><span class="mono">8</span></div>
+      </div>
+      <div class="right"><div class="search" id="search">Search</div><button class="btn" id="add">Add deal</button></div>
+    </div>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+<script>
+$("#nav").innerHTML = [["dashboard","Dashboard"],["org","Orgs"],["contacts","Contacts"],["deals","Deals"],["pipeline","Pipeline",1]]
+  .map(([i,t,on]) => `<a class="${on?"on":""}">${icon(i)}${t}</a>`).join("");
+$("#search").insertAdjacentHTML("afterbegin", icon("search"));
+$("#add").insertAdjacentHTML("afterbegin", icon("plus"));
+const tint = (hex, a) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(",")},${a})`;
+const card = (c, extra = "") => `<div class="card ${extra}">
+  <div class="l1"><span>${c.name}</span><span class="mono">${fmt.short(c.value)}</span></div>
+  <div class="l2"><span class="o">${c.org}</span>${c.late ? `<span class="pill late">Late</span><span class="mono late">${c.close}</span>` : `<span class="mono">${c.close}</span>`}<span class="who">${c.who}</span></div></div>`;
+$("#board").innerHTML = MOCK.stages.map(s => {
+  const isOpen = s.prob > 0 && s.prob < 100, dark = s.key === "negotiation";
+  let cards = MOCK.cards[s.key].map(c => card(c));
+  if (s.key === "new") cards[1] = card(MOCK.cards.new[1], "drag");
+  if (s.key === "qualified") cards.splice(1, 0, '<div class="slot"></div>');
+  const shown = MOCK.cards[s.key].length;
+  return `<div class="col">
+    <div class="chead ${dark ? "dark-head" : ""}" style="${dark ? "" : `background:${tint(s.color, s.key === "lost" ? .28 : .22)}`}">
+      <div class="a"><span>${s.name}</span><span class="c mono">${s.count}</span></div>
+      <div class="v mono">${fmt.k(s.valueK)}</div>
+      <div class="e">${isOpen ? `${s.prob}% · expected <span class="mono">${fmt.k(Math.round(s.valueK * s.prob / 100))}</span>` : (s.key === "won" ? "Closed, 100%" : "Closed, 0%")}</div>
+    </div>
+    <div class="addrow">${icon("plus")}Add deal</div>
+    ${cards.join("")}
+    <div class="more">${s.count - shown} more below</div></div>`;
+}).join("");
+</script>
+</body>
+</html>

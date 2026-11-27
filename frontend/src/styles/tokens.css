@@ -1,0 +1,36 @@
+/* Brand tokens (spec §2.5). Light mode only for the MVP; every color goes
+   through a token, so dark mode can be added later. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c; /* Midnight */
+  --ink-muted: #4f6a73;
+  --line: #e3eaec;
+  --nav-active: #073b4c;
+  --mist: #cdd8db; /* Sea Mist */
+
+  --primary: #06d6a0; /* Sea Green, Midnight text */
+  --primary-text: #037a5b;
+  --primary-tint: rgba(6, 214, 160, 0.16);
+  --secondary: #ffc145; /* Marigold */
+  --secondary-text: #8a5c00;
+  --tertiary: #f78c6b; /* Coral */
+  --tertiary-text: #b4441f;
+  --info: #118ab2; /* Cerulean */
+  --info-deep: #0e7799; /* behind small white text, and links */
+  --alert: #ef476f; /* Raspberry */
+  --alert-deep: #d12a55; /* behind small white text */
+  --alert-text: #c21f4b; /* as text */
+  --alert-tint: #fde9ee; /* late cards, the Late count */
+  --neutral: #8aa1a8; /* Lost */
+
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
+  --shadow-raised: 0 12px 26px rgba(7, 59, 76, 0.2);
+  --focus: 0 0 0 3px rgba(17, 138, 178, 0.45);
+}

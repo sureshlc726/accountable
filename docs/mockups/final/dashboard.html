@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable · Dashboard (Final)</title>
+<!-- Mockup only. The app bundles these fonts from Fontsource instead of loading them online. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="../shared.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="word"><b>Accountable</b><i>Your customers and sales, in one place</i></div>
+  <nav class="nav" id="nav"></nav>
+  <span class="spacer"></span>
+</header>
+<main>
+  <div>
+    <h1>Dashboard</h1>
+    <div class="sub">Friday 27 November 2026</div>
+  </div>
+
+  <section class="panel hero">
+    <div class="figs">
+      <div class="fig lead">
+        <div class="label">Won, last 12 months</div>
+        <div class="v mono">US$978K</div>
+        <span class="chip" id="chip"><span class="mono">43</span>&nbsp;deals won</span>
+      </div>
+      <div class="sep"></div>
+      <div class="figrow">
+        <div class="fig"><div class="label">Open pipeline</div><div class="v mono">US$1.9M</div><div class="n"><span class="mono">55</span> open deals</div></div>
+        <div class="fig"><div class="label">Expected revenue</div><div class="v mono">US$782K</div><div class="n">Value × probability</div></div>
+        <div class="fig"><div class="label">Win rate</div><div class="v mono">63%</div><div class="n"><span class="mono">43</span> won, <span class="mono">25</span> lost</div></div>
+        <div class="fig"><div class="label">Follow-ups due</div><div class="v mono">7</div><div class="n"><span class="mono late">3</span> overdue</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="charthead"><div><h2>Revenue won by month</h2><div class="hint">By close date, last 12 months</div></div></div>
+      <div id="line"></div>
+    </div>
+  </section>
+
+  <section class="row2">
+    <div class="panel">
+      <div class="ph"><h2>Sales funnel</h2><div class="hint">Value reaching each stage: open deals and deals won in the last 12 months. Lost deals are left out.</div></div>
+      <div id="funnel"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Deals won and lost</h2><div class="hint">Number of deals closed each month</div></div>
+      <div class="legend"><span><i style="background:var(--sea)"></i>Won</span><span><i style="background:var(--slate)"></i>Lost</span></div>
+      <div id="bars"></div>
+    </div>
+  </section>
+
+  <section class="row2">
+    <div class="panel">
+      <h2>Follow-ups</h2>
+      <div id="fu"></div>
+    </div>
+    <div class="panel">
+      <h2 class="ph">Recent activity</h2>
+      <div class="tl" id="ra"></div>
+    </div>
+  </section>
+</main>
+<script>
+$("#nav").innerHTML = [["dashboard","Dashboard",1],["org","Organizations"],["contacts","Contacts"],["deals","Deals"],["pipeline","Pipeline"]]
+  .map(([i,t,on]) => `<a class="${on?"on":""}">${icon(i)}${t}</a>`).join("");
+document.querySelector(".spacer").insertAdjacentHTML("afterend", `<button class="btn">${icon("plus")}Add deal</button>`);
+$("#chip").insertAdjacentHTML("afterbegin", icon("check"));
+$("#line").innerHTML = lineChart(MOCK.revenueWonK, MOCK.months, { width: 900, height: 290, color: "#06D6A0", dot: "#037A5B", fill: "rgba(6,214,160,.12)", grid: "#E3EAEC", label: "Revenue won by month" });
+$("#bars").innerHTML = barChart([{ values: MOCK.wonCount, color: "#06D6A0" }, { values: MOCK.lostCount, color: "#8AA1A8" }], MOCK.months, { width: 640, height: 240, grid: "#E3EAEC", barWidth: 12, label: "Deals won and lost by month" });
+
+// Stepped funnel: each stage is a centred band, narrower as less value reaches it.
+(() => {
+  const W = 640, rowH = 46, gap = 6, labelW = 150, max = MOCK.funnelK[0], st = MOCK.stages.slice(0, 5);
+  const inner = W - labelW * 2;
+  let s = `<svg viewBox="0 0 ${W} ${(rowH + gap) * 5}" width="100%" role="img" aria-label="Sales funnel">`;
+  MOCK.funnelK.forEach((v, i) => {
+    const w = inner * v / max, x = labelW + (inner - w) / 2, y = i * (rowH + gap);
+    const next = i < 4 ? inner * MOCK.funnelK[i + 1] / max : w * .9, nx = labelW + (inner - next) / 2;
+    s += `<path d="M${x},${y} L${x + w},${y} L${nx + next},${y + rowH} L${nx},${y + rowH} Z" fill="${st[i].color}"/>`;
+    s += `<text x="0" y="${y + rowH / 2 + 5}" font-weight="600" font-size="14" fill="#073B4C">${st[i].name}</text>`;
+    s += `<text x="${W}" y="${y + rowH / 2 - 2}" text-anchor="end" class="mono" font-size="13" font-weight="600" fill="#073B4C">${fmt.k(v)}</text>`;
+    s += `<text x="${W}" y="${y + rowH / 2 + 14}" text-anchor="end" class="axis">${Math.round(v / max * 100)}% of New</text>`;
+  });
+  $("#funnel").innerHTML = s + "</svg>";
+})();
+
+const over = MOCK.followUps.filter(f => f.overdue), soon = MOCK.followUps.filter(f => !f.overdue);
+const fu = f => `<div class="fu"><span class="box"></span><div><div class="t">${f.text}</div><div class="r">${f.record}</div></div>
+  <span class="d ${f.overdue ? "late" : ""}">${f.overdue ? `${f.overdue} days overdue`.replace(/^1 days/, "1 day") : f.due}</span></div>`;
+$("#fu").innerHTML = `<div class="group">Overdue <span class="count">${over.length}</span></div>${over.map(fu).join("")}
+  <div class="group">Next 7 days <span class="count calm">${soon.length}</span></div>${soon.map(fu).join("")}`;
+$("#ra").innerHTML = MOCK.recent.map(r => `<div class="e"><span class="dot ${r.kind === "stage" ? "stage" : ""}">${icon(r.kind)}</span>
+  <div><div class="t">${r.text}</div><div class="r">${r.record}</div></div><span class="w">${r.when}</span></div>`).join("");
+</script>
+</body>
+</html>

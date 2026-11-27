@@ -1,0 +1,125 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.log {
+  background: var(--page);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.types {
+  display: flex;
+  gap: 6px;
+}
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--panel);
+  color: var(--ink-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.type[aria-checked="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.logRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.logRow .field {
+  flex: 1;
+  min-width: 140px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  padding: 10px 0;
+  position: relative;
+}
+.entry::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 44px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--line);
+}
+.entry:last-child::before {
+  display: none;
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--page);
+  position: relative;
+  z-index: 1;
+}
+.stageIcon {
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.text {
+  font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.actions {
+  display: flex;
+  gap: 2px;
+  align-items: flex-start;
+}
+.followUp {
+  font-size: 11.5px;
+  padding: 1px 8px;
+}
+.upcoming {
+  background: var(--page);
+  color: var(--ink);
+}
+.today {
+  background: rgba(255, 193, 69, 0.3);
+  color: var(--secondary-text);
+}
+.overdue {
+  background: var(--alert-deep);
+  color: #fff;
+}
+.done {
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.empty {
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
