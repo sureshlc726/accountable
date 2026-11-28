@@ -14,7 +14,12 @@ import { E2E } from "./e2e/servers";
 //
 // Workers: half the CPU cores, at most one per 3 GB of memory, at most 8 (3 for
 // Chrome). Set ACCOUNTABLE_E2E_WORKERS to choose another number.
+//
+// ACCOUNTABLE_E2E_CHROME=1 makes `npm run test:e2e` drive the installed Google Chrome
+// instead of downloading Chromium, keeping Chromium's waits and workers. CI sets it, to
+// use the Chrome already on GitHub's runner. On CI there's also an HTML report.
 const chrome = process.argv.some((arg) => arg.includes("project=chrome") || arg === "chrome");
+const installedChrome = Boolean(process.env.ACCOUNTABLE_E2E_CHROME);
 const autoWorkers = Math.max(
   1,
   Math.min(chrome ? 3 : 8, Math.floor(cpus().length / 2), Math.floor(totalmem() / 3_000_000_000)),
@@ -29,7 +34,7 @@ export default defineConfig({
   retries: 0,
   // Generous, for Chrome on a managed laptop; Chromium tests take a few seconds each.
   timeout: 180_000,
-  reporter: [["list"]],
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     timezoneId: E2E.tz,
     locale: "en-US",
@@ -37,7 +42,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "chromium", expect: { timeout: 10_000 } },
+    { name: "chromium", use: installedChrome ? { channel: "chrome" } : {}, expect: { timeout: 10_000 } },
     { name: "chrome", use: { channel: "chrome" }, expect: { timeout: 45_000 } },
   ],
 });

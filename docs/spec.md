@@ -64,6 +64,10 @@ Each requirement has an ID, so tests and the status log can point to it.
   - A git pre-commit hook, set up by `npm install` through lefthook (`lefthook.yml`), formats the staged files with Prettier and ruff format and puts them back in the commit. It then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes, and refuses the commit if any fail. It doesn't run the tests, so it stays quick.
   - Claude Code runs `npm run check:quick` when it finishes a turn (`.claude/hooks/check-on-stop.mjs`). If that fails, the failures go back to it to fix, once.
   - Claude Code can't edit `.env`, or run a shell command that names it (`.claude/hooks/protect-env.mjs`).
+- **R-RUN-10** GitHub Actions runs CI on every push to any branch (`.github/workflows/ci.yml`), in one job named `check`, with no secrets:
+  - It installs gitleaks and scans the repo's files and git history first, before anything else is installed, so a leaked secret fails the run straight away.
+  - It then installs Node and uv, and runs `npm run check`. The end-to-end tests use the Google Chrome already on GitHub's runner (`ACCOUNTABLE_E2E_CHROME`), not Playwright's Chromium.
+  - If the run fails, it uploads Playwright's HTML report as the `playwright-report` artifact.
 
 ### 1.2 Records
 
@@ -624,11 +628,13 @@ alembic.ini           at the repo root, points at backend/migrations
 | By eye | Someone uses every section and action in a real browser, the way a salesperson would. They check each screen against this spec and the brand, and confirm there are no console errors. The result is recorded in `docs/STATUS.md` |
 
 How the end-to-end tests run:
-- Global setup runs `uv sync`, installs Playwright's Chromium if it's missing, and builds the frontend once.
+- Global setup runs `uv sync`, installs Playwright's Chromium if it's missing (unless `ACCOUNTABLE_E2E_CHROME` is set), and builds the frontend once.
 - The tests run in parallel. Each worker starts its own backend (port 8101+n, database `data/e2e-n.db`) and its own `vite preview` of the production build (port 5201+n), so they can run while the app is open. See `e2e/servers.ts`.
 - Before each test, the worker's data is reset with the seed command.
 - The day is fixed at 27 Nov 2026 (`ACCOUNTABLE_TODAY`), in UTC. The browser's clock isn't fixed, because the app never reads it.
 - `ACCOUNTABLE_E2E_WORKERS` sets the number of workers.
+- `ACCOUNTABLE_E2E_CHROME=1` makes `npm run test:e2e` drive the installed Google Chrome, with Chromium's waits and workers, and skips installing Chromium. CI sets it.
+- When `CI` is set, Playwright also writes an HTML report to `playwright-report/`.
 
 ## 4. Not in the product yet
 
