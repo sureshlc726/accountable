@@ -6,8 +6,8 @@ from backend.core.fields import required_text
 from backend.crm.stages import Stage
 
 
-def _not_null(message: str):  # type: ignore[no-untyped-def]
-    def check(cls, value: object) -> object:  # type: ignore[no-untyped-def]
+def _not_null(message: str):
+    def check(cls, value: object) -> object:
         if value is None:
             raise ValueError(message)
         return value

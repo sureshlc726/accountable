@@ -1,4 +1,15 @@
-import { addDays, daysBetween, daysOverdue, formatDay, formatDayShort, formatLongDay, formatMonth, formatTime, formatWeekdayDay, relativeDay } from "./dates";
+import {
+  addDays,
+  daysBetween,
+  daysOverdue,
+  formatDay,
+  formatDayShort,
+  formatLongDay,
+  formatMonth,
+  formatTime,
+  formatWeekdayDay,
+  relativeDay,
+} from "./dates";
 
 test("display formats", () => {
   expect(formatDay("2026-11-27")).toBe("27 Nov 2026");

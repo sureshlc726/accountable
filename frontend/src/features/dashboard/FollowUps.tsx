@@ -14,14 +14,27 @@ function Item({ item, today, onDone }: { item: FollowUp; today: string; onDone: 
   const late = daysOverdue(item.follow_up_on, today);
   return (
     <li className={styles.followUp}>
-      <button type="button" role="checkbox" aria-checked="false" className={styles.check} aria-label={`Mark done: ${item.description}`} onClick={() => onDone(item)}>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked="false"
+        className={styles.check}
+        aria-label={`Mark done: ${item.description}`}
+        onClick={() => onDone(item)}
+      >
         <Check size={12} aria-hidden="true" />
       </button>
       <div>
         <div className={styles.text}>{item.description}</div>
         <RecordContext item={item} className={styles.for} />
       </div>
-      <span className={`${styles.due} ${late ? styles.overdue : ""}`}>{late ? `${plural(late, "day")} overdue` : item.follow_up_on === today ? "Today" : formatWeekdayDay(item.follow_up_on)}</span>
+      <span className={`${styles.due} ${late ? styles.overdue : ""}`}>
+        {late
+          ? `${plural(late, "day")} overdue`
+          : item.follow_up_on === today
+            ? "Today"
+            : formatWeekdayDay(item.follow_up_on)}
+      </span>
     </li>
   );
 }

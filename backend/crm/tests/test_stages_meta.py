@@ -21,5 +21,17 @@ def test_meta_gives_today_the_zone_and_the_stages(client: TestClient) -> None:
     body = client.get("/api/meta").json()
     assert body["today"] == "2026-11-27"
     assert body["time_zone"] == "UTC"
-    assert [s["key"] for s in body["stages"]] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
-    assert body["stages"][3] == {"key": "negotiation", "label": "Negotiation", "probability": 75, "is_open": True}
+    assert [s["key"] for s in body["stages"]] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    ]
+    assert body["stages"][3] == {
+        "key": "negotiation",
+        "label": "Negotiation",
+        "probability": 75,
+        "is_open": True,
+    }

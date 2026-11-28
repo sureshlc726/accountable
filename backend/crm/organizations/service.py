@@ -11,7 +11,7 @@ from backend.crm.organizations.tables import organizations
 from backend.crm.stages import OPEN_STAGES
 
 
-def _select():  # type: ignore[no-untyped-def]
+def _select():
     contact_count = (
         select(func.count())
         .where(contacts.c.organization_id == organizations.c.id)
@@ -66,12 +66,16 @@ def name_of(conn: Connection, organization_id: int) -> str | None:
 def create(conn: Connection, clock: Clock, data: OrganizationIn) -> OrganizationOut:
     now = clock.now_utc()
     new_id = conn.execute(
-        insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(organizations)
+        .values(**data.model_dump(), created_at=now, updated_at=now)
+        .returning(organizations.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 
-def update_(conn: Connection, clock: Clock, organization_id: int, data: OrganizationPatch) -> OrganizationOut:
+def update_(
+    conn: Connection, clock: Clock, organization_id: int, data: OrganizationPatch
+) -> OrganizationOut:
     get(conn, organization_id)
     changes = data.model_dump(exclude_unset=True)
     if changes:
@@ -85,8 +89,8 @@ def update_(conn: Connection, clock: Clock, organization_id: int, data: Organiza
 
 def delete_(conn: Connection, organization_id: int) -> None:
     """R-DEL-1: the organization's contacts and deals are kept, with no organization."""
-    from backend.crm.contacts import service as contacts_service  # noqa: PLC0415
-    from backend.crm.deals import service as deals_service  # noqa: PLC0415
+    from backend.crm.contacts import service as contacts_service
+    from backend.crm.deals import service as deals_service
 
     get(conn, organization_id)
     contacts_service.clear_organization(conn, organization_id)

@@ -14,5 +14,9 @@ if (sync.error || sync.status !== 0) {
   console.error("uv sync failed. Is uv installed? See docs/STATUS.md.");
   process.exit(1);
 }
-const result = spawnSync("uv", ["run", "--quiet", "python", "-m", "backend.seed"], { cwd: root, stdio: "inherit", shell: isWin });
+const result = spawnSync("uv", ["run", "--quiet", "python", "-m", "backend.seed"], {
+  cwd: root,
+  stdio: "inherit",
+  shell: isWin,
+});
 process.exit(result.status ?? 1);

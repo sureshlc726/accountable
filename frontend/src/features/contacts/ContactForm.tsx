@@ -13,12 +13,43 @@ import { STATUS_STYLES } from "../../lib/stageStyles";
 const schema = z.object({
   name: z.string().trim().min(1, "Enter a name"),
   status: z.enum(["lead", "qualified", "customer"]),
-  email: z.union([z.literal(""), z.string().trim().regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Enter a valid email address, such as name@example.com")]),
+  email: z.union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Enter a valid email address, such as name@example.com"),
+  ]),
   phone: z.string(),
   job_title: z.string(),
   organization_id: z.number().nullable(),
 });
 type Values = z.infer<typeof schema>;
+type ContactDefaults = { organization_id?: number; status?: ContactStatus };
+
+/** The contact being edited, else a new contact from the defaults (a lead unless a status is given). */
+function startingValues(contact: Contact | undefined, defaults: ContactDefaults): Values {
+  return {
+    name: contact?.name ?? "",
+    status: contact?.status ?? defaults.status ?? "lead",
+    email: contact?.email ?? "",
+    phone: contact?.phone ?? "",
+    job_title: contact?.job_title ?? "",
+    organization_id: contact?.organization_id ?? defaults.organization_id ?? null,
+  };
+}
+
+/** The request body: trimmed, with blank optional fields saved as empty. */
+function contactBody(values: Values) {
+  return {
+    name: values.name.trim(),
+    status: values.status,
+    email: blankToNull(values.email),
+    phone: blankToNull(values.phone),
+    job_title: blankToNull(values.job_title),
+    organization_id: values.organization_id,
+  };
+}
 
 export function ContactForm({
   open,
@@ -29,7 +60,7 @@ export function ContactForm({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contact?: Contact;
-  defaults?: { organization_id?: number; status?: ContactStatus };
+  defaults?: ContactDefaults;
 }) {
   const create = useCreateContact();
   const update = useUpdateContact();
@@ -43,26 +74,12 @@ export function ContactForm({
     formState: { errors, dirtyFields },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: contact?.name ?? "",
-      status: contact?.status ?? defaults?.status ?? "lead",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: contact?.organization_id ?? defaults?.organization_id ?? null,
-    },
+    defaultValues: startingValues(contact, defaults ?? {}),
   });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const body = {
-      name: values.name.trim(),
-      status: values.status,
-      email: blankToNull(values.email),
-      phone: blankToNull(values.phone),
-      job_title: blankToNull(values.job_title),
-      organization_id: values.organization_id,
-    };
+    const body = contactBody(values);
     try {
       if (contact) await update.mutateAsync({ id: contact.id, body: changedOnly(body, dirtyFields) });
       else await create.mutateAsync(body);
@@ -84,7 +101,7 @@ export function ContactForm({
       onSubmit={onSubmit}
     >
       <Field label="Name" htmlFor="contact-name" error={errors.name?.message}>
-        <input id="contact-name" className="input" autoFocus aria-invalid={!!errors.name} {...register("name")} />
+        <input id="contact-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <div className="fields-row">
         <Field label="Status" htmlFor="contact-status">
@@ -102,7 +119,13 @@ export function ContactForm({
       </div>
       <div className="fields-row">
         <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" type="email" className="input" aria-invalid={!!errors.email} {...register("email")} />
+          <input
+            id="contact-email"
+            type="email"
+            className="input"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone">
           <input id="contact-phone" className="input" {...register("phone")} />

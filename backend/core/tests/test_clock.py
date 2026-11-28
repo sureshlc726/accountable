@@ -11,7 +11,11 @@ def test_fixed_today_is_used() -> None:
 
 
 def test_now_is_always_utc() -> None:
-    for clock in (Clock(), Clock(tz_name="Australia/Sydney"), Clock(date(2026, 1, 1), "America/New_York")):
+    for clock in (
+        Clock(),
+        Clock(tz_name="Australia/Sydney"),
+        Clock(date(2026, 1, 1), "America/New_York"),
+    ):
         now = clock.now_utc()
         assert now.tzinfo is not None
         assert now.utcoffset() == timedelta(0)
@@ -22,10 +26,10 @@ def test_now_falls_on_the_fixed_day_in_the_clock_zone() -> None:
     assert clock.local_date(clock.now_utc()) == date(2026, 11, 27)
 
 
-def _frozen_at(moment: datetime):  # type: ignore[no-untyped-def]
+def _frozen_at(moment: datetime):
     class FrozenDatetime(datetime):
         @classmethod
-        def now(cls, tz=None):  # type: ignore[no-untyped-def,override]
+        def now(cls, tz=None):
             return moment if tz is None else moment.astimezone(tz)
 
     return mock.patch.object(clock_module, "datetime", FrozenDatetime)

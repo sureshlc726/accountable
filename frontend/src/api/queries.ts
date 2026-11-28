@@ -47,12 +47,19 @@ export function invalidateData(client: QueryClient, skip: Key[] = []): Promise<v
 // --- reads -------------------------------------------------------------------
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: keys.organizations, queryFn: () => unwrap(api.GET("/api/organizations"), "Couldn't load organizations.") });
+  useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => unwrap(api.GET("/api/organizations"), "Couldn't load organizations."),
+  });
 
 export const useOrganization = (id: number) =>
   useQuery({
     queryKey: keys.organization(id),
-    queryFn: () => unwrap(api.GET("/api/organizations/{organization_id}", { params: { path: { organization_id: id } } }), "Couldn't load the organization."),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/organizations/{organization_id}", { params: { path: { organization_id: id } } }),
+        "Couldn't load the organization.",
+      ),
   });
 
 export const useContacts = () =>
@@ -61,31 +68,48 @@ export const useContacts = () =>
 export const useContact = (id: number) =>
   useQuery({
     queryKey: keys.contact(id),
-    queryFn: () => unwrap(api.GET("/api/contacts/{contact_id}", { params: { path: { contact_id: id } } }), "Couldn't load the contact."),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/contacts/{contact_id}", { params: { path: { contact_id: id } } }),
+        "Couldn't load the contact.",
+      ),
   });
 
-export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => unwrap(api.GET("/api/deals"), "Couldn't load deals.") });
+export const useDeals = () =>
+  useQuery({ queryKey: keys.deals, queryFn: () => unwrap(api.GET("/api/deals"), "Couldn't load deals.") });
 
 export const useDeal = (id: number) =>
   useQuery({
     queryKey: keys.deal(id),
-    queryFn: () => unwrap(api.GET("/api/deals/{deal_id}", { params: { path: { deal_id: id } } }), "Couldn't load the deal."),
+    queryFn: () =>
+      unwrap(api.GET("/api/deals/{deal_id}", { params: { path: { deal_id: id } } }), "Couldn't load the deal."),
   });
 
 export const useContactTimeline = (id: number) =>
   useQuery({
     queryKey: keys.contactTimeline(id),
-    queryFn: () => unwrap(api.GET("/api/contacts/{contact_id}/timeline", { params: { path: { contact_id: id } } }), "Couldn't load the timeline."),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/contacts/{contact_id}/timeline", { params: { path: { contact_id: id } } }),
+        "Couldn't load the timeline.",
+      ),
   });
 
 export const useDealTimeline = (id: number) =>
   useQuery({
     queryKey: keys.dealTimeline(id),
-    queryFn: () => unwrap(api.GET("/api/deals/{deal_id}/timeline", { params: { path: { deal_id: id } } }), "Couldn't load the timeline."),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/deals/{deal_id}/timeline", { params: { path: { deal_id: id } } }),
+        "Couldn't load the timeline.",
+      ),
   });
 
 export const useDashboard = () =>
-  useQuery({ queryKey: keys.dashboard, queryFn: () => unwrap(api.GET("/api/dashboard"), "Couldn't load the dashboard.") });
+  useQuery({
+    queryKey: keys.dashboard,
+    queryFn: () => unwrap(api.GET("/api/dashboard"), "Couldn't load the dashboard."),
+  });
 
 // --- saves -------------------------------------------------------------------
 
@@ -105,51 +129,81 @@ function useDelete(remove: (id: number) => Promise<unknown>, recordKeys: (id: nu
 }
 
 export const useCreateOrganization = () =>
-  useSave((body: OrganizationIn) => unwrap(api.POST("/api/organizations", { body }), "Couldn't save the organization."));
+  useSave((body: OrganizationIn) =>
+    unwrap(api.POST("/api/organizations", { body }), "Couldn't save the organization."),
+  );
 export const useUpdateOrganization = () =>
   useSave(({ id, body }: { id: number; body: OrganizationPatch }) =>
-    unwrap(api.PATCH("/api/organizations/{organization_id}", { params: { path: { organization_id: id } }, body }), "Couldn't save the organization."),
+    unwrap(
+      api.PATCH("/api/organizations/{organization_id}", { params: { path: { organization_id: id } }, body }),
+      "Couldn't save the organization.",
+    ),
   );
 export const useDeleteOrganization = () =>
   useDelete(
-    (id) => unwrap(api.DELETE("/api/organizations/{organization_id}", { params: { path: { organization_id: id } } }), "Couldn't delete the organization."),
+    (id) =>
+      unwrap(
+        api.DELETE("/api/organizations/{organization_id}", { params: { path: { organization_id: id } } }),
+        "Couldn't delete the organization.",
+      ),
     (id) => [keys.organization(id)],
   );
 
-export const useCreateContact = () => useSave((body: ContactIn) => unwrap(api.POST("/api/contacts", { body }), "Couldn't save the contact."));
+export const useCreateContact = () =>
+  useSave((body: ContactIn) => unwrap(api.POST("/api/contacts", { body }), "Couldn't save the contact."));
 export const useUpdateContact = () =>
   useSave(({ id, body }: { id: number; body: ContactPatch }) =>
-    unwrap(api.PATCH("/api/contacts/{contact_id}", { params: { path: { contact_id: id } }, body }), "Couldn't save the contact."),
+    unwrap(
+      api.PATCH("/api/contacts/{contact_id}", { params: { path: { contact_id: id } }, body }),
+      "Couldn't save the contact.",
+    ),
   );
 export const useDeleteContact = () =>
   useDelete(
-    (id) => unwrap(api.DELETE("/api/contacts/{contact_id}", { params: { path: { contact_id: id } } }), "Couldn't delete the contact."),
+    (id) =>
+      unwrap(
+        api.DELETE("/api/contacts/{contact_id}", { params: { path: { contact_id: id } } }),
+        "Couldn't delete the contact.",
+      ),
     (id) => [keys.contact(id), keys.contactTimeline(id)],
   );
 
-export const useCreateDeal = () => useSave((body: DealIn) => unwrap(api.POST("/api/deals", { body }), "Couldn't save the deal."));
+export const useCreateDeal = () =>
+  useSave((body: DealIn) => unwrap(api.POST("/api/deals", { body }), "Couldn't save the deal."));
 export const useUpdateDeal = () =>
   useSave(({ id, body }: { id: number; body: DealPatch }) =>
     unwrap(api.PATCH("/api/deals/{deal_id}", { params: { path: { deal_id: id } }, body }), "Couldn't save the deal."),
   );
 export const useDeleteDeal = () =>
   useDelete(
-    (id) => unwrap(api.DELETE("/api/deals/{deal_id}", { params: { path: { deal_id: id } } }), "Couldn't delete the deal."),
+    (id) =>
+      unwrap(api.DELETE("/api/deals/{deal_id}", { params: { path: { deal_id: id } } }), "Couldn't delete the deal."),
     (id) => [keys.deal(id), keys.dealTimeline(id)],
   );
 
 /** Saves a card dropped on the board. The board updates first; see Board. */
 export function moveDeal(id: number, body: DealMove): Promise<Deal[]> {
-  return unwrap(api.POST("/api/deals/{deal_id}/move", { params: { path: { deal_id: id } }, body }), "Couldn't move the deal.");
+  return unwrap(
+    api.POST("/api/deals/{deal_id}/move", { params: { path: { deal_id: id } }, body }),
+    "Couldn't move the deal.",
+  );
 }
 
 export const useCreateActivity = () =>
   useSave((body: ActivityIn) => unwrap(api.POST("/api/activities", { body }), "Couldn't save the activity."));
 export const useUpdateActivity = () =>
   useSave(({ id, body }: { id: number; body: ActivityPatch }) =>
-    unwrap(api.PATCH("/api/activities/{activity_id}", { params: { path: { activity_id: id } }, body }), "Couldn't save the activity."),
+    unwrap(
+      api.PATCH("/api/activities/{activity_id}", { params: { path: { activity_id: id } }, body }),
+      "Couldn't save the activity.",
+    ),
   );
 export const useDeleteActivity = () =>
-  useSave((id: number) => unwrap(api.DELETE("/api/activities/{activity_id}", { params: { path: { activity_id: id } } }), "Couldn't delete the activity."));
+  useSave((id: number) =>
+    unwrap(
+      api.DELETE("/api/activities/{activity_id}", { params: { path: { activity_id: id } } }),
+      "Couldn't delete the activity.",
+    ),
+  );
 
 export type { ContactStatus };

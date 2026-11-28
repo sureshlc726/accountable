@@ -15,7 +15,10 @@ import { E2E } from "./e2e/servers";
 // Workers: half the CPU cores, at most one per 3 GB of memory, at most 8 (3 for
 // Chrome). Set ACCOUNTABLE_E2E_WORKERS to choose another number.
 const chrome = process.argv.some((arg) => arg.includes("project=chrome") || arg === "chrome");
-const autoWorkers = Math.max(1, Math.min(chrome ? 3 : 8, Math.floor(cpus().length / 2), Math.floor(totalmem() / 3_000_000_000)));
+const autoWorkers = Math.max(
+  1,
+  Math.min(chrome ? 3 : 8, Math.floor(cpus().length / 2), Math.floor(totalmem() / 3_000_000_000)),
+);
 const workers = Number(process.env.ACCOUNTABLE_E2E_WORKERS ?? autoWorkers);
 
 export default defineConfig({

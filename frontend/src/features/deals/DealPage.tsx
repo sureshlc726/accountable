@@ -63,14 +63,24 @@ export function DealPage() {
                   {deal.is_late && <LatePill />}
                 </span>,
               ],
-              ["Organization", deal.organization_id ? <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> : null],
-              ["Main contact", deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null],
+              [
+                "Organization",
+                deal.organization_id ? (
+                  <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+                ) : null,
+              ],
+              [
+                "Main contact",
+                deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null,
+              ],
             ]}
           />
         </section>
         {timeline ? <Timeline entries={timeline} target={{ deal_id: deal.id }} /> : <LoadingPanel />}
       </div>
-      {dialog === "edit" && <DealForm open onOpenChange={() => setDialog(null)} deal={deal} onSaved={() => undefined} />}
+      {dialog === "edit" && (
+        <DealForm open onOpenChange={() => setDialog(null)} deal={deal} onSaved={() => undefined} />
+      )}
       {dialog === "delete" && (
         <ConfirmDelete
           open

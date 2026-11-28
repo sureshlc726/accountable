@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import Connection
@@ -15,7 +17,7 @@ def test_create_read_update_delete(conn: Connection, clock: Clock) -> None:
     assert created.name == "Northwind Ltd"
     assert created.website is None
     assert created.industry == "Retail"
-    assert created.created_at.utcoffset().total_seconds() == 0  # type: ignore[union-attr]
+    assert created.created_at.utcoffset() == timedelta(0)
 
     updated = service.update_(conn, clock, created.id, OrganizationPatch(notes="Key account"))
     assert updated.notes == "Key account"

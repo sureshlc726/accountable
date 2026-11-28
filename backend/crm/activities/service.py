@@ -13,7 +13,7 @@ from backend.crm.deals import service as deals_service
 from backend.crm.deals.tables import deals
 
 
-def _select():  # type: ignore[no-untyped-def]
+def _select():
     return select(
         activities,
         contacts.c.name.label("contact_name"),
@@ -25,7 +25,7 @@ def _select():  # type: ignore[no-untyped-def]
     )
 
 
-def _many(conn: Connection, query) -> list[ActivityOut]:  # type: ignore[no-untyped-def]
+def _many(conn: Connection, query) -> list[ActivityOut]:
     query = query.order_by(activities.c.occurred_on.desc(), activities.c.created_at.desc())
     return [ActivityOut.model_validate(dict(row)) for row in conn.execute(query).mappings()]
 
@@ -60,8 +60,10 @@ def create(conn: Connection, clock: Clock, data: ActivityIn) -> ActivityOut:
     values = data.model_dump()
     values["type"] = data.type.value
     new_id = conn.execute(
-        insert(activities).values(**values, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(activities)
+        .values(**values, created_at=now, updated_at=now)
+        .returning(activities.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 

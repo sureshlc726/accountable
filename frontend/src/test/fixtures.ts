@@ -3,11 +3,38 @@ import type { Activity, Contact, Deal, Organization, TimelineEntry } from "../ap
 const at = "2026-11-27T01:00:00Z";
 
 export function organization(over: Partial<Organization> = {}): Organization {
-  return { id: 1, name: "Northwind Ltd", website: null, industry: "Retail", notes: null, contact_count: 0, deal_count: 0, open_deal_count: 0, open_value_cents: 0, created_at: at, updated_at: at, ...over };
+  return {
+    id: 1,
+    name: "Northwind Ltd",
+    website: null,
+    industry: "Retail",
+    notes: null,
+    contact_count: 0,
+    deal_count: 0,
+    open_deal_count: 0,
+    open_value_cents: 0,
+    created_at: at,
+    updated_at: at,
+    ...over,
+  };
 }
 
 export function contact(over: Partial<Contact> = {}): Contact {
-  return { id: 1, name: "Ana Ruiz", email: null, phone: null, job_title: null, status: "lead", organization_id: null, organization_name: null, deal_count: 0, activity_count: 0, created_at: at, updated_at: at, ...over };
+  return {
+    id: 1,
+    name: "Ana Ruiz",
+    email: null,
+    phone: null,
+    job_title: null,
+    status: "lead",
+    organization_id: null,
+    organization_name: null,
+    deal_count: 0,
+    activity_count: 0,
+    created_at: at,
+    updated_at: at,
+    ...over,
+  };
 }
 
 export function deal(over: Partial<Deal> = {}): Deal {
@@ -32,9 +59,33 @@ export function deal(over: Partial<Deal> = {}): Deal {
 }
 
 export function activity(over: Partial<Activity> = {}): Activity {
-  return { id: 1, type: "call", contact_id: 1, contact_name: "Ana Ruiz", deal_id: null, deal_name: null, description: "Intro call", occurred_on: "2026-11-27", follow_up_on: null, done: false, created_at: at, updated_at: at, ...over };
+  return {
+    id: 1,
+    type: "call",
+    contact_id: 1,
+    contact_name: "Ana Ruiz",
+    deal_id: null,
+    deal_name: null,
+    description: "Intro call",
+    occurred_on: "2026-11-27",
+    follow_up_on: null,
+    done: false,
+    created_at: at,
+    updated_at: at,
+    ...over,
+  };
 }
 
 export function activityEntry(a: Activity): TimelineEntry {
-  return { kind: "activity", id: a.id, date: a.occurred_on, entered_at: a.created_at, activity: a, from_stage: null, to_stage: null, deal_id: a.deal_id, deal_name: a.deal_name };
+  return {
+    kind: "activity",
+    id: a.id,
+    date: a.occurred_on,
+    entered_at: a.created_at,
+    activity: a,
+    from_stage: null,
+    to_stage: null,
+    deal_id: a.deal_id,
+    deal_name: a.deal_name,
+  };
 }

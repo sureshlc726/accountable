@@ -51,8 +51,16 @@ export function PipelinePage() {
           </div>
         )}
       </div>
-      {error ? <ErrorPanel error={error} /> : isLoading || !data ? <LoadingPanel rows={8} /> : <Board deals={data} onAdd={setAdding} onChange={onChange} />}
-      {adding && <DealForm open onOpenChange={() => setAdding(null)} defaults={{ stage: adding }} onSaved={() => undefined} />}
+      {error ? (
+        <ErrorPanel error={error} />
+      ) : isLoading || !data ? (
+        <LoadingPanel rows={8} />
+      ) : (
+        <Board deals={data} onAdd={setAdding} onChange={onChange} />
+      )}
+      {adding && (
+        <DealForm open onOpenChange={() => setAdding(null)} defaults={{ stage: adding }} onSaved={() => undefined} />
+      )}
     </>
   );
 }

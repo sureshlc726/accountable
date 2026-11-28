@@ -24,14 +24,23 @@ export function DealsPage() {
 
   const columns = useMemo(
     () => [
-      column.accessor("name", { header: "Name", cell: (info) => <Link to={`/deals/${info.row.original.id}`}>{info.getValue()}</Link> }),
+      column.accessor("name", {
+        header: "Name",
+        cell: (info) => <Link to={`/deals/${info.row.original.id}`}>{info.getValue()}</Link>,
+      }),
       column.accessor("stage", {
         header: "Stage",
         sortingFn: (a, b) => (stageRank[a.original.stage] ?? 0) - (stageRank[b.original.stage] ?? 0),
         cell: (info) => <StagePill stage={info.getValue()} />,
       }),
-      column.accessor("value_cents", { header: "Value", meta: { numeric: true }, cell: (info) => <Money cents={info.getValue()} /> }),
-      column.accessor("probability", { header: "Probability", meta: { numeric: true }, cell: (info) => <span className="mono">{info.getValue()}%</span> }),
+      column.accessor("value_cents", {
+        header: "Value",
+        cell: (info) => <Money cents={info.getValue()} />,
+      }),
+      column.accessor("probability", {
+        header: "Probability",
+        cell: (info) => <span className="mono">{info.getValue()}%</span>,
+      }),
       column.accessor((d) => d.close_date ?? "", {
         id: "close_date",
         header: "Close date",
@@ -53,7 +62,11 @@ export function DealsPage() {
         header: "Organization",
         cell: (info) => {
           const d = info.row.original;
-          return d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : <span className="muted">—</span>;
+          return d.organization_id ? (
+            <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+          ) : (
+            <span className="muted">—</span>
+          );
         },
       }),
       column.accessor((d) => d.contact_name ?? "", {
@@ -61,7 +74,11 @@ export function DealsPage() {
         header: "Main contact",
         cell: (info) => {
           const d = info.row.original;
-          return d.contact_id ? <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link> : <span className="muted">—</span>;
+          return d.contact_id ? (
+            <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link>
+          ) : (
+            <span className="muted">—</span>
+          );
         },
       }),
     ],
@@ -87,10 +104,18 @@ export function DealsPage() {
           onEdit={setEditing}
           onDelete={setDeleting}
           rowName={(d) => d.name}
+          numericColumns={["value_cents", "probability"]}
           initialSort={[{ id: "close_date", desc: false }]}
         />
       )}
-      {editing && <DealForm open onOpenChange={() => setEditing(null)} deal={editing === "new" ? undefined : editing} onSaved={() => undefined} />}
+      {editing && (
+        <DealForm
+          open
+          onOpenChange={() => setEditing(null)}
+          deal={editing === "new" ? undefined : editing}
+          onSaved={() => undefined}
+        />
+      )}
       {deleting && (
         <ConfirmDelete
           open

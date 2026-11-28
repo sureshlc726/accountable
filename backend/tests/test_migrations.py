@@ -13,13 +13,13 @@ from backend.main import create_app
 from backend.registry import load_tables
 
 
-def _diffs(engine):  # type: ignore[no-untyped-def]
+def _diffs(engine):
     with engine.connect() as conn:
         context = MigrationContext.configure(conn, opts={"compare_type": True})
         return compare_metadata(context, load_tables())
 
 
-def test_migrations_build_exactly_the_tables_the_code_defines(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_migrations_build_exactly_the_tables_the_code_defines(tmp_path) -> None:
     engine = make_engine(tmp_path / "m.db")
     upgrade_to_head(engine)
     assert _diffs(engine) == []
@@ -27,7 +27,7 @@ def test_migrations_build_exactly_the_tables_the_code_defines(tmp_path) -> None:
     assert {"organizations", "contacts", "deals", "stage_changes", "activities"} <= names
 
 
-def test_upgrading_twice_does_nothing(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_upgrading_twice_does_nothing(tmp_path) -> None:
     engine = make_engine(tmp_path / "m.db")
     upgrade_to_head(engine)
     with engine.connect() as conn:
@@ -38,7 +38,7 @@ def test_upgrading_twice_does_nothing(tmp_path) -> None:  # type: ignore[no-unty
     assert _diffs(engine) == []
 
 
-def test_starting_on_an_existing_database_keeps_its_data(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_starting_on_an_existing_database_keeps_its_data(tmp_path) -> None:
     settings = Settings(db=str(tmp_path / "m.db"), tz="UTC")
     engine = make_engine(settings.db_path)
     upgrade_to_head(engine)

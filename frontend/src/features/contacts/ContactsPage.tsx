@@ -32,7 +32,10 @@ export function ContactsPage() {
 
   const columns = useMemo(
     () => [
-      column.accessor("name", { header: "Name", cell: (info) => <Link to={`/contacts/${info.row.original.id}`}>{info.getValue()}</Link> }),
+      column.accessor("name", {
+        header: "Name",
+        cell: (info) => <Link to={`/contacts/${info.row.original.id}`}>{info.getValue()}</Link>,
+      }),
       column.accessor("status", {
         header: "Status",
         sortingFn: (a, b) => STATUSES.indexOf(a.original.status) - STATUSES.indexOf(b.original.status),
@@ -43,12 +46,24 @@ export function ContactsPage() {
         header: "Organization",
         cell: (info) => {
           const c = info.row.original;
-          return c.organization_id ? <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link> : <span className="muted">—</span>;
+          return c.organization_id ? (
+            <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
+          ) : (
+            <span className="muted">—</span>
+          );
         },
       }),
       column.accessor((c) => c.job_title ?? "", { id: "job_title", header: "Job title" }),
-      column.accessor((c) => c.email ?? "", { id: "email", header: "Email", cell: (info) => <span className="muted">{info.getValue()}</span> }),
-      column.accessor((c) => c.phone ?? "", { id: "phone", header: "Phone", cell: (info) => <span className="mono muted">{info.getValue()}</span> }),
+      column.accessor((c) => c.email ?? "", {
+        id: "email",
+        header: "Email",
+        cell: (info) => <span className="muted">{info.getValue()}</span>,
+      }),
+      column.accessor((c) => c.phone ?? "", {
+        id: "phone",
+        header: "Phone",
+        cell: (info) => <span className="mono muted">{info.getValue()}</span>,
+      }),
     ],
     [],
   );
@@ -98,7 +113,12 @@ export function ContactsPage() {
         />
       )}
       {editing && (
-        <ContactForm open onOpenChange={() => setEditing(null)} contact={editing === "new" ? undefined : editing} defaults={{ status: status ?? undefined }} />
+        <ContactForm
+          open
+          onOpenChange={() => setEditing(null)}
+          contact={editing === "new" ? undefined : editing}
+          defaults={{ status: status ?? undefined }}
+        />
       )}
       {deleting && (
         <ConfirmDelete

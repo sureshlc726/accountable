@@ -44,7 +44,9 @@ def test_within_a_column_makes_no_stage_change_and_keeps_probability(
     assert service.get(conn, clock, board["Q"]).probability == 60
 
 
-@pytest.mark.parametrize(("index", "expected"), [(0, ["B", "P", "Q"]), (1, ["P", "B", "Q"]), (2, ["P", "Q", "B"])])
+@pytest.mark.parametrize(
+    ("index", "expected"), [(0, ["B", "P", "Q"]), (1, ["P", "B", "Q"]), (2, ["P", "Q", "B"])]
+)
 def test_across_columns_to_top_middle_and_bottom(
     conn: Connection, clock: Clock, board: dict[str, int], index: int, expected: list[str]
 ) -> None:
@@ -58,7 +60,9 @@ def test_across_columns_to_top_middle_and_bottom(
     assert [(c.from_stage, c.to_stage) for c in changes] == [(Stage.new, Stage.proposal)]
 
 
-def test_index_past_the_end_is_clamped(conn: Connection, clock: Clock, board: dict[str, int]) -> None:
+def test_index_past_the_end_is_clamped(
+    conn: Connection, clock: Clock, board: dict[str, int]
+) -> None:
     service.move(conn, clock, board["A"], DealMove(stage=Stage.proposal, index=99))
     assert _column(conn, clock, Stage.proposal) == ["P", "Q", "A"]
 
@@ -79,7 +83,7 @@ def test_move_to_won_or_lost_sets_probability_and_close_date(
     assert (lost.probability, lost.close_date) == (0, date(2026, 11, 27))
 
 
-def test_a_failed_move_changes_nothing(engine, clock: Clock) -> None:  # type: ignore[no-untyped-def]
+def test_a_failed_move_changes_nothing(engine, clock: Clock) -> None:
     with engine.begin() as conn:
         deal_id = make.deal(conn, clock, "Only", Stage.new).id
     with pytest.raises(RuntimeError), engine.begin() as conn:

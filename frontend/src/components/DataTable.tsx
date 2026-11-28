@@ -9,18 +9,11 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Tip } from "./Tip";
 import styles from "./DataTable.module.css";
 
 export const PAGE_SIZE = 25;
-
-declare module "@tanstack/react-table" {
-  // biome-ignore lint: TanStack's module augmentation needs these type parameters.
-  interface ColumnMeta<TData, TValue> {
-    numeric?: boolean;
-  }
-}
 
 /** Case-insensitive, anywhere in the text, across the given fields (R-TBL-2). */
 export function matchesSearch(values: (string | null | undefined)[], query: string): boolean {
@@ -46,8 +39,10 @@ export function DataTable<T>({
   initialSort,
   toolbarExtra,
   filterKey,
+  numericColumns = [],
 }: {
   data: T[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's column types are invariant in their value type, so mixed string and number columns need `any`, as TanStack's docs show; the user approved this.
   columns: ColumnDef<T, any>[];
   searchValues: (row: T) => (string | null | undefined)[];
   searchLabel: string;
@@ -61,6 +56,8 @@ export function DataTable<T>({
   toolbarExtra?: ReactNode;
   /** Changes when the page filters the rows itself (a status chip): the table then goes back to page 1. */
   filterKey?: string;
+  /** Ids of the columns that hold numbers, which are right-aligned. */
+  numericColumns?: string[];
 }) {
   const [sorting, setSorting] = useState<SortingState>(initialSort);
   const [query, setQuery] = useState("");
@@ -75,8 +72,13 @@ export function DataTable<T>({
   // Callbacks are read through a ref, so the columns (and every row model built
   // from them) stay the same between renders even when the page passes new functions.
   const handlers = useRef({ onEdit, onDelete, rowName, searchValues });
-  handlers.current = { onEdit, onDelete, rowName, searchValues };
+  useEffect(() => {
+    handlers.current = { onEdit, onDelete, rowName, searchValues };
+  }, [onEdit, onDelete, rowName, searchValues]);
+  const alignment = (columnId: string) =>
+    columnId === "actions" ? styles.actions : numericColumns.includes(columnId) ? styles.num : undefined;
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's column types are invariant in their value type, so mixed string and number columns need `any`, as TanStack's docs show; the user approved this.
   const allColumns = useMemo<ColumnDef<T, any>[]>(
     () => [
       ...columns,
@@ -113,6 +115,7 @@ export function DataTable<T>({
     [columns],
   );
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table can't be optimised by the React Compiler, which this app doesn't use; the user approved this.
   const table = useReactTable({
     data,
     columns: allColumns,
@@ -123,7 +126,8 @@ export function DataTable<T>({
     },
     onPaginationChange: setPagination,
     onGlobalFilterChange: setQuery,
-    globalFilterFn: (row, _columnId, filter: string) => matchesSearch(handlers.current.searchValues(row.original), filter),
+    globalFilterFn: (row, _columnId, filter: string) =>
+      matchesSearch(handlers.current.searchValues(row.original), filter),
     getColumnCanGlobalFilter: () => true,
     enableSortingRemoval: false,
     sortDescFirst: false,
@@ -175,7 +179,10 @@ export function DataTable<T>({
               <p>
                 No {noun} match '{query}'
               </p>
-              <button type="button" className="btn" onClick={() => {
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
                   setQuery("");
                   toFirstPage();
                 }}
@@ -195,16 +202,18 @@ export function DataTable<T>({
                 <tr key={group.id}>
                   {group.headers.map((header) => {
                     const sorted = header.column.getIsSorted();
-                    const numeric = header.column.columnDef.meta?.numeric;
-                    const className = header.column.id === "actions" ? styles.actions : numeric ? styles.num : undefined;
                     return (
                       <th
                         key={header.id}
-                        className={className}
+                        className={alignment(header.column.id)}
                         aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                       >
                         {header.column.getCanSort() ? (
-                          <button type="button" className={styles.sortButton} onClick={header.column.getToggleSortingHandler()}>
+                          <button
+                            type="button"
+                            className={styles.sortButton}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {sorted === "asc" ? (
                               <ArrowUp size={13} aria-hidden="true" />
@@ -227,10 +236,8 @@ export function DataTable<T>({
               {rows.map((row) => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map((cell) => {
-                    const numeric = cell.column.columnDef.meta?.numeric;
-                    const className = cell.column.id === "actions" ? styles.actions : numeric ? styles.num : undefined;
                     return (
-                      <td key={cell.id} className={className}>
+                      <td key={cell.id} className={alignment(cell.column.id)}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     );
@@ -247,7 +254,12 @@ export function DataTable<T>({
           Showing {first}–{last} of {total}
         </span>
         <div className={styles.pager}>
-          <button type="button" className="btn" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
             Previous
           </button>
           <span>

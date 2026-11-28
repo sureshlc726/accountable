@@ -32,7 +32,8 @@ function start(command: string, args: string[], cwd: string, env: NodeJS.Process
     errors = (errors + chunk.toString()).slice(-4000);
   });
   child.on("exit", (code) => {
-    if (code && code !== 0 && !stopping.has(child)) console.error(`[e2e] ${command} ${args.join(" ")} exited with ${code}\n${errors}`);
+    if (code && code !== 0 && !stopping.has(child))
+      console.error(`[e2e] ${command} ${args.join(" ")} exited with ${code}\n${errors}`);
   });
   return child;
 }
@@ -75,11 +76,16 @@ export async function startWorkerServers(index: number): Promise<WorkerServers> 
   const vite = join(root, "node_modules", ".bin", isWin ? "vite.cmd" : "vite");
   // Each worker runs its own preview of the same build. Previews only read files, so
   // Vite's one-server-per-project lock can safely be bypassed.
-  const web = start(vite, ["preview", "--port", String(webPort), "--strictPort", "--bypass-lock"], join(root, "frontend"), {
-    ...process.env,
-    ACCOUNTABLE_API_PORT: String(apiPort),
-    ACCOUNTABLE_WEB_PORT: String(webPort),
-  });
+  const web = start(
+    vite,
+    ["preview", "--port", String(webPort), "--strictPort", "--bypass-lock"],
+    join(root, "frontend"),
+    {
+      ...process.env,
+      ACCOUNTABLE_API_PORT: String(apiPort),
+      ACCOUNTABLE_WEB_PORT: String(webPort),
+    },
+  );
   const stop = () => {
     kill(web);
     kill(api);

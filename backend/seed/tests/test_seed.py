@@ -3,6 +3,7 @@ import subprocess
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import Engine, func, inspect, select
@@ -26,7 +27,7 @@ def seeded(engine: Engine, clock: Clock) -> Engine:
     return engine
 
 
-def _rows(engine: Engine, table) -> list[dict]:  # type: ignore[no-untyped-def]
+def _rows(engine: Engine, table) -> list[dict]:
     with engine.connect() as conn:
         return [dict(r) for r in conn.execute(select(table).order_by(table.c.id)).mappings()]
 
@@ -95,7 +96,7 @@ def test_stage_histories_match_each_deal_path(seeded: Engine) -> None:
             continue
         assert steps[0]["from_stage"] == "new"
         assert steps[-1]["to_stage"] == deal["stage"]
-        for before, after in zip(steps, steps[1:], strict=False):
+        for before, after in pairwise(steps):
             assert before["to_stage"] == after["from_stage"]
         for step in steps[:-1] if deal["stage"] in ("won", "lost") else steps:
             assert path.index(step["to_stage"]) == path.index(step["from_stage"]) + 1
@@ -103,10 +104,10 @@ def test_stage_histories_match_each_deal_path(seeded: Engine) -> None:
             assert steps[-1]["changed_at"].date() == deal["close_date"]  # UTC zone in tests
 
 
-def test_same_day_gives_identical_data_and_another_day_shifts_it(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_same_day_gives_identical_data_and_another_day_shifts_it(tmp_path) -> None:
     clock = Clock(fixed_today=TODAY, tz_name="UTC")
     first, second, later = (make_engine(tmp_path / f"{n}.db") for n in ("a", "b", "c"))
-    from backend.core.migrate import upgrade_to_head  # noqa: PLC0415
+    from backend.core.migrate import upgrade_to_head
 
     for engine in (first, second, later):
         upgrade_to_head(engine)
@@ -118,11 +119,17 @@ def test_same_day_gives_identical_data_and_another_day_shifts_it(tmp_path) -> No
     stamps = {"created_at", "updated_at", "changed_at"}
     for table in (organizations, contacts, deals, stage_changes, activities):
         a, b = _rows(first, table), _rows(second, table)
-        assert [{k: v for k, v in r.items() if k not in stamps} for r in a] == [{k: v for k, v in r.items() if k not in stamps} for r in b], table.name
-        assert [{k: r[k].date() for k in stamps if k in r} for r in a] == [{k: r[k].date() for k in stamps if k in r} for r in b], table.name
+        assert [{k: v for k, v in r.items() if k not in stamps} for r in a] == [
+            {k: v for k, v in r.items() if k not in stamps} for r in b
+        ], table.name
+        assert [{k: r[k].date() for k in stamps if k in r} for r in a] == [
+            {k: r[k].date() for k in stamps if k in r} for r in b
+        ], table.name
     open_now = [d for d in _rows(first, deals) if d["stage"] in ("new", "proposal")]
     open_later = [d for d in _rows(later, deals) if d["stage"] in ("new", "proposal")]
-    assert [d["close_date"] + timedelta(days=1) for d in open_now] == [d["close_date"] for d in open_later]
+    assert [d["close_date"] + timedelta(days=1) for d in open_now] == [
+        d["close_date"] for d in open_later
+    ]
 
 
 def test_reseeding_replaces_everything(seeded: Engine, clock: Clock) -> None:
@@ -134,7 +141,11 @@ def test_reseeding_replaces_everything(seeded: Engine, clock: Clock) -> None:
 
 def test_nothing_is_later_than_now(seeded: Engine, clock: Clock) -> None:
     now = clock.now_utc()
-    for table, column in ((activities, "created_at"), (stage_changes, "changed_at"), (deals, "updated_at")):
+    for table, column in (
+        (activities, "created_at"),
+        (stage_changes, "changed_at"),
+        (deals, "updated_at"),
+    ):
         assert all(r[column] <= now for r in _rows(seeded, table)), table.name
 
 
@@ -144,11 +155,21 @@ def test_emails_use_example_com(seeded: Engine) -> None:
     assert all(o["website"].endswith(".example.com") for o in _rows(seeded, organizations))
 
 
-def test_seed_command_applies_migrations_to_a_new_file(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_seed_command_applies_migrations_to_a_new_file(tmp_path) -> None:
     target = tmp_path / "fresh.db"
-    env = {**os.environ, "ACCOUNTABLE_DB": str(target), "ACCOUNTABLE_TODAY": TODAY.isoformat(), "ACCOUNTABLE_TZ": "UTC"}
+    env = {
+        **os.environ,
+        "ACCOUNTABLE_DB": str(target),
+        "ACCOUNTABLE_TODAY": TODAY.isoformat(),
+        "ACCOUNTABLE_TZ": "UTC",
+    }
     result = subprocess.run(
-        [sys.executable, "-m", "backend.seed"], cwd=REPO_ROOT, env=env, capture_output=True, text=True, check=False
+        [sys.executable, "-m", "backend.seed"],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     engine = make_engine(target)

@@ -26,11 +26,11 @@ def test_create_on_a_contact_and_on_a_deal(conn: Connection, clock: Clock) -> No
 def test_both_or_neither_record_is_refused() -> None:
     base = {"type": "note", "description": "x", "occurred_on": date(2026, 11, 27)}
     with pytest.raises(ValidationError, match="contact or a deal"):
-        ActivityIn(**base)  # type: ignore[arg-type]
+        ActivityIn.model_validate(base)
     with pytest.raises(ValidationError, match="contact or a deal"):
-        ActivityIn(**base, contact_id=1, deal_id=2)  # type: ignore[arg-type]
+        ActivityIn.model_validate({**base, "contact_id": 1, "deal_id": 2})
     with pytest.raises(ValidationError, match="Describe what happened"):
-        ActivityIn(type="note", description=" ", occurred_on=date(2026, 11, 27), contact_id=1)  # type: ignore[arg-type]
+        ActivityIn(type="note", description=" ", occurred_on=date(2026, 11, 27), contact_id=1)
 
 
 def test_unknown_record_is_refused(conn: Connection, clock: Clock) -> None:
@@ -43,7 +43,12 @@ def test_unknown_record_is_refused(conn: Connection, clock: Clock) -> None:
 def test_edit_and_mark_done_and_not_done(conn: Connection, clock: Clock) -> None:
     contact = make.contact(conn, clock)
     activity = make.activity(conn, clock, contact_id=contact.id, follow_up_on=date(2026, 11, 30))
-    edited = service.update_(conn, clock, activity.id, ActivityPatch(type=ActivityType.email, description="Sent the quote"))
+    edited = service.update_(
+        conn,
+        clock,
+        activity.id,
+        ActivityPatch(type=ActivityType.email, description="Sent the quote"),
+    )
     assert (edited.type, edited.description) == (ActivityType.email, "Sent the quote")
     assert service.update_(conn, clock, activity.id, ActivityPatch(done=True)).done is True
     assert service.update_(conn, clock, activity.id, ActivityPatch(done=False)).done is False
@@ -53,6 +58,6 @@ def test_edit_and_mark_done_and_not_done(conn: Connection, clock: Clock) -> None
 
 def test_the_record_it_is_logged_on_cannot_change() -> None:
     with pytest.raises(ValidationError):
-        ActivityPatch(contact_id=2)  # type: ignore[call-arg]
+        ActivityPatch.model_validate({"contact_id": 2})
     with pytest.raises(ValidationError):
-        ActivityPatch(deal_id=2)  # type: ignore[call-arg]
+        ActivityPatch.model_validate({"deal_id": 2})

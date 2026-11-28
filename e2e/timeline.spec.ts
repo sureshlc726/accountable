@@ -29,16 +29,24 @@ test("log on a contact and on a deal; the deal's call shows on its main contact 
 
   // Newest first, and it survives a reload.
   await page.reload();
-  await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem").first()).toContainText("Call to confirm the budget");
+  await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem").first()).toContainText(
+    "Call to confirm the budget",
+  );
 
   // The same call shows on the main contact's timeline, linked to the deal.
   await page.goto(`/contacts/${deal.contact_id}`);
-  const theirs = page.getByRole("region", { name: "Timeline" }).getByRole("listitem").filter({ hasText: "Call to confirm the budget" });
+  const theirs = page
+    .getByRole("region", { name: "Timeline" })
+    .getByRole("listitem")
+    .filter({ hasText: "Call to confirm the budget" });
   await expect(theirs).toHaveCount(1);
   await expect(theirs.getByRole("link", { name: deal.name })).toBeVisible();
 });
 
-test("a change of stage appears as an entry, and activities can be edited, marked done and deleted", async ({ page, request }) => {
+test("a change of stage appears as an entry, and activities can be edited, marked done and deleted", async ({
+  page,
+  request,
+}) => {
   const deals = await apiGet<Deal[]>(request, "/api/deals");
   const deal = deals.find((d) => d.stage === "proposal")!;
   await page.goto(`/deals/${deal.id}`);

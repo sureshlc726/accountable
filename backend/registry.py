@@ -4,15 +4,22 @@ Alembic and the tests use this to see the whole database. Add each new
 module's tables here.
 """
 
+from importlib import import_module
+
 from sqlalchemy import MetaData
 
 from backend.core.db import metadata
 
+# Importing a tables module is what puts its tables on the shared MetaData.
+TABLE_MODULES = (
+    "backend.crm.activities.tables",
+    "backend.crm.contacts.tables",
+    "backend.crm.deals.tables",
+    "backend.crm.organizations.tables",
+)
+
 
 def load_tables() -> MetaData:
-    from backend.crm.activities import tables as _activities  # noqa: F401, PLC0415
-    from backend.crm.contacts import tables as _contacts  # noqa: F401, PLC0415
-    from backend.crm.deals import tables as _deals  # noqa: F401, PLC0415
-    from backend.crm.organizations import tables as _organizations  # noqa: F401, PLC0415
-
+    for module in TABLE_MODULES:
+        import_module(module)
     return metadata

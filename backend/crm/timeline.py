@@ -54,7 +54,9 @@ def _newest_first(entries: list[TimelineEntry]) -> list[TimelineEntry]:
 def for_contact(conn: Connection, contact_id: int) -> list[TimelineEntry]:
     contacts_service.get(conn, contact_id)
     own = activities_service.list_for_contact(conn, contact_id)
-    on_deals = activities_service.list_for_deals(conn, deals_service.ids_for_contact(conn, contact_id))
+    on_deals = activities_service.list_for_deals(
+        conn, deals_service.ids_for_contact(conn, contact_id)
+    )
     return _newest_first([_activity_entry(a) for a in own + on_deals])
 
 

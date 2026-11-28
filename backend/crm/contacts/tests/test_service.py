@@ -20,7 +20,9 @@ def test_create_with_and_without_an_organization(conn: Connection, clock: Clock)
 
 def test_read_update_delete(conn: Connection, clock: Clock) -> None:
     contact = make.contact(conn, clock, email="ana@example.com", job_title="Buyer")
-    updated = service.update_(conn, clock, contact.id, ContactPatch(status=ContactStatus.qualified, phone=" 0400 "))
+    updated = service.update_(
+        conn, clock, contact.id, ContactPatch(status=ContactStatus.qualified, phone=" 0400 ")
+    )
     assert updated.status == ContactStatus.qualified
     assert updated.phone == "0400"
     assert updated.email == "ana@example.com"
@@ -42,7 +44,7 @@ def test_name_and_status_are_required_and_email_must_look_right() -> None:
     with pytest.raises(ValidationError, match="Enter a name"):
         ContactIn(name="", status=ContactStatus.lead)
     with pytest.raises(ValidationError):
-        ContactIn(name="Ana")  # type: ignore[call-arg]
+        ContactIn.model_validate({"name": "Ana"})
     with pytest.raises(ValidationError, match="valid email"):
         ContactIn(name="Ana", status=ContactStatus.lead, email="not-an-email")
     with pytest.raises(ValidationError, match="Choose a status"):

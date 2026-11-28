@@ -44,7 +44,9 @@ def contact_timeline(contact_id: int, engine: EngineDep) -> list[TimelineEntry]:
 
 
 @router.patch("/{contact_id}", name="update")
-def update_contact(contact_id: int, data: ContactPatch, engine: EngineDep, clock: ClockDep) -> ContactOut:
+def update_contact(
+    contact_id: int, data: ContactPatch, engine: EngineDep, clock: ClockDep
+) -> ContactOut:
     with engine.begin() as conn:
         return service.update_(conn, clock, contact_id, data)
 

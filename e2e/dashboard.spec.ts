@@ -39,7 +39,9 @@ test("the figures match the data", async ({ page, request }) => {
   for (const name of ["Revenue won by month", "Sales funnel", "Deals won and lost by month"]) {
     await expect(page.getByRole("figure", { name })).toBeVisible();
   }
-  await expect(page.getByRole("list", { name: "Overdue" }).getByRole("listitem")).toHaveCount(figures.follow_ups_overdue);
+  await expect(page.getByRole("list", { name: "Overdue" }).getByRole("listitem")).toHaveCount(
+    figures.follow_ups_overdue,
+  );
   await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem")).toHaveCount(10);
 });
 
@@ -68,7 +70,12 @@ test("a new follow-up shows on the dashboard, and marking it done there removes 
 
   // Done on the contact's timeline too.
   await page.goto(`/contacts/${person.id}`);
-  await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem").filter({ hasText: "Send the quote for 40 seats" })).toContainText("Follow-up done");
+  await expect(
+    page
+      .getByRole("region", { name: "Timeline" })
+      .getByRole("listitem")
+      .filter({ hasText: "Send the quote for 40 seats" }),
+  ).toContainText("Follow-up done");
 });
 
 test("winning a deal on the board changes the dashboard", async ({ page, request }) => {
@@ -88,10 +95,16 @@ test("winning a deal on the board changes the dashboard", async ({ page, request
 
   await page.getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page.getByTestId("won-figure")).toContainText(`${before.won_count + 1} deals won`);
-  await expect(page.getByTestId("won-figure")).toContainText(formatMoneyShort(before.won_value_cents + deal.value_cents));
+  await expect(page.getByTestId("won-figure")).toContainText(
+    formatMoneyShort(before.won_value_cents + deal.value_cents),
+  );
   await expect(page.getByTestId("open-figure")).toContainText(`${before.open_count - 1} open deals`);
   const rate = Math.round(((before.won_count + 1) / (before.won_count + 1 + before.lost_count)) * 100);
   await expect(page.getByTestId("win-rate-figure")).toContainText(`${rate}%`);
-  await expect(page.getByRole("figure", { name: "Deals won and lost by month" })).toContainText(`${before.won_count + 1} deals were won`);
-  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first()).toContainText("Moved from Negotiation to Won");
+  await expect(page.getByRole("figure", { name: "Deals won and lost by month" })).toContainText(
+    `${before.won_count + 1} deals were won`,
+  );
+  await expect(page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first()).toContainText(
+    "Moved from Negotiation to Won",
+  );
 });

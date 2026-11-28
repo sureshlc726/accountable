@@ -8,7 +8,8 @@ import { type Deal, apiGet, search, tableRows } from "./helpers";
 
 const column = (page: Page, label: string) => page.getByRole("region", { name: `${label} column` });
 const card = (page: Page, id: number) => page.locator(`[data-deal-id="${id}"]`).first();
-const cardIds = async (col: Locator) => (await col.locator("[data-deal-id]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-deal-id")))));
+const cardIds = async (col: Locator) =>
+  await col.locator("[data-deal-id]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-deal-id"))));
 
 /** A real mouse drag, in small steps so dnd-kit sees it. */
 async function drag(page: Page, from: Locator, to: Locator, where: "top" | "center" | "bottom" = "center") {
@@ -65,7 +66,9 @@ test("dragging to another column changes stage, probability and the totals at on
   // The deals list shows the new stage and probability.
   await page.goto("/deals");
   await search(page, "Search deals", moving.name);
-  const row = tableRows(page).filter({ has: page.getByRole("link", { name: moving.name, exact: true }) }).filter({ hasText: "Qualified" });
+  const row = tableRows(page)
+    .filter({ has: page.getByRole("link", { name: moving.name, exact: true }) })
+    .filter({ hasText: "Qualified" });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText("25%");
 });
@@ -115,7 +118,9 @@ test("a late deal dragged to Won gets today's date and stops looking late", asyn
 
   await page.goto(`/deals/${late.id}`);
   await expect(page.getByText("27 Nov 2026").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem").first()).toContainText(/Moved from \w+ to Won/);
+  await expect(page.getByRole("region", { name: "Timeline" }).getByRole("listitem").first()).toContainText(
+    /Moved from \w+ to Won/,
+  );
 });
 
 test("a deal added in a column starts at that stage, at the top", async ({ page }) => {

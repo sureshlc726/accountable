@@ -27,10 +27,23 @@ export function OrganizationsPage() {
         cell: (info) => <Link to={`/organizations/${info.row.original.id}`}>{info.getValue()}</Link>,
       }),
       column.accessor((o) => o.industry ?? "", { id: "industry", header: "Industry" }),
-      column.accessor((o) => o.website ?? "", { id: "website", header: "Website", cell: (info) => <span className="muted">{info.getValue()}</span> }),
-      column.accessor("contact_count", { header: "Contacts", meta: { numeric: true }, cell: (info) => <span className="mono">{info.getValue()}</span> }),
-      column.accessor("open_deal_count", { header: "Open deals", meta: { numeric: true }, cell: (info) => <span className="mono">{info.getValue()}</span> }),
-      column.accessor("open_value_cents", { header: "Open value", meta: { numeric: true }, cell: (info) => <Money cents={info.getValue()} /> }),
+      column.accessor((o) => o.website ?? "", {
+        id: "website",
+        header: "Website",
+        cell: (info) => <span className="muted">{info.getValue()}</span>,
+      }),
+      column.accessor("contact_count", {
+        header: "Contacts",
+        cell: (info) => <span className="mono">{info.getValue()}</span>,
+      }),
+      column.accessor("open_deal_count", {
+        header: "Open deals",
+        cell: (info) => <span className="mono">{info.getValue()}</span>,
+      }),
+      column.accessor("open_value_cents", {
+        header: "Open value",
+        cell: (info) => <Money cents={info.getValue()} />,
+      }),
     ],
     [],
   );
@@ -54,10 +67,17 @@ export function OrganizationsPage() {
           onEdit={setEditing}
           onDelete={setDeleting}
           rowName={(o) => o.name}
+          numericColumns={["contact_count", "open_deal_count", "open_value_cents"]}
           initialSort={[{ id: "name", desc: false }]}
         />
       )}
-      {editing && <OrganizationForm open onOpenChange={() => setEditing(null)} organization={editing === "new" ? undefined : editing} />}
+      {editing && (
+        <OrganizationForm
+          open
+          onOpenChange={() => setEditing(null)}
+          organization={editing === "new" ? undefined : editing}
+        />
+      )}
       {deleting && (
         <ConfirmDelete
           open

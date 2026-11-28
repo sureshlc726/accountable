@@ -36,7 +36,9 @@ def test_new_deal_goes_to_the_top_of_its_column(conn: Connection, clock: Clock) 
 def test_deal_created_won_or_lost_without_a_date_gets_today(conn: Connection, clock: Clock) -> None:
     assert make.deal(conn, clock, stage=Stage.won).close_date == TODAY
     assert make.deal(conn, clock, stage=Stage.lost).close_date == TODAY
-    assert make.deal(conn, clock, stage=Stage.won, close_date=date(2026, 10, 1)).close_date == date(2026, 10, 1)
+    assert make.deal(conn, clock, stage=Stage.won, close_date=date(2026, 10, 1)).close_date == date(
+        2026, 10, 1
+    )
     assert make.deal(conn, clock, stage=Stage.new).close_date is None
 
 
@@ -58,9 +60,13 @@ def test_probability_set_by_hand_alone(conn: Connection, clock: Clock) -> None:
     assert service.update_(conn, clock, deal.id, DealPatch(probability=35)).probability == 35
 
 
-def test_stage_and_probability_together_keep_the_hand_set_value(conn: Connection, clock: Clock) -> None:
+def test_stage_and_probability_together_keep_the_hand_set_value(
+    conn: Connection, clock: Clock
+) -> None:
     deal = make.deal(conn, clock, stage=Stage.new)
-    updated = service.update_(conn, clock, deal.id, DealPatch(stage=Stage.qualified, probability=40))
+    updated = service.update_(
+        conn, clock, deal.id, DealPatch(stage=Stage.qualified, probability=40)
+    )
     assert (updated.stage, updated.probability) == (Stage.qualified, 40)
 
 
@@ -69,7 +75,9 @@ def test_unrelated_edit_keeps_a_hand_set_probability(conn: Connection, clock: Cl
     updated = service.update_(conn, clock, deal.id, DealPatch(name="Renamed", value_cents=5))
     assert updated.probability == 65
     # ...until the next change of stage.
-    assert service.update_(conn, clock, deal.id, DealPatch(stage=Stage.negotiation)).probability == 75
+    assert (
+        service.update_(conn, clock, deal.id, DealPatch(stage=Stage.negotiation)).probability == 75
+    )
 
 
 def test_same_stage_sent_again_is_not_a_change(conn: Connection, clock: Clock) -> None:
@@ -89,9 +97,13 @@ def test_change_to_won_or_lost_sets_today(conn: Connection, clock: Clock) -> Non
     assert service.update_(conn, clock, lost.id, DealPatch(stage=Stage.lost)).close_date == TODAY
 
 
-def test_change_to_won_keeps_a_date_sent_in_the_same_request(conn: Connection, clock: Clock) -> None:
+def test_change_to_won_keeps_a_date_sent_in_the_same_request(
+    conn: Connection, clock: Clock
+) -> None:
     deal = make.deal(conn, clock)
-    updated = service.update_(conn, clock, deal.id, DealPatch(stage=Stage.won, close_date=date(2026, 11, 20)))
+    updated = service.update_(
+        conn, clock, deal.id, DealPatch(stage=Stage.won, close_date=date(2026, 11, 20))
+    )
     assert updated.close_date == date(2026, 11, 20)
 
 
@@ -151,7 +163,7 @@ def test_validation() -> None:
     with pytest.raises(ValidationError):
         DealIn(name="X", stage=Stage.new, value_cents=1, probability=101)
     with pytest.raises(ValidationError):
-        DealIn(name="X", stage="pending", value_cents=1)  # type: ignore[arg-type]
+        DealIn(name="X", stage="pending", value_cents=1)
     with pytest.raises(ValidationError, match="Enter a probability"):
         DealPatch(probability=None)
     with pytest.raises(ValidationError, match="Choose a stage"):

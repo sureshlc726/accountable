@@ -31,10 +31,12 @@ def is_late(stage: Stage | str, close_date: date | None, today: date) -> bool:
     return is_open(stage) and close_date is not None and close_date < today
 
 
-_stage_rank = case({stage.value: rank for rank, stage in enumerate(STAGE_ORDER)}, value=deals.c.stage)
+_stage_rank = case(
+    {stage.value: rank for rank, stage in enumerate(STAGE_ORDER)}, value=deals.c.stage
+)
 
 
-def _select():  # type: ignore[no-untyped-def]
+def _select():
     activity_count = (
         select(func.count()).where(activities.c.deal_id == deals.c.id).scalar_subquery()
     )
@@ -54,13 +56,13 @@ def _select():  # type: ignore[no-untyped-def]
     )
 
 
-def _out(row, today: date) -> DealOut:  # type: ignore[no-untyped-def]
+def _out(row, today: date) -> DealOut:
     values = dict(row)
     values["is_late"] = is_late(values["stage"], values["close_date"], today)
     return DealOut.model_validate(values)
 
 
-def _many(conn: Connection, clock: Clock, query) -> list[DealOut]:  # type: ignore[no-untyped-def]
+def _many(conn: Connection, clock: Clock, query) -> list[DealOut]:
     today = clock.today()
     return [_out(row, today) for row in conn.execute(query).mappings()]
 
@@ -118,7 +120,9 @@ def latest_stage_changes(conn: Connection, limit: int) -> list[StageChangeOut]:
 
 def _column(conn: Connection, stage: Stage, *, without: int | None = None) -> list[int]:
     ids = conn.execute(
-        select(deals.c.id).where(deals.c.stage == stage.value).order_by(deals.c.position, deals.c.id)
+        select(deals.c.id)
+        .where(deals.c.stage == stage.value)
+        .order_by(deals.c.position, deals.c.id)
     ).scalars()
     return [deal_id for deal_id in ids if deal_id != without]
 
@@ -139,7 +143,9 @@ def _place(conn: Connection, deal_id: int, from_stage: Stage, to_stage: Stage, i
     _renumber(conn, target)
 
 
-def _record_stage_change(conn: Connection, clock: Clock, deal_id: int, from_stage: Stage, to_stage: Stage) -> None:
+def _record_stage_change(
+    conn: Connection, clock: Clock, deal_id: int, from_stage: Stage, to_stage: Stage
+) -> None:
     now = clock.now_utc()
     conn.execute(
         insert(stage_changes).values(
@@ -155,7 +161,10 @@ def _record_stage_change(conn: Connection, clock: Clock, deal_id: int, from_stag
 
 def _check_links(conn: Connection, organization_id: int | None, contact_id: int | None) -> None:
     if organization_id is not None and not organizations_service.exists(conn, organization_id):
-        raise Invalid("That organization doesn't exist", {"organization_id": "That organization doesn't exist"})
+        raise Invalid(
+            "That organization doesn't exist",
+            {"organization_id": "That organization doesn't exist"},
+        )
     if contact_id is not None and not contacts_service.exists(conn, contact_id):
         raise Invalid("That contact doesn't exist", {"contact_id": "That contact doesn't exist"})
 
@@ -176,7 +185,8 @@ def create(conn: Connection, clock: Clock, data: DealIn) -> DealOut:
         update(deals).where(deals.c.stage == stage.value).values(position=deals.c.position + 1)
     )
     new_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data.name,
             stage=stage.value,
             value_cents=data.value_cents,
@@ -188,7 +198,8 @@ def create(conn: Connection, clock: Clock, data: DealIn) -> DealOut:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     return get(conn, clock, new_id)
 
 
@@ -235,7 +246,7 @@ def move(conn: Connection, clock: Clock, deal_id: int, data: DealMove) -> list[D
 
 def delete_(conn: Connection, deal_id: int) -> None:
     """R-DEL-3: the deal's activities and stage-change entries go with it."""
-    from backend.crm.activities import service as activities_service  # noqa: PLC0415
+    from backend.crm.activities import service as activities_service
 
     stage = _current_stage(conn, deal_id)
     activities_service.delete_for_deal(conn, deal_id)

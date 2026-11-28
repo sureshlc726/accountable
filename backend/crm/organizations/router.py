@@ -23,13 +23,17 @@ def list_organizations(engine: EngineDep) -> list[OrganizationOut]:
 
 
 @router.post("", name="create", status_code=201)
-def create_organization(data: OrganizationIn, engine: EngineDep, clock: ClockDep) -> OrganizationOut:
+def create_organization(
+    data: OrganizationIn, engine: EngineDep, clock: ClockDep
+) -> OrganizationOut:
     with engine.begin() as conn:
         return service.create(conn, clock, data)
 
 
 @router.get("/{organization_id}", name="get")
-def get_organization(organization_id: int, engine: EngineDep, clock: ClockDep) -> OrganizationDetail:
+def get_organization(
+    organization_id: int, engine: EngineDep, clock: ClockDep
+) -> OrganizationDetail:
     with engine.begin() as conn:
         organization = service.get(conn, organization_id)
         return OrganizationDetail(

@@ -6,8 +6,16 @@ import { type Deal, apiGet } from "./helpers";
 test("contacts can be filtered by each status", async ({ page }) => {
   await page.goto("/contacts");
   await expect(page.getByText("Showing 1–25 of 150")).toBeVisible();
-  for (const [chip, total] of [["Lead", 75], ["Qualified", 30], ["Customer", 45], ["All", 150]] as const) {
-    await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: new RegExp(`^${chip}`) }).click();
+  for (const [chip, total] of [
+    ["Lead", 75],
+    ["Qualified", 30],
+    ["Customer", 45],
+    ["All", 150],
+  ] as const) {
+    await page
+      .getByRole("group", { name: "Filter by status" })
+      .getByRole("button", { name: new RegExp(`^${chip}`) })
+      .click();
     await expect(page.getByText(`Showing 1–25 of ${total}`)).toBeVisible();
   }
   // The filter is in the address, so a reload keeps it.
@@ -36,9 +44,14 @@ test("each record's page shows and links to its linked records", async ({ page, 
   const deal = all.find((d) => d.organization_id && d.contact_id)!;
   await page.goto(`/deals/${deal.id}`);
   await expect(page.getByRole("heading", { name: deal.name, level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: deal.contact_name! })).toHaveAttribute("href", `/contacts/${deal.contact_id}`);
+  await expect(page.getByRole("link", { name: deal.contact_name! })).toHaveAttribute(
+    "href",
+    `/contacts/${deal.contact_id}`,
+  );
   await page.getByRole("link", { name: deal.contact_name! }).click();
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: deal.name }).first()).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: deal.name }).first(),
+  ).toBeVisible();
 });
 
 test("an unknown record says it wasn't found", async ({ page, problems }) => {

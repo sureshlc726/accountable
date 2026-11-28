@@ -14,7 +14,7 @@ from backend.registry import load_tables
 target_metadata = load_tables()
 
 
-def run(connection) -> None:  # type: ignore[no-untyped-def]
+def run(connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,

@@ -17,6 +17,9 @@ dependencies = [
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.112",
 ]
 
 [tool.uv]
@@ -26,3 +29,28 @@ package = false
 testpaths = ["backend"]
 pythonpath = ["."]
 addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["course", "community_contributions"]
+
+[tool.ruff.lint]
+# The default rules, plus a cap on cyclomatic complexity.
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["backend"]
+branch = true
+omit = ["backend/**/tests/*", "backend/conftest.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.ty.src]
+include = ["backend"]

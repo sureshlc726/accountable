@@ -49,9 +49,18 @@ export function mockApi(routes: Record<string, Handler>): ApiCall[] {
   return calls;
 }
 
-export function renderWithApp(ui: ReactNode, { path = "/", at = "/", meta = TEST_META }: { path?: string; at?: string; meta?: Meta } = {}) {
+export function renderWithApp(
+  ui: ReactNode,
+  { path = "/", at = "/", meta = TEST_META }: { path?: string; at?: string; meta?: Meta } = {},
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  const router = createMemoryRouter([{ path, element: ui }, { path: "*", element: <div>Elsewhere</div> }], { initialEntries: [at] });
+  const router = createMemoryRouter(
+    [
+      { path, element: ui },
+      { path: "*", element: <div>Elsewhere</div> },
+    ],
+    { initialEntries: [at] },
+  );
   const result = render(
     <QueryClientProvider client={client}>
       <Tooltip.Provider>

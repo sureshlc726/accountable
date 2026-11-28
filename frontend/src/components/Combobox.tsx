@@ -14,7 +14,6 @@ export function Combobox({
   onChange,
   placeholder,
   noneLabel,
-  invalid,
 }: {
   id: string;
   value: number | null | undefined;
@@ -22,7 +21,6 @@ export function Combobox({
   onChange: (value: number | null) => void;
   placeholder: string;
   noneLabel: string;
-  invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
@@ -33,7 +31,7 @@ export function Combobox({
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button type="button" id={id} className={styles.trigger} aria-invalid={invalid || undefined} aria-haspopup="listbox">
+        <button type="button" id={id} className={styles.trigger} aria-haspopup="listbox">
           <span className={selected ? undefined : styles.placeholder}>{selected ? selected.label : noneLabel}</span>
           <ChevronsUpDown size={15} aria-hidden="true" />
         </button>
@@ -41,7 +39,7 @@ export function Combobox({
       <Popover.Portal>
         <Popover.Content className={styles.content} align="start" sideOffset={6}>
           <Command label={placeholder}>
-            <Command.Input className={styles.search} placeholder={placeholder} autoFocus />
+            <Command.Input className={styles.search} placeholder={placeholder} />
             <Command.List className={styles.list}>
               <Command.Empty className={styles.empty}>No matches</Command.Empty>
               <Command.Item className={styles.item} value={`__none ${noneLabel}`} onSelect={() => choose(null)}>

@@ -2,7 +2,7 @@ The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. See Prog
 
 ## How to run Accountable
 
-### Install two things, once
+### Install three things, once
 
 1. **Node.js 24 or later** (the current LTS is best): download it from https://nodejs.org and run the installer. On a Mac with Homebrew, `brew install node` also works.
 2. **uv**, which runs the Python backend:
@@ -10,6 +10,9 @@ The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. See Prog
    - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
    Open a new terminal afterwards so it's on your path.
+3. **gitleaks**, which `npm run check` uses to look for secrets (not needed just to run the app):
+   - Mac: `brew install gitleaks`
+   - Linux or Windows: download a release from https://github.com/gitleaks/gitleaks/releases and put it on your path.
 
 You don't need to install Python. uv downloads Python 3.12 the first time.
 
@@ -23,6 +26,9 @@ Run them from the repo's folder:
 | `npm run seed` | Replaces all data with fresh sample data, dated from today. It works while the app is running: refresh the browser afterwards |
 | `npm test` | Runs every test: backend (pytest), frontend (type check and Vitest), then end-to-end (Playwright's own Chromium, several at once). About 30 seconds. It fails if any test fails, and never touches your data. The first run downloads Chromium, which needs the internet once |
 | `npm run test:e2e:chrome` | The end-to-end tests in the installed Google Chrome instead. On a laptop where company policy adds extensions to Chrome, it takes several minutes |
+| `npm run check` | Every quality check, then every test: Prettier, ESLint, ruff, ty, gitleaks, then `npm test` with unit test coverage of at least 80%. It runs them all, prints a summary, and fails if any failed |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting (Prettier and ruff format) |
 
 - **Ports:** the backend runs on port 8000 and the frontend on 5173. The end-to-end tests use ports from 8101 and from 5201, one pair per worker, so they can run while the app is open.
 - **Your data** lives in `data/accountable.db`. Delete that file to start again with fresh sample data.
@@ -53,6 +59,12 @@ Run them from the repo's folder:
 
 ## Known issues and ideas
 
+- **Possible bugs found while writing tests**, not fixed yet, and no test locks them in:
+  - **Deals table, close-date sort:** sorting by close date descending puts deals with no close date first, although the code's comment says they always go last. The accessor returns `""` rather than `undefined`, so `sortUndefined: "last"` never applies.
+  - **Contact page:** if the timeline request fails, the page shows the loading placeholders for ever, with no error message.
+  - **Pipeline board:** new data from the server that arrives during a drag is skipped. If the drag then ends with no save (cancelled, or dropped where it started), the board shows that stale data until the next refetch.
+  - **Pickers:** a picker's accessible name is just its field label, such as "Organization", so a screen reader doesn't say which organization is selected.
+  - **Revenue chart:** it would crash on an empty list of months. The backend always sends 12, so it can't happen today.
 - **Windows and Linux are untested.** `npm run dev` and `npm test` have only been run on a Mac. `scripts/dev.mjs` uses plain Node, with `npm.cmd` and `taskkill` on Windows, but nobody has tried it there yet.
 - **Why the end-to-end tests were slow:** a managed Chrome extension on the development laptop applies to every Chrome profile, including Playwright's.
   - **Measured on the same pages:** the managed Chrome took 4 to 15 seconds per page; Playwright's own Chromium took 100 to 180ms.
@@ -170,3 +182,18 @@ Run them from the repo's folder:
   - `AGENTS.md`: read `docs/spec.md` first, and only the current branch's change folder.
   - `docs/REVIEW.md`: a new pass flags code that `docs/spec.md` doesn't describe.
 - 2026-11-29: **Coding standards linked.** `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it.
+- 2026-11-29: **Quality checks added: `npm run check`, `npm run check:quick` and `npm run format`** (spec R-RUN-8).
+  - **What's in place:** Prettier, ESLint (typescript-eslint, React Hooks, jsx-a11y), ruff format and check, complexity of at most 15 per function, tsc, ty, gitleaks over files and git history, and an 80% unit test coverage gate in `npm test`. `scripts/check.mjs` runs them all and prints a summary.
+  - **Fixed what they found, without weakening a rule:**
+    - **Backend:** inserts use `RETURNING id`; the follow-ups list carries its due date, so it's never `None`; `Generator` return types; `pairwise()` and `next()` where ruff asked; tests that feed in bad input use `model_validate`. All 46 old `# type: ignore` comments and 16 `noqa` comments are gone.
+    - **Frontend:**
+      - `DealForm` and `ContactForm` were split into small named functions, to get under the complexity limit.
+      - Refs are written in effects, not during render (`Board`, `DataTable`).
+      - The unused `invalid` prop on `Combobox` is gone.
+      - Redundant `autoFocus` props are gone, because Radix already moves focus into dialogs and pickers; a new test checks it.
+      - `DataTable` takes `numericColumns` instead of a column-meta module augmentation.
+      - Unused variables in the e2e tests are gone.
+    - **Rule exceptions the product owner approved:** `any` for TanStack Table's column types, and the `incompatible-library` warning on `useReactTable`, both as disable comments with the reason in `DataTable.tsx`; empty `{}` in Playwright fixtures, through ESLint's own option for `e2e/` only.
+  - **Frontend coverage** went from about 50% to 98.5% lines, 98.5% statements, 98.0% functions and 94.5% branches, with 36 new test files (279 tests). Backend coverage is 95%.
+  - **npm registry:** the new packages came through the company mirror. `package-lock.json` was pointed back at `https://registry.npmjs.org/`.
+  - **Tests:** `npm run check` passes all 10 checks: 93 backend tests, 279 frontend tests and 23 end-to-end tests.

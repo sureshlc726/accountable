@@ -16,11 +16,13 @@ from backend.crm.stages import Stage
 from backend.crm.tests import factories as make
 
 
-def _count(conn: Connection, table, *where) -> int:  # type: ignore[no-untyped-def]
+def _count(conn: Connection, table, *where) -> int:
     return conn.execute(select(func.count()).select_from(table).where(*where)).scalar_one()
 
 
-def test_deleting_an_organization_keeps_its_contacts_and_deals(conn: Connection, clock: Clock) -> None:
+def test_deleting_an_organization_keeps_its_contacts_and_deals(
+    conn: Connection, clock: Clock
+) -> None:
     org = make.organization(conn, clock)
     contact = make.contact(conn, clock, organization_id=org.id)
     deal = make.deal(conn, clock, organization_id=org.id, contact_id=contact.id)
@@ -33,7 +35,9 @@ def test_deleting_an_organization_keeps_its_contacts_and_deals(conn: Connection,
     assert kept.contact_id == contact.id
 
 
-def test_deleting_a_contact_keeps_its_deals_and_deletes_its_activities(conn: Connection, clock: Clock) -> None:
+def test_deleting_a_contact_keeps_its_deals_and_deletes_its_activities(
+    conn: Connection, clock: Clock
+) -> None:
     contact = make.contact(conn, clock)
     other = make.contact(conn, clock, "Other")
     deal = make.deal(conn, clock, contact_id=contact.id)
@@ -50,7 +54,9 @@ def test_deleting_a_contact_keeps_its_deals_and_deletes_its_activities(conn: Con
     activities_service.get(conn, on_deal.id)  # logged on the deal, so it stays
 
 
-def test_deleting_a_deal_deletes_its_activities_and_stage_changes(conn: Connection, clock: Clock) -> None:
+def test_deleting_a_deal_deletes_its_activities_and_stage_changes(
+    conn: Connection, clock: Clock
+) -> None:
     deal = make.deal(conn, clock)
     keep = make.deal(conn, clock, "Keep")
     deals_service.update_(conn, clock, deal.id, DealPatch(stage=Stage.qualified))
@@ -74,6 +80,11 @@ def test_deleting_an_activity_deletes_only_that_one(conn: Connection, clock: Clo
 
 
 def test_deleting_something_missing_is_not_found(conn: Connection) -> None:
-    for delete in (organizations_service.delete_, contacts_service.delete_, deals_service.delete_, activities_service.delete_):
+    for delete in (
+        organizations_service.delete_,
+        contacts_service.delete_,
+        deals_service.delete_,
+        activities_service.delete_,
+    ):
         with pytest.raises(NotFound):
             delete(conn, 999)

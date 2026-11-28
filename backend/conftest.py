@@ -17,7 +17,7 @@ FIXED_TODAY = date(2026, 11, 27)
 
 
 @pytest.fixture
-def settings(tmp_path) -> Settings:  # type: ignore[no-untyped-def]
+def settings(tmp_path) -> Settings:
     return Settings(db=str(tmp_path / "test.db"), today=FIXED_TODAY, tz="UTC")
 
 

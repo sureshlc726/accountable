@@ -18,7 +18,9 @@ from backend.crm.organizations.schemas import OrganizationIn, OrganizationOut
 from backend.crm.stages import Stage
 
 
-def organization(conn: Connection, clock: Clock, name: str = "Northwind Ltd", **fields) -> OrganizationOut:  # type: ignore[no-untyped-def]
+def organization(
+    conn: Connection, clock: Clock, name: str = "Northwind Ltd", **fields
+) -> OrganizationOut:
     return organizations_service.create(conn, clock, OrganizationIn(name=name, **fields))
 
 
@@ -27,7 +29,7 @@ def contact(
     clock: Clock,
     name: str = "Ana Ruiz",
     status: ContactStatus = ContactStatus.lead,
-    **fields,  # type: ignore[no-untyped-def]
+    **fields,
 ) -> ContactOut:
     return contacts_service.create(conn, clock, ContactIn(name=name, status=status, **fields))
 
@@ -38,7 +40,7 @@ def deal(
     name: str = "POS rollout",
     stage: Stage = Stage.new,
     value_cents: int = 1_000_000,
-    **fields,  # type: ignore[no-untyped-def]
+    **fields,
 ) -> DealOut:
     return deals_service.create(
         conn, clock, DealIn(name=name, stage=stage, value_cents=value_cents, **fields)
@@ -54,7 +56,7 @@ def activity(
     type: ActivityType = ActivityType.note,
     description: str = "Spoke about pricing",
     occurred_on: date | None = None,
-    **fields,  # type: ignore[no-untyped-def]
+    **fields,
 ) -> ActivityOut:
     return activities_service.create(
         conn,

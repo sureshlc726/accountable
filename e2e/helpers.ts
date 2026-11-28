@@ -22,7 +22,15 @@ export type Deal = {
   is_late: boolean;
   activity_count: number;
 };
-export type Contact = { id: number; name: string; status: string; organization_id: number | null; organization_name: string | null; deal_count: number; activity_count: number };
+export type Contact = {
+  id: number;
+  name: string;
+  status: string;
+  organization_id: number | null;
+  organization_name: string | null;
+  deal_count: number;
+  activity_count: number;
+};
 export type Organization = { id: number; name: string; contact_count: number; deal_count: number };
 
 export function tableRows(page: Page): Locator {
@@ -37,5 +45,8 @@ export async function search(page: Page, placeholder: string, text: string): Pro
 export async function pick(page: Page, label: string, option: string): Promise<void> {
   await page.getByLabel(label, { exact: true }).click();
   await page.locator("[cmdk-input]").fill(option);
-  await page.getByRole("option", { name: new RegExp(option) }).first().click();
+  await page
+    .getByRole("option", { name: new RegExp(option) })
+    .first()
+    .click();
 }

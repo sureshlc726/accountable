@@ -33,7 +33,13 @@ export function OrganizationPage() {
         section="Organizations"
         sectionTo="/organizations"
         title={org.name}
-        pills={org.industry && <span className="pill" style={{ background: "var(--panel)" }}>{org.industry}</span>}
+        pills={
+          org.industry && (
+            <span className="pill" style={{ background: "var(--panel)" }}>
+              {org.industry}
+            </span>
+          )
+        }
         actions={
           <>
             <button type="button" className="btn" onClick={() => setDialog("edit")}>
@@ -100,7 +106,8 @@ export function OrganizationPage() {
                       <div>
                         <Link to={`/deals/${d.id}`}>{d.name}</Link>
                         <div className={styles.sub}>
-                          <Money cents={d.value_cents} /> &nbsp;·&nbsp; <DateText value={d.close_date} late={late} /> {late && <LatePill />}
+                          <Money cents={d.value_cents} /> &nbsp;·&nbsp; <DateText value={d.close_date} late={late} />{" "}
+                          {late && <LatePill />}
                         </div>
                       </div>
                       <StagePill stage={d.stage} />
@@ -113,8 +120,12 @@ export function OrganizationPage() {
         </div>
       </div>
       {dialog === "edit" && <OrganizationForm open onOpenChange={() => setDialog(null)} organization={org} />}
-      {dialog === "contact" && <ContactForm open onOpenChange={() => setDialog(null)} defaults={{ organization_id: org.id }} />}
-      {dialog === "deal" && <DealForm open onOpenChange={() => setDialog(null)} defaults={{ organization_id: org.id }} />}
+      {dialog === "contact" && (
+        <ContactForm open onOpenChange={() => setDialog(null)} defaults={{ organization_id: org.id }} />
+      )}
+      {dialog === "deal" && (
+        <DealForm open onOpenChange={() => setDialog(null)} defaults={{ organization_id: org.id }} />
+      )}
       {dialog === "delete" && (
         <ConfirmDelete
           open

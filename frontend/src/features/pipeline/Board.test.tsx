@@ -10,7 +10,11 @@ vi.mock("@dnd-kit/core", async (original) => {
   const actual = await original<typeof import("@dnd-kit/core")>();
   return {
     ...actual,
-    DndContext: (props: { children: React.ReactNode; onDragStart: (e: unknown) => void; onDragEnd: (e: unknown) => Promise<void> }) => {
+    DndContext: (props: {
+      children: React.ReactNode;
+      onDragStart: (e: unknown) => void;
+      onDragEnd: (e: unknown) => Promise<void>;
+    }) => {
       handlers.onDragStart = props.onDragStart;
       handlers.onDragEnd = props.onDragEnd;
       return <>{props.children}</>;
@@ -41,7 +45,11 @@ test("a drop moves the card at once and saves the move", async () => {
   await drop(1, 2); // Alpha dropped on Bravo: below it
   expect(cardNames("New")).toEqual(["Bravo", "Alpha"]);
   await waitFor(() => expect(calls.find((c) => c.method === "POST")).toBeTruthy());
-  expect(calls.find((c) => c.method === "POST")).toEqual({ method: "POST", path: "/api/deals/1/move", body: { stage: "new", index: 1 } });
+  expect(calls.find((c) => c.method === "POST")).toEqual({
+    method: "POST",
+    path: "/api/deals/1/move",
+    body: { stage: "new", index: 1 },
+  });
 });
 
 test("dropped on another column, the card joins it and the column totals change", async () => {
@@ -54,7 +62,10 @@ test("dropped on another column, the card joins it and the column totals change"
 });
 
 test("when saving fails, the card goes back and a message explains why (R-PIPE-4)", async () => {
-  mockApi({ "POST /api/deals/:id/move": () => Response.json({ detail: "boom" }, { status: 500 }), "GET /api/deals": () => deals });
+  mockApi({
+    "POST /api/deals/:id/move": () => Response.json({ detail: "boom" }, { status: 500 }),
+    "GET /api/deals": () => deals,
+  });
   renderWithApp(
     <>
       <Board deals={deals} onAdd={vi.fn()} onChange={vi.fn()} />

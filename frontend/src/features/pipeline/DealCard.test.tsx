@@ -7,7 +7,16 @@ const card = () => document.querySelector("[data-deal-id]") as HTMLElement;
 
 test("shows the name, organization, short value, probability, date and initials", () => {
   renderWithApp(
-    <DealCard deal={deal({ name: "Fleet telematics", organization_name: "Halvorsen Freight", value_cents: 12_400_000, probability: 50, close_date: "2026-12-18", contact_name: "Emma Hughes" })} />,
+    <DealCard
+      deal={deal({
+        name: "Fleet telematics",
+        organization_name: "Halvorsen Freight",
+        value_cents: 12_400_000,
+        probability: 50,
+        close_date: "2026-12-18",
+        contact_name: "Emma Hughes",
+      })}
+    />,
   );
   expect(screen.getByRole("link", { name: "Fleet telematics" })).toHaveAttribute("href", "/deals/1");
   expect(screen.getByText("Halvorsen Freight")).toBeInTheDocument();
@@ -26,7 +35,11 @@ test("a late card is tinted, with a Late label and its date in Raspberry (R-PIPE
 });
 
 test("a deal that isn't late, a won deal, and a deal with no date have no late look", () => {
-  for (const d of [deal({ is_late: false }), deal({ stage: "won", is_late: false, close_date: "2026-01-01" }), deal({ close_date: null })]) {
+  for (const d of [
+    deal({ is_late: false }),
+    deal({ stage: "won", is_late: false, close_date: "2026-01-01" }),
+    deal({ close_date: null }),
+  ]) {
     const { unmount } = renderWithApp(<DealCard deal={d} />);
     expect(card().className).not.toMatch(/late/);
     expect(screen.queryByText("Late")).toBeNull();

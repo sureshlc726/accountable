@@ -19,4 +19,11 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - If the current branch has no folder, there's no change intent to work from.
 - When a change is done, update `docs/spec.md` so it describes the whole product, including what the change added.
 
+## Checks
+
+- `npm run check` must pass before a piece of work is called done. It runs Prettier, ESLint, ruff, tsc, ty, gitleaks and every test, with unit test coverage of at least 80%.
+- `npm run check:quick` runs the same checks without the end-to-end tests, for quicker feedback while working.
+- `npm run format` fixes the formatting.
+- Fix what the checks find. Never weaken a rule: no suppression comments, no rules switched off or loosened, no lower thresholds. If a rule doesn't suit the project, ask first.
+
 Update `docs/STATUS.md` when you finish a piece of work

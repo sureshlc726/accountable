@@ -7,17 +7,24 @@ import styles from "./Dialog.module.css";
 
 export function organizationDeleteText(org: { contact_count: number; deal_count: number }): string {
   if (org.contact_count === 0 && org.deal_count === 0) return "It has no contacts or deals.";
-  const parts = [org.contact_count && plural(org.contact_count, "contact"), org.deal_count && plural(org.deal_count, "deal")].filter(Boolean);
+  const parts = [
+    org.contact_count && plural(org.contact_count, "contact"),
+    org.deal_count && plural(org.deal_count, "deal"),
+  ].filter(Boolean);
   return `Its ${parts.join(" and ")} will be kept, with no organization.`;
 }
 
 export function contactDeleteText(contact: { deal_count: number; activity_count: number }): string {
   const sentences: string[] = [];
   if (contact.deal_count > 0) {
-    sentences.push(`The ${plural(contact.deal_count, "deal")} where they're the main contact will be kept, with no main contact.`);
+    sentences.push(
+      `The ${plural(contact.deal_count, "deal")} where they're the main contact will be kept, with no main contact.`,
+    );
   }
   if (contact.activity_count > 0) {
-    sentences.push(`${contact.activity_count === 1 ? "The activity" : `The ${contact.activity_count} activities`} logged on them will be deleted.`);
+    sentences.push(
+      `${contact.activity_count === 1 ? "The activity" : `The ${contact.activity_count} activities`} logged on them will be deleted.`,
+    );
   }
   return sentences.length ? sentences.join(" ") : "Nothing else is linked to them.";
 }

@@ -10,7 +10,16 @@ export function AppShell() {
   return (
     <>
       <TopBar onAddDeal={() => setAddingDeal(true)} />
-      <main style={{ padding: "28px 24px 48px", display: "flex", flexDirection: "column", gap: 18, maxWidth: wide ? "none" : 1600, margin: "0 auto" }}>
+      <main
+        style={{
+          padding: "28px 24px 48px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 18,
+          maxWidth: wide ? "none" : 1600,
+          margin: "0 auto",
+        }}
+      >
         <Outlet />
       </main>
       {addingDeal && <DealForm open onOpenChange={setAddingDeal} />}

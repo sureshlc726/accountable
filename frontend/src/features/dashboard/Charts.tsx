@@ -12,7 +12,12 @@ const SEA = "#06D6A0";
 const SEA_TEXT = "#037A5B";
 const SLATE = "#8AA1A8";
 const axisProps = { tick: { className: styles.axis }, tickLine: false, axisLine: false } as const;
-const tooltipStyle = { borderRadius: 10, border: 0, boxShadow: "0 8px 24px rgba(7,59,76,.15)", fontFamily: "var(--font-sans)" };
+const tooltipStyle = {
+  borderRadius: 10,
+  border: 0,
+  boxShadow: "0 8px 24px rgba(7,59,76,.15)",
+  fontFamily: "var(--font-sans)",
+};
 
 /** R-DASH-2: revenue won per month, last 12 months. */
 export function RevenueChart({ months }: { months: MonthPoint[] }) {
@@ -23,7 +28,8 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
   return (
     <figure ref={ref} style={{ margin: 0 }} aria-label="Revenue won by month">
       <figcaption className="visually-hidden">
-        Revenue won over the last 12 months: {formatMoney(total)} in all. The best month was {formatMonth(best.month)} with {formatMoney(best.revenue_won_cents)}.{" "}
+        Revenue won over the last 12 months: {formatMoney(total)} in all. The best month was {formatMonth(best.month)}{" "}
+        with {formatMoney(best.revenue_won_cents)}.{" "}
         {months.map((m) => `${formatMonth(m.month)}: ${formatMoney(m.revenue_won_cents)}`).join("; ")}.
       </figcaption>
       {width > 0 && (
@@ -47,7 +53,15 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
             // A dot marks the current month, the line's last point.
             dot={(props: { cx?: number; cy?: number; index?: number }) =>
               props.index === data.length - 1 ? (
-                <circle key="latest" cx={props.cx} cy={props.cy} r={4.5} fill={SEA_TEXT} stroke="#fff" strokeWidth={2} />
+                <circle
+                  key="latest"
+                  cx={props.cx}
+                  cy={props.cy}
+                  r={4.5}
+                  fill={SEA_TEXT}
+                  stroke="#fff"
+                  strokeWidth={2}
+                />
               ) : (
                 <g key={`dot-${props.index}`} />
               )
@@ -70,7 +84,8 @@ export function WonLostChart({ months }: { months: MonthPoint[] }) {
   return (
     <figure ref={ref} style={{ margin: 0 }} aria-label="Deals won and lost by month">
       <figcaption className="visually-hidden">
-        Over the last 12 months, {won} deals were won and {lost} were lost. {months.map((m) => `${formatMonth(m.month)}: ${m.won_count} won, ${m.lost_count} lost`).join("; ")}.
+        Over the last 12 months, {won} deals were won and {lost} were lost.{" "}
+        {months.map((m) => `${formatMonth(m.month)}: ${m.won_count} won, ${m.lost_count} lost`).join("; ")}.
       </figcaption>
       <div className={styles.legend} aria-hidden="true">
         <span>
@@ -89,7 +104,14 @@ export function WonLostChart({ months }: { months: MonthPoint[] }) {
           <YAxis {...axisProps} allowDecimals={false} />
           <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(7,59,76,.04)" }} />
           <Bar dataKey="won" name="Won" fill={SEA} radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={false} />
-          <Bar dataKey="lost" name="Lost" fill={SLATE} radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={false} />
+          <Bar
+            dataKey="lost"
+            name="Lost"
+            fill={SLATE}
+            radius={[3, 3, 0, 0]}
+            maxBarSize={14}
+            isAnimationActive={false}
+          />
         </BarChart>
       )}
     </figure>
@@ -109,7 +131,11 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
   return (
     <figure ref={ref} style={{ margin: 0 }} aria-label="Sales funnel">
       <figcaption className="visually-hidden">
-        Value reaching each stage: {steps.map((s) => `${label(s.stage)} ${formatMoney(s.value_cents)}, ${Math.round(s.share * 100)}% of New`).join("; ")}.
+        Value reaching each stage:{" "}
+        {steps
+          .map((s) => `${label(s.stage)} ${formatMoney(s.value_cents)}, ${Math.round(s.share * 100)}% of New`)
+          .join("; ")}
+        .
       </figcaption>
       {width > 0 && (
         <svg width={width} height={(rowH + gap) * steps.length} role="presentation">
@@ -122,11 +148,22 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
             const nx = labelW + (inner - nw) / 2;
             return (
               <g key={step.stage}>
-                <path d={`M${x},${y} L${x + w},${y} L${nx + nw},${y + rowH} L${nx},${y + rowH} Z`} fill={STAGE_STYLES[step.stage].color} />
+                <path
+                  d={`M${x},${y} L${x + w},${y} L${nx + nw},${y + rowH} L${nx},${y + rowH} Z`}
+                  fill={STAGE_STYLES[step.stage].color}
+                />
                 <text x={0} y={y + rowH / 2 + 5} fontWeight={600} fontSize={14} fill="#073B4C">
                   {label(step.stage)}
                 </text>
-                <text x={width} y={y + rowH / 2 - 2} textAnchor="end" fontSize={13} fontWeight={600} fill="#073B4C" className="mono">
+                <text
+                  x={width}
+                  y={y + rowH / 2 - 2}
+                  textAnchor="end"
+                  fontSize={13}
+                  fontWeight={600}
+                  fill="#073B4C"
+                  className="mono"
+                >
                   {formatMoneyShort(step.value_cents)}
                 </text>
                 <text x={width} y={y + rowH / 2 + 14} textAnchor="end" className={styles.axis}>

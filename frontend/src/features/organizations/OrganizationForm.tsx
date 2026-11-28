@@ -49,7 +49,12 @@ export function OrganizationForm({
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const body = { name: values.name.trim(), website: blankToNull(values.website), industry: blankToNull(values.industry), notes: blankToNull(values.notes) };
+    const body = {
+      name: values.name.trim(),
+      website: blankToNull(values.website),
+      industry: blankToNull(values.industry),
+      notes: blankToNull(values.notes),
+    };
     try {
       const saved = organization
         ? await update.mutateAsync({ id: organization.id, body: changedOnly(body, dirtyFields) })
@@ -73,7 +78,7 @@ export function OrganizationForm({
       onSubmit={onSubmit}
     >
       <Field label="Name" htmlFor="org-name" error={errors.name?.message}>
-        <input id="org-name" className="input" autoFocus aria-invalid={!!errors.name} {...register("name")} />
+        <input id="org-name" className="input" aria-invalid={!!errors.name} {...register("name")} />
       </Field>
       <div className="fields-row">
         <Field label="Industry" htmlFor="org-industry">

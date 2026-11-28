@@ -1,0 +1,21 @@
+# Prettier formats the frontend, the end-to-end tests, the Node scripts and root config files.
+# Everything below is either not ours to format, generated, or not code.
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+data/
+.venv/
+course/
+community_contributions/
+docs/
+backend/
+assets/
+.claude/
+.serena/
+*.md
+package-lock.json
+uv.lock
+frontend/src/api/schema.d.ts
+frontend/src/api/openapi.json

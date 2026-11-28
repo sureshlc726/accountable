@@ -49,7 +49,13 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Tooltip.Provider delayDuration={300}>
-        <MetaProvider fallback={<div style={{ padding: 24 }}><LoadingPanel rows={4} /></div>}>
+        <MetaProvider
+          fallback={
+            <div style={{ padding: 24 }}>
+              <LoadingPanel rows={4} />
+            </div>
+          }
+        >
           <RouterProvider router={router} />
         </MetaProvider>
         <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />

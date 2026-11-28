@@ -51,6 +51,15 @@ Each requirement has an ID, so tests and the status log can point to it.
 - **R-RUN-5** Once dependencies are installed, nothing is loaded from the internet: no fonts, scripts, images or APIs. The brand fonts are bundled from Fontsource npm packages, never loaded from fonts.googleapis.com.
 - **R-RUN-6** `docs/STATUS.md` explains how to install Node.js and uv, and lists the commands.
 - **R-RUN-7** The backend answers only requests addressed to `localhost` or `127.0.0.1`. Any other Host header gets a 400, which stops a web page from reaching the app by DNS rebinding.
+- **R-RUN-8** `npm run check` runs every quality check and then every test, and fails if any of them fails. `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting. The checks are:
+  - Prettier and ESLint (typescript-eslint, React Hooks and jsx-a11y recommended rules) for the frontend, the end-to-end tests and the Node scripts,
+  - ruff format and ruff check (ruff's default rules) for the backend,
+  - at most 15 cyclomatic complexity per function: ESLint's `complexity` rule and ruff's C901,
+  - tsc for the frontend and ty for the backend,
+  - gitleaks over the repo's files and its git history, allowing the git-ignored `.env`,
+  - unit test coverage of at least 80%: lines, statements, functions and branches in Vitest, and lines with branches in pytest.
+
+  No rule is weakened in the code. The three places where a rule can't fit are approved by the product owner: `any` for TanStack Table's column types and the React Compiler's `incompatible-library` warning on `useReactTable` (both in `DataTable.tsx`, each with a disable comment that gives the reason), and Playwright's `async ({}, use)` fixtures (ESLint's own `allowObjectPatternsAsParameters` option, for `e2e/` only).
 
 ### 1.2 Records
 
@@ -230,6 +239,7 @@ browser ──> Vite dev server (5173) ──/api proxy──> FastAPI (8000) �
   - It takes the database file from `ACCOUNTABLE_DB`, so the end-to-end tests use the same command to reset their own databases.
   - The backend calls the same code when it creates a new database.
   - The app has no reset route, and nothing used only by tests ships inside it.
+- **Check runner** (`scripts/check.mjs`): a plain Node script with no dependencies, behind `npm run check` and `npm run check:quick` (R-RUN-8). It runs every check even after one fails, prints a pass or fail summary, and exits non-zero if any failed. Its settings live in `eslint.config.mjs`, `.prettierrc.json` and `.prettierignore`, `.gitleaks.toml`, the `[tool.ruff]`, `[tool.coverage]` and `[tool.ty]` sections of `pyproject.toml`, and the `coverage` block in `frontend/vite.config.ts`.
 
 ### 2.2 Libraries
 
@@ -252,6 +262,10 @@ browser ──> Vite dev server (5173) ──/api proxy──> FastAPI (8000) �
 | Database migrations | Alembic, in batch mode so table changes work on SQLite |
 | API types and client | openapi-typescript (generates types from the backend's OpenAPI schema) and openapi-fetch (a typed fetch client built on them) |
 | Tests | Vitest + Testing Library, pytest + FastAPI TestClient, Playwright Test on Playwright's own Chromium; `npm run test:e2e:chrome` runs them in the installed Google Chrome |
+| Coverage | `@vitest/coverage-v8`, pytest-cov |
+| Formatting and linting | Prettier; ESLint 9 with typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y and eslint-config-prettier (ESLint 9, because jsx-a11y doesn't support 10 yet); ruff |
+| Type checks | tsc; ty |
+| Secret scanning | gitleaks, installed separately (see `docs/STATUS.md`) |
 
 ### 2.3 Data model
 
@@ -601,7 +615,7 @@ alembic.ini           at the repo root, points at backend/migrations
 | Area | Tests |
 |---|---|
 | Backend (pytest) | Each delete rule (R-DEL-1–3). Default and hand-set probability (R-REC-2). Close date on Won/Lost through move and through PATCH (R-REC-3). Late (R-REC-4). Stage-change entries (R-REC-5). Move and positions, within a column and across columns. Contact timeline including activities on deals. Each dashboard figure against data built by hand. Seed volumes and relative dates. Validation of required fields. Only local Host headers are answered (R-RUN-7). Migrations build the same structure as the table definitions. The committed OpenAPI schema matches the app. Timestamps are stored in UTC |
-| Frontend (Vitest and type check) | Money and date formatting, `isLate`, stage styles cover every stage, form validation, table search, sort and paging, follow-up grouping, the delete confirmation, timelines, the board and cards, `moveCard`. `tsc --noEmit` passes against the generated API types |
+| Frontend (Vitest and type check) | Every page, form and shared component, as a user sees it: tables (search, sort, paging, add, edit, delete), record pages, forms and their validation, the delete confirmation, timelines and logging activities, the board by mouse and keyboard, the dashboard's figures and charts, the top bar and routes. Also the API hooks and what each save fetches again, loading `/api/meta`, money and date formatting, `isLate`, stage styles cover every stage, `moveCard`. `tsc --noEmit` passes against the generated API types. Coverage is at least 80% on every measure |
 | End to end (Playwright, Chromium) | • start the app and land on the dashboard with data (`smoke`)<br>• create, search, sort, edit and delete on each table, then reload (`tables`, `records`)<br>• filter contacts by status<br>• drag a card across columns and within a column, by mouse and by keyboard, then reload; check the totals, the Won close date and the deals list (`pipeline`)<br>• log an activity and a follow-up, then mark it done from the dashboard (`timeline`)<br>• check the dashboard figures change after a deal is won (`dashboard`)<br>• nothing is fetched from the internet (`offline`)<br>• the seed command resets the data (`seed`)<br>Every test fails on any console error or warning, and on any request that leaves the computer |
 | By eye | Someone uses every section and action in a real browser, the way a salesperson would. They check each screen against this spec and the brand, and confirm there are no console errors. The result is recorded in `docs/STATUS.md` |
 

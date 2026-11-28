@@ -2,9 +2,9 @@
 // sorted, edited and deleted from their tables, and every change survives a reload.
 // Deletes ask first and keep or delete the linked records as spec §1.3 says.
 import { expect, test } from "./fixtures";
-import { type Contact, type Deal, type Organization, apiGet, pick, search, tableRows } from "./helpers";
+import { type Contact, type Deal, apiGet, pick, search, tableRows } from "./helpers";
 
-test("organizations: add, search, sort, edit and delete", async ({ page, request }) => {
+test("organizations: add, search, sort, edit and delete", async ({ page }) => {
   await page.goto("/organizations");
   await expect(page.getByText("Showing 1–25 of 40")).toBeVisible();
 
@@ -46,7 +46,9 @@ test("deleting an organization keeps its contacts and deals", async ({ page, req
   await page.goto("/organizations");
   await search(page, "Search organizations", "Northwind");
   await page.getByRole("button", { name: "Delete Northwind Ltd" }).click();
-  await expect(page.getByRole("alertdialog")).toContainText("Its 3 contacts and 2 deals will be kept, with no organization.");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "Its 3 contacts and 2 deals will be kept, with no organization.",
+  );
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No organizations match 'Northwind'")).toBeVisible();
 
@@ -57,7 +59,7 @@ test("deleting an organization keeps its contacts and deals", async ({ page, req
   expect(deals).toHaveLength(120);
 });
 
-test("contacts: add a lead, a qualified contact and a customer; search, sort, edit, delete", async ({ page, request }) => {
+test("contacts: add a lead, a qualified contact and a customer; search, sort, edit, delete", async ({ page }) => {
   await page.goto("/contacts");
   await expect(page.getByText("Showing 1–25 of 150")).toBeVisible();
 
@@ -117,7 +119,7 @@ test("deleting a contact keeps their deals and deletes their activities", async 
   expect(deals.filter((d) => d.contact_id === target.id)).toHaveLength(0);
 });
 
-test("deals: add, search, sort, edit and delete", async ({ page, request }) => {
+test("deals: add, search, sort, edit and delete", async ({ page }) => {
   await page.goto("/deals");
   await expect(page.getByText("Showing 1–25 of 120")).toBeVisible();
 
@@ -162,7 +164,9 @@ test("deleting a deal deletes its activities", async ({ page, request }) => {
   const target = deals.find((d) => d.activity_count > 1 && d.stage === "proposal")!;
   await page.goto(`/deals/${target.id}`);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("alertdialog")).toContainText(`Its ${target.activity_count} activities and its stage history will be deleted with it.`);
+  await expect(page.getByRole("alertdialog")).toContainText(
+    `Its ${target.activity_count} activities and its stage history will be deleted with it.`,
+  );
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page).toHaveURL(/\/deals$/);
   const response = await request.get(`/api/deals/${target.id}/timeline`);

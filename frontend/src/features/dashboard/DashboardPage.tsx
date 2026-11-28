@@ -51,7 +51,9 @@ export function DashboardPage() {
                 </div>
                 <div data-testid="win-rate-figure">
                   <div className={styles.label}>Win rate</div>
-                  <div className={`mono ${styles.value}`}>{data.figures.win_rate === null ? "—" : `${Math.round(data.figures.win_rate * 100)}%`}</div>
+                  <div className={`mono ${styles.value}`}>
+                    {data.figures.win_rate === null ? "—" : `${Math.round(data.figures.win_rate * 100)}%`}
+                  </div>
                   <div className={styles.note}>
                     {data.figures.won_count} won, {data.figures.lost_count} lost
                   </div>
@@ -60,7 +62,10 @@ export function DashboardPage() {
                   <div className={styles.label}>Follow-ups due</div>
                   <div className={`mono ${styles.value}`}>{data.figures.follow_ups_due}</div>
                   <div className={styles.note}>
-                    <span className={data.figures.follow_ups_overdue ? styles.overdue : ""}>{data.figures.follow_ups_overdue}</span> overdue
+                    <span className={data.figures.follow_ups_overdue ? styles.overdue : ""}>
+                      {data.figures.follow_ups_overdue}
+                    </span>{" "}
+                    overdue
                   </div>
                 </div>
               </div>
@@ -77,7 +82,9 @@ export function DashboardPage() {
             <section className="panel" aria-label="Sales funnel">
               <div className={styles.panelHead}>
                 <h2>Sales funnel</h2>
-                <p className="hint">Value reaching each stage: open deals and deals won in the last 12 months. Lost deals are left out.</p>
+                <p className="hint">
+                  Value reaching each stage: open deals and deals won in the last 12 months. Lost deals are left out.
+                </p>
               </div>
               <Funnel steps={data.funnel} />
             </section>

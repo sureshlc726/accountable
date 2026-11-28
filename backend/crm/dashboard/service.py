@@ -11,7 +11,14 @@ from sqlalchemy import Connection
 from backend.core.clock import Clock
 from backend.crm.activities import service as activities_service
 from backend.crm.contacts import service as contacts_service
-from backend.crm.dashboard.schemas import Dashboard, FollowUp, FunnelStep, KeyFigures, MonthPoint, RecentEntry
+from backend.crm.dashboard.schemas import (
+    Dashboard,
+    FollowUp,
+    FunnelStep,
+    KeyFigures,
+    MonthPoint,
+    RecentEntry,
+)
 from backend.crm.deals import service as deals_service
 from backend.crm.deals.schemas import DealOut
 from backend.crm.stages import STAGE_ORDER, Stage, info, is_open
@@ -36,7 +43,9 @@ def _in_window(deal: DealOut, first_month: date, today: date) -> bool:
 
 def _figures_and_months(all_deals: list[DealOut], today: date) -> tuple[dict, list[MonthPoint]]:
     months = last_12_months(today)
-    points = {m: MonthPoint(month=m, revenue_won_cents=0, won_count=0, lost_count=0) for m in months}
+    points = {
+        m: MonthPoint(month=m, revenue_won_cents=0, won_count=0, lost_count=0) for m in months
+    }
     won_value = won_count = lost_count = 0
     for deal in all_deals:
         if deal.stage not in (Stage.won, Stage.lost) or not _in_window(deal, months[0], today):
@@ -59,7 +68,9 @@ def _figures_and_months(all_deals: list[DealOut], today: date) -> tuple[dict, li
         "win_rate": won_count / (won_count + lost_count) if won_count + lost_count else None,
         "open_value_cents": sum(d.value_cents for d in open_deals),
         "open_count": len(open_deals),
-        "expected_revenue_cents": round(sum(d.value_cents * d.probability for d in open_deals) / 100),
+        "expected_revenue_cents": round(
+            sum(d.value_cents * d.probability for d in open_deals) / 100
+        ),
     }
     return figures, [points[m] for m in months]
 
@@ -69,10 +80,15 @@ def funnel(all_deals: list[DealOut], today: date) -> list[FunnelStep]:
     from open deals and deals won in the last 12 months. Lost deals are left out."""
     first_month = month_start(today, 11)
     counted = [
-        d for d in all_deals if is_open(d.stage) or (d.stage == Stage.won and _in_window(d, first_month, today))
+        d
+        for d in all_deals
+        if is_open(d.stage) or (d.stage == Stage.won and _in_window(d, first_month, today))
     ]
     rank = {stage: i for i, stage in enumerate(STAGE_ORDER)}
-    values = [sum(d.value_cents for d in counted if rank[d.stage] >= rank[stage]) for stage in FUNNEL_STAGES]
+    values = [
+        sum(d.value_cents for d in counted if rank[d.stage] >= rank[stage])
+        for stage in FUNNEL_STAGES
+    ]
     top = values[0]
     return [
         FunnelStep(stage=stage, value_cents=value, share=(value / top if top else 0.0))
@@ -83,14 +99,20 @@ def funnel(all_deals: list[DealOut], today: date) -> list[FunnelStep]:
 Org = tuple[int | None, str | None]
 
 
-def _organizations(conn: Connection, all_deals: list[DealOut]) -> tuple[dict[int, Org], dict[int, Org]]:
+def _organizations(
+    conn: Connection, all_deals: list[DealOut]
+) -> tuple[dict[int, Org], dict[int, Org]]:
     """The organization of each deal and of each contact, for context on the dashboard."""
     by_deal = {d.id: (d.organization_id, d.organization_name) for d in all_deals}
-    by_contact = {c.id: (c.organization_id, c.organization_name) for c in contacts_service.list_all(conn)}
+    by_contact = {
+        c.id: (c.organization_id, c.organization_name) for c in contacts_service.list_all(conn)
+    }
     return by_deal, by_contact
 
 
-def _org_of(deal_id: int | None, contact_id: int | None, orgs: tuple[dict[int, Org], dict[int, Org]]) -> Org:
+def _org_of(
+    deal_id: int | None, contact_id: int | None, orgs: tuple[dict[int, Org], dict[int, Org]]
+) -> Org:
     by_deal, by_contact = orgs
     if deal_id is not None:
         return by_deal.get(deal_id, (None, None))
@@ -99,22 +121,24 @@ def _org_of(deal_id: int | None, contact_id: int | None, orgs: tuple[dict[int, O
     return (None, None)
 
 
-def follow_ups(conn: Connection, today: date, orgs: tuple[dict[int, Org], dict[int, Org]] | None = None) -> list[FollowUp]:
+def follow_ups(
+    conn: Connection, today: date, orgs: tuple[dict[int, Org], dict[int, Org]] | None = None
+) -> list[FollowUp]:
     orgs = orgs or ({}, {})
     horizon = today + timedelta(days=FOLLOW_UP_DAYS)
     due = [
-        a
+        (a.follow_up_on, a)
         for a in activities_service.list_all(conn)
         if a.follow_up_on is not None and not a.done and a.follow_up_on <= horizon
     ]
-    due.sort(key=lambda a: (a.follow_up_on, a.id))
+    due.sort(key=lambda pair: (pair[0], pair[1].id))
     return [
         FollowUp(
             activity_id=a.id,
             type=a.type,
             description=a.description,
-            follow_up_on=a.follow_up_on,  # type: ignore[arg-type]
-            days_overdue=max(0, (today - a.follow_up_on).days),  # type: ignore[operator]
+            follow_up_on=due_on,
+            days_overdue=max(0, (today - due_on).days),
             contact_id=a.contact_id,
             contact_name=a.contact_name,
             deal_id=a.deal_id,
@@ -122,11 +146,16 @@ def follow_ups(conn: Connection, today: date, orgs: tuple[dict[int, Org], dict[i
             organization_id=_org_of(a.deal_id, a.contact_id, orgs)[0],
             organization_name=_org_of(a.deal_id, a.contact_id, orgs)[1],
         )
-        for a in due
+        for due_on, a in due
     ]
 
 
-def recent(conn: Connection, clock: Clock, all_deals: list[DealOut], orgs: tuple[dict[int, Org], dict[int, Org]] | None = None) -> list[RecentEntry]:
+def recent(
+    conn: Connection,
+    clock: Clock,
+    all_deals: list[DealOut],
+    orgs: tuple[dict[int, Org], dict[int, Org]] | None = None,
+) -> list[RecentEntry]:
     today = clock.today()
     orgs = orgs or ({}, {})
     entries: list[RecentEntry] = []

@@ -27,7 +27,15 @@ function FollowUpPill({ activity, today }: { activity: Activity; today: string }
 }
 
 /** A contact's or a deal's history, newest first (R-PAGE-4), with "Log activity" at the top. */
-export function Timeline({ entries, target, showDeal }: { entries: TimelineEntry[]; target: { contact_id: number } | { deal_id: number }; showDeal?: boolean }) {
+export function Timeline({
+  entries,
+  target,
+  showDeal,
+}: {
+  entries: TimelineEntry[];
+  target: { contact_id: number } | { deal_id: number };
+  showDeal?: boolean;
+}) {
   const meta = useMeta();
   const update = useUpdateActivity();
   const remove = useDeleteActivity();
@@ -98,18 +106,37 @@ export function Timeline({ entries, target, showDeal }: { entries: TimelineEntry
                 <div className={styles.actions}>
                   {activity.follow_up_on && (
                     <Tip label={activity.done ? "Mark not done" : "Mark done"}>
-                      <button type="button" className="icon-btn" aria-label={activity.done ? "Mark not done" : "Mark done"} onClick={() => toggleDone(activity)}>
-                        {activity.done ? <RotateCcw size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={activity.done ? "Mark not done" : "Mark done"}
+                        onClick={() => toggleDone(activity)}
+                      >
+                        {activity.done ? (
+                          <RotateCcw size={15} aria-hidden="true" />
+                        ) : (
+                          <Check size={15} aria-hidden="true" />
+                        )}
                       </button>
                     </Tip>
                   )}
                   <Tip label="Edit">
-                    <button type="button" className="icon-btn" aria-label="Edit activity" onClick={() => setEditing(activity)}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label="Edit activity"
+                      onClick={() => setEditing(activity)}
+                    >
                       <Pencil size={15} aria-hidden="true" />
                     </button>
                   </Tip>
                   <Tip label="Delete">
-                    <button type="button" className="icon-btn danger" aria-label="Delete activity" onClick={() => setDeleting(activity)}>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      aria-label="Delete activity"
+                      onClick={() => setDeleting(activity)}
+                    >
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </Tip>

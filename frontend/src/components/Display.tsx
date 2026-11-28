@@ -9,7 +9,15 @@ export function Money({ cents, short = false }: { cents: number; short?: boolean
   return <span className="mono">{short ? formatMoneyShort(cents) : formatMoney(cents)}</span>;
 }
 
-export function DateText({ value, short = false, late = false }: { value: string | null | undefined; short?: boolean; late?: boolean }) {
+export function DateText({
+  value,
+  short = false,
+  late = false,
+}: {
+  value: string | null | undefined;
+  short?: boolean;
+  late?: boolean;
+}) {
   if (!value) return <span className="muted">—</span>;
   return (
     <span className="mono" style={late ? { color: "var(--alert-text)", fontWeight: 600 } : undefined}>
@@ -22,7 +30,14 @@ export function StageDot({ stage, size = 9 }: { stage: Stage; size?: number }) {
   return (
     <span
       aria-hidden="true"
-      style={{ display: "inline-block", width: size, height: size, borderRadius: 3, background: STAGE_STYLES[stage].color, flex: "none" }}
+      style={{
+        display: "inline-block",
+        width: size,
+        height: size,
+        borderRadius: 3,
+        background: STAGE_STYLES[stage].color,
+        flex: "none",
+      }}
     />
   );
 }
@@ -50,8 +65,18 @@ export function LatePill({ label = "Late" }: { label?: string }) {
   return <span className="pill pill-late">{label}</span>;
 }
 
-export function Skeleton({ height = 16, width = "100%", radius = 6 }: { height?: number; width?: number | string; radius?: number }) {
-  return <span aria-hidden="true" style={{ display: "block", height, width, borderRadius: radius, background: "#e6ecee" }} />;
+export function Skeleton({
+  height = 16,
+  width = "100%",
+  radius = 6,
+}: {
+  height?: number;
+  width?: number | string;
+  radius?: number;
+}) {
+  return (
+    <span aria-hidden="true" style={{ display: "block", height, width, borderRadius: radius, background: "#e6ecee" }} />
+  );
 }
 
 export function LoadingPanel({ rows = 6 }: { rows?: number }) {

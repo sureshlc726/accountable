@@ -6,7 +6,16 @@ import { expect, test } from "./fixtures";
 test("every page works with nothing loaded from the internet, in the brand fonts", async ({ page }) => {
   const fonts: string[] = [];
   page.on("response", (r) => r.url().endsWith(".woff2") && fonts.push(new URL(r.url()).hostname));
-  for (const path of ["/", "/organizations", "/organizations/1", "/contacts", "/contacts/1", "/deals", "/deals/1", "/pipeline"]) {
+  for (const path of [
+    "/",
+    "/organizations",
+    "/organizations/1",
+    "/contacts",
+    "/contacts/1",
+    "/deals",
+    "/deals/1",
+    "/pipeline",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }

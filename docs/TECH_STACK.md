@@ -14,6 +14,17 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs every quality check and every test, and fails if any of them fails; `npm run check:quick` skips the end-to-end tests
+- `npm run format` fixes the formatting
+
+Quality checks:
+
+1. Prettier and ESLint (typescript-eslint, React Hooks and jsx-a11y recommended rules) for the frontend, the end-to-end tests and the Node scripts
+2. ruff format and ruff check for the backend
+3. Cyclomatic complexity of at most 15 per function: ESLint's `complexity` rule and ruff's C901
+4. tsc for the frontend, ty for the backend
+5. gitleaks across the repo's files and git history; the git-ignored `.env` is allowed
+6. Unit test coverage of at least 80% (lines, statements, functions and branches in Vitest; lines and branches in pytest)
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

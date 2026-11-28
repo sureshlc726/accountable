@@ -49,7 +49,15 @@ test("a new deal sends every field, with value in cents", async () => {
     {
       method: "POST",
       path: "/api/deals",
-      body: { name: "Fleet telematics", stage: "negotiation", value_cents: 12_400_000, probability: 75, close_date: null, organization_id: null, contact_id: null },
+      body: {
+        name: "Fleet telematics",
+        stage: "negotiation",
+        value_cents: 12_400_000,
+        probability: 75,
+        close_date: null,
+        organization_id: null,
+        contact_id: null,
+      },
     },
   ]);
 });

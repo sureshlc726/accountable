@@ -9,6 +9,7 @@ import random
 import re
 from collections import Counter
 from datetime import UTC, date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import Engine, delete, insert
 
@@ -58,7 +59,10 @@ class _Builder:
         at = datetime.combine(day, local, tzinfo=self.zone).astimezone(UTC)
         if day == self.today and at > self.latest:
             minutes_back = self.rng.randint(0, 50)
-            at = max(self.latest - timedelta(minutes=minutes_back), datetime.combine(day, time(0), tzinfo=self.zone).astimezone(UTC))
+            at = max(
+                self.latest - timedelta(minutes=minutes_back),
+                datetime.combine(day, time(0), tzinfo=self.zone).astimezone(UTC),
+            )
         return at
 
     def days_between(self, start: date, end: date, count: int) -> list[date]:
@@ -88,7 +92,9 @@ class _Builder:
 
     def contacts(self, orgs: list[dict]) -> list[dict]:
         statuses = (
-            [ContactStatus.lead] * 75 + [ContactStatus.qualified] * 30 + [ContactStatus.customer] * 45
+            [ContactStatus.lead] * 75
+            + [ContactStatus.qualified] * 30
+            + [ContactStatus.customer] * 45
         )
         self.rng.shuffle(statuses)
         # Every organization gets two people; the rest are spread out; ten have none.
@@ -124,7 +130,9 @@ class _Builder:
     def deals(self, orgs: list[dict], people: list[dict]) -> tuple[list[dict], list[dict]]:
         stages = [s for s, n in OPEN_COUNTS.items() for _ in range(n)]
         stages += [Stage.won] * WON_COUNT + [Stage.lost] * LOST_COUNT
-        late = set(self.rng.sample([i for i, s in enumerate(stages) if s in OPEN_COUNTS], LATE_COUNT))
+        late = set(
+            self.rng.sample([i for i, s in enumerate(stages) if s in OPEN_COUNTS], LATE_COUNT)
+        )
         hand_set = set(self.rng.sample([i for i, s in enumerate(stages) if s in OPEN_COUNTS], 5))
         # Won and lost deals in every one of the last 12 months, then spread at random.
         won_months = list(range(12)) + [self.rng.randrange(12) for _ in range(WON_COUNT - 12)]
@@ -141,7 +149,9 @@ class _Builder:
         for index, stage in enumerate(stages, start=1):
             org = self.rng.choice(orgs)
             candidates = people_at.get(org["id"], [])
-            contact = self.rng.choice(candidates) if candidates and self.rng.random() < 0.9 else None
+            contact = (
+                self.rng.choice(candidates) if candidates and self.rng.random() < 0.9 else None
+            )
             base = self.rng.choice(data.DEAL_NAMES[org["industry"]])
             used_names[(org["id"], base)] += 1
             count = used_names[(org["id"], base)]
@@ -166,10 +176,17 @@ class _Builder:
             change_days = self.days_between(created_day, end, len(path) - 1)
             if stage in (Stage.won, Stage.lost) and change_days:
                 change_days[-1] = close
-            for day, (old, new) in zip(change_days, zip(path, path[1:], strict=False), strict=True):
+            for day, (old, new) in zip(change_days, pairwise(path), strict=True):
                 at = self.moment(day)
                 changes.append(
-                    {"deal_id": index, "from_stage": old.value, "to_stage": new.value, "changed_at": at, "created_at": at, "updated_at": at}
+                    {
+                        "deal_id": index,
+                        "from_stage": old.value,
+                        "to_stage": new.value,
+                        "changed_at": at,
+                        "created_at": at,
+                        "updated_at": at,
+                    }
                 )
 
             probability = default_probability(stage)
@@ -202,7 +219,14 @@ class _Builder:
     def activities(self, deal_rows: list[dict], people: list[dict]) -> list[dict]:
         rows: list[dict] = []
 
-        def add(record: dict, kind: ActivityType, text: str, day: date, follow_up: date | None = None, done: bool = False) -> None:
+        def add(
+            record: dict,
+            kind: ActivityType,
+            text: str,
+            day: date,
+            follow_up: date | None = None,
+            done: bool = False,
+        ) -> None:
             at = self.moment(day)
             rows.append(
                 {
@@ -221,13 +245,21 @@ class _Builder:
 
         def any_text() -> tuple[ActivityType, str]:
             kind = self.rng.choice(list(ActivityType))
-            pool = {ActivityType.note: data.NOTES, ActivityType.call: data.CALLS, ActivityType.email: data.EMAILS}[kind]
+            pool = {
+                ActivityType.note: data.NOTES,
+                ActivityType.call: data.CALLS,
+                ActivityType.email: data.EMAILS,
+            }[kind]
             return kind, self.rng.choice(pool)
 
         # Everyday history on deals and contacts.
         for deal in deal_rows:
             start = deal["created_at"].date()
-            end = min(deal["close_date"], self.today) if deal["stage"] in ("won", "lost") else self.today
+            end = (
+                min(deal["close_date"], self.today)
+                if deal["stage"] in ("won", "lost")
+                else self.today
+            )
             for day in self.days_between(start, end, self.rng.randint(1, 3)):
                 add(deal, *any_text(), min(day, self.today))
         for person in people:
@@ -238,18 +270,45 @@ class _Builder:
         open_deals = [d for d in deal_rows if d["stage"] not in ("won", "lost")]
 
         def follow_up_target() -> dict:
-            return self.rng.choice(open_deals) if self.rng.random() < 0.7 else self.rng.choice(people)
+            return (
+                self.rng.choice(open_deals) if self.rng.random() < 0.7 else self.rng.choice(people)
+            )
 
         for _ in range(12):
             due = self.today - timedelta(days=self.rng.randint(1, 20))
-            add(follow_up_target(), ActivityType.call, self.rng.choice(data.FOLLOW_UPS), due - timedelta(days=self.rng.randint(3, 14)), due)
+            add(
+                follow_up_target(),
+                ActivityType.call,
+                self.rng.choice(data.FOLLOW_UPS),
+                due - timedelta(days=self.rng.randint(3, 14)),
+                due,
+            )
         for offset in [0, 1, 1, 2, 3, 3, 4, 5, 6, 6]:
-            add(follow_up_target(), self.rng.choice(list(ActivityType)), self.rng.choice(data.FOLLOW_UPS), self.today - timedelta(days=self.rng.randint(0, 10)), self.today + timedelta(days=offset))
+            add(
+                follow_up_target(),
+                self.rng.choice(list(ActivityType)),
+                self.rng.choice(data.FOLLOW_UPS),
+                self.today - timedelta(days=self.rng.randint(0, 10)),
+                self.today + timedelta(days=offset),
+            )
         for _ in range(8):
-            add(follow_up_target(), ActivityType.email, self.rng.choice(data.FOLLOW_UPS), self.today - timedelta(days=self.rng.randint(0, 20)), self.today + timedelta(days=self.rng.randint(10, 45)))
+            add(
+                follow_up_target(),
+                ActivityType.email,
+                self.rng.choice(data.FOLLOW_UPS),
+                self.today - timedelta(days=self.rng.randint(0, 20)),
+                self.today + timedelta(days=self.rng.randint(10, 45)),
+            )
         for _ in range(15):
             due = self.today - timedelta(days=self.rng.randint(1, 60))
-            add(follow_up_target(), ActivityType.call, self.rng.choice(data.FOLLOW_UPS), due - timedelta(days=self.rng.randint(2, 10)), due, done=True)
+            add(
+                follow_up_target(),
+                ActivityType.call,
+                self.rng.choice(data.FOLLOW_UPS),
+                due - timedelta(days=self.rng.randint(2, 10)),
+                due,
+                done=True,
+            )
         return rows
 
 

@@ -19,7 +19,12 @@ export function TopBar({ onAddDeal }: { onAddDeal: () => void }) {
       </Link>
       <nav className={styles.nav} aria-label="Sections">
         {SECTIONS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}>
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}
+          >
             <Icon size={17} aria-hidden="true" />
             {label}
           </NavLink>

@@ -52,7 +52,12 @@ export function ContactPage() {
             <h2>Details</h2>
             <Details
               items={[
-                ["Organization", contact.organization_id ? <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link> : null],
+                [
+                  "Organization",
+                  contact.organization_id ? (
+                    <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                  ) : null,
+                ],
                 ["Job title", contact.job_title],
                 ["Email", contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null],
                 ["Phone", contact.phone && <span className="mono">{contact.phone}</span>],
@@ -77,7 +82,8 @@ export function ContactPage() {
                       <div>
                         <Link to={`/deals/${d.id}`}>{d.name}</Link>
                         <div className={styles.sub}>
-                          <Money cents={d.value_cents} /> &nbsp;·&nbsp; <DateText value={d.close_date} late={late} /> {late && <LatePill />}
+                          <Money cents={d.value_cents} /> &nbsp;·&nbsp; <DateText value={d.close_date} late={late} />{" "}
+                          {late && <LatePill />}
                         </div>
                       </div>
                       <StagePill stage={d.stage} />
@@ -92,7 +98,11 @@ export function ContactPage() {
       </div>
       {dialog === "edit" && <ContactForm open onOpenChange={() => setDialog(null)} contact={contact} />}
       {dialog === "deal" && (
-        <DealForm open onOpenChange={() => setDialog(null)} defaults={{ contact_id: contact.id, organization_id: contact.organization_id ?? undefined }} />
+        <DealForm
+          open
+          onOpenChange={() => setDialog(null)}
+          defaults={{ contact_id: contact.id, organization_id: contact.organization_id ?? undefined }}
+        />
       )}
       {dialog === "delete" && (
         <ConfirmDelete

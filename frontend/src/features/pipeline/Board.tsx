@@ -13,7 +13,12 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -29,7 +34,8 @@ import { type Board as BoardState, boardFrom, columnTotals, moveCard, stageOf } 
 import styles from "./Pipeline.module.css";
 
 const columnId = (stage: Stage) => `column:${stage}`;
-const stageFromColumnId = (id: string | number) => (String(id).startsWith("column:") ? (String(id).slice(7) as Stage) : undefined);
+const stageFromColumnId = (id: string | number) =>
+  String(id).startsWith("column:") ? (String(id).slice(7) as Stage) : undefined;
 
 function SortableCard({ deal }: { deal: Deal }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id });
@@ -50,7 +56,10 @@ function Column({ stage, deals, onAdd }: { stage: StageMeta; deals: Deal[]; onAd
   const totals = columnTotals(deals);
   return (
     <section className={styles.column} aria-label={`${stage.label} column`} data-stage={stage.key}>
-      <header className={`${styles.header} ${stage.key === "negotiation" ? styles.dark : ""}`} style={{ background: look.header, color: look.headerText }}>
+      <header
+        className={`${styles.header} ${stage.key === "negotiation" ? styles.dark : ""}`}
+        style={{ background: look.header, color: look.headerText }}
+      >
         <div className={styles.headerTop}>
           <span>{stage.label}</span>
           <span className={`mono ${styles.count}`} data-testid="column-count">
@@ -63,14 +72,22 @@ function Column({ stage, deals, onAdd }: { stage: StageMeta; deals: Deal[]; onAd
         <div className={styles.expected} style={{ color: look.headerMuted }} data-testid="column-expected">
           {stage.is_open ? (
             <>
-              {stage.probability}% · expected <span className="mono" style={{ color: look.headerText }}>{formatMoneyShort(totals.expectedCents)}</span>
+              {stage.probability}% · expected{" "}
+              <span className="mono" style={{ color: look.headerText }}>
+                {formatMoneyShort(totals.expectedCents)}
+              </span>
             </>
           ) : (
             `Closed, ${stage.probability}%`
           )}
         </div>
       </header>
-      <button type="button" className={styles.add} onClick={() => onAdd(stage.key)} aria-label={`Add deal to ${stage.label}`}>
+      <button
+        type="button"
+        className={styles.add}
+        onClick={() => onAdd(stage.key)}
+        aria-label={`Add deal to ${stage.label}`}
+      >
         <Plus size={15} aria-hidden="true" /> Add deal
       </button>
       <SortableContext id={columnId(stage.key)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
@@ -86,7 +103,15 @@ function Column({ stage, deals, onAdd }: { stage: StageMeta; deals: Deal[]; onAd
 
 /** The pipeline board (R-PIPE-1 to 8). Cards move at once on drop, the totals with
  * them; the move is then saved, and undone with a message if saving fails. */
-export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage: Stage) => void; onChange: (board: BoardState) => void }) {
+export function Board({
+  deals,
+  onAdd,
+  onChange,
+}: {
+  deals: Deal[];
+  onAdd: (stage: Stage) => void;
+  onChange: (board: BoardState) => void;
+}) {
   const meta = useMeta();
   const client = useQueryClient();
   const [board, setBoard] = useState<BoardState>(() => boardFrom(deals, meta.stages));
@@ -102,8 +127,11 @@ export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage
   }, [deals, meta.stages]);
   useEffect(() => onChange(board), [board, onChange]);
 
+  // The keyboard handler reads the latest board when a key is pressed, after this has run.
   const boardRef = useRef(board);
-  boardRef.current = board;
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
   // Keyboard moves: up and down within a column, left and right to the next column (R-PIPE-7).
   const coordinateGetter = useMemo<KeyboardCoordinateGetter>(
     () => (event, args) => {
@@ -125,7 +153,10 @@ export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage
     useSensor(KeyboardSensor, { coordinateGetter }),
   );
   const label = (stage: Stage | undefined) => meta.stages.find((s) => s.key === stage)?.label ?? "";
-  const nameOf = (id: string | number) => Object.values(board).flat().find((d) => d.id === Number(id))?.name ?? "the deal";
+  const nameOf = (id: string | number) =>
+    Object.values(board)
+      .flat()
+      .find((d) => d.id === Number(id))?.name ?? "the deal";
 
   const placeOf = (overId: string | number | undefined, current: BoardState) => {
     if (overId === undefined) return undefined;
@@ -138,8 +169,12 @@ export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage
 
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} is over ${label(placeOf(over.id, board)?.stage)}.` : undefined),
-    onDragEnd: ({ active, over }) => (over ? `${nameOf(active.id)} dropped in ${label(placeOf(over.id, board)?.stage)}.` : `${nameOf(active.id)} put back.`),
+    onDragOver: ({ active, over }) =>
+      over ? `${nameOf(active.id)} is over ${label(placeOf(over.id, board)?.stage)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} dropped in ${label(placeOf(over.id, board)?.stage)}.`
+        : `${nameOf(active.id)} put back.`,
     onDragCancel: ({ active }) => `Moving ${nameOf(active.id)} was cancelled.`,
   };
 
@@ -194,7 +229,15 @@ export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage
     }
   };
 
-  const active = useMemo(() => (activeId === null ? null : Object.values(board).flat().find((d) => d.id === activeId) ?? null), [activeId, board]);
+  const active = useMemo(
+    () =>
+      activeId === null
+        ? null
+        : (Object.values(board)
+            .flat()
+            .find((d) => d.id === activeId) ?? null),
+    [activeId, board],
+  );
 
   return (
     <DndContext
@@ -211,7 +254,8 @@ export function Board({ deals, onAdd, onChange }: { deals: Deal[]; onAdd: (stage
       accessibility={{
         announcements,
         screenReaderInstructions: {
-          draggable: "To move a deal, press space or enter to pick it up, use the arrow keys to move it, and press space or enter again to drop it. Press escape to cancel.",
+          draggable:
+            "To move a deal, press space or enter to pick it up, use the arrow keys to move it, and press space or enter again to drop it. Press escape to cancel.",
         },
       }}
     >

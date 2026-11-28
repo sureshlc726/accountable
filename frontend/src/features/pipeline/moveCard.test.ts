@@ -11,9 +11,25 @@ function sample(): Board {
     [
       deal({ id: 1, name: "A", stage: "new", position: 0, value_cents: 100_000 }),
       deal({ id: 2, name: "B", stage: "new", position: 1, value_cents: 200_000 }),
-      deal({ id: 3, name: "C", stage: "new", position: 2, value_cents: 300_000, close_date: "2026-11-01", is_late: true }),
+      deal({
+        id: 3,
+        name: "C",
+        stage: "new",
+        position: 2,
+        value_cents: 300_000,
+        close_date: "2026-11-01",
+        is_late: true,
+      }),
       deal({ id: 4, name: "P", stage: "proposal", position: 0, probability: 60, value_cents: 1_000_000 }),
-      deal({ id: 5, name: "W", stage: "won", position: 0, probability: 100, value_cents: 5_000_000, close_date: "2026-10-01" }),
+      deal({
+        id: 5,
+        name: "W",
+        stage: "won",
+        position: 0,
+        probability: 100,
+        value_cents: 5_000_000,
+        close_date: "2026-10-01",
+      }),
     ],
     stages,
   );

@@ -9,7 +9,7 @@ from backend.core.types import UtcDateTime
 
 
 @pytest.fixture
-def table_and_engine(tmp_path):  # type: ignore[no-untyped-def]
+def table_and_engine(tmp_path):
     meta = MetaData()
     table = Table("t", meta, Column("id", Integer, primary_key=True), Column("at", UtcDateTime()))
     engine = make_engine(tmp_path / "types.db")
@@ -17,7 +17,7 @@ def table_and_engine(tmp_path):  # type: ignore[no-untyped-def]
     return table, engine
 
 
-def test_stores_utc_with_offset(table_and_engine) -> None:  # type: ignore[no-untyped-def]
+def test_stores_utc_with_offset(table_and_engine) -> None:
     table, engine = table_and_engine
     sydney = timezone(timedelta(hours=11))
     with engine.begin() as conn:
@@ -29,13 +29,13 @@ def test_stores_utc_with_offset(table_and_engine) -> None:  # type: ignore[no-un
     assert value.utcoffset() == timedelta(0)
 
 
-def test_refuses_a_time_with_no_zone(table_and_engine) -> None:  # type: ignore[no-untyped-def]
+def test_refuses_a_time_with_no_zone(table_and_engine) -> None:
     table, engine = table_and_engine
     with pytest.raises(StatementError), engine.begin() as conn:
         conn.execute(insert(table).values(id=1, at=datetime(2026, 11, 27, 14, 15)))
 
 
-def test_text_sorts_in_time_order(table_and_engine) -> None:  # type: ignore[no-untyped-def]
+def test_text_sorts_in_time_order(table_and_engine) -> None:
     table, engine = table_and_engine
     early = datetime(2026, 11, 27, 9, 0, tzinfo=UTC)
     with engine.begin() as conn:

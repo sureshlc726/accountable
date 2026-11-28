@@ -16,7 +16,14 @@ const item = (id: number, due: string): FollowUp => ({
 
 test("overdue first, oldest first; then the next 7 days in date order", () => {
   const { overdue, upcoming } = groupFollowUps(
-    [item(1, "2026-11-30"), item(2, "2026-11-25"), item(3, "2026-11-27"), item(4, "2026-11-20"), item(5, "2026-12-04"), item(6, "2026-12-05")],
+    [
+      item(1, "2026-11-30"),
+      item(2, "2026-11-25"),
+      item(3, "2026-11-27"),
+      item(4, "2026-11-20"),
+      item(5, "2026-12-04"),
+      item(6, "2026-12-05"),
+    ],
     today,
   );
   expect(overdue.map((f) => f.activity_id)).toEqual([4, 2]);

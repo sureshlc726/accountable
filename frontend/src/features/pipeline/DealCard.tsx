@@ -49,7 +49,9 @@ export function DealCard({
       <div className={styles.l2}>
         <span className={styles.org}>{deal.organization_name ?? "No organization"}</span>
         {deal.is_late && <LatePill />}
-        {deal.close_date && <span className={`mono ${deal.is_late ? styles.lateDate : ""}`}>{formatDayShort(deal.close_date)}</span>}
+        {deal.close_date && (
+          <span className={`mono ${deal.is_late ? styles.lateDate : ""}`}>{formatDayShort(deal.close_date)}</span>
+        )}
         {deal.contact_name && (
           <span className={styles.who} title={deal.contact_name} aria-label={`Main contact ${deal.contact_name}`}>
             {initials(deal.contact_name)}

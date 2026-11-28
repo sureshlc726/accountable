@@ -14,7 +14,9 @@ def create_activity(data: ActivityIn, engine: EngineDep, clock: ClockDep) -> Act
 
 
 @router.patch("/{activity_id}", name="update")
-def update_activity(activity_id: int, data: ActivityPatch, engine: EngineDep, clock: ClockDep) -> ActivityOut:
+def update_activity(
+    activity_id: int, data: ActivityPatch, engine: EngineDep, clock: ClockDep
+) -> ActivityOut:
     with engine.begin() as conn:
         return service.update_(conn, clock, activity_id, data)
 

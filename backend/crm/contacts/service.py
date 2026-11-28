@@ -12,7 +12,7 @@ from backend.crm.organizations import service as organizations_service
 from backend.crm.organizations.tables import organizations
 
 
-def _select():  # type: ignore[no-untyped-def]
+def _select():
     deal_count = select(func.count()).where(deals.c.contact_id == contacts.c.id).scalar_subquery()
     activity_count = (
         select(func.count()).where(activities.c.contact_id == contacts.c.id).scalar_subquery()
@@ -22,7 +22,9 @@ def _select():  # type: ignore[no-untyped-def]
         organizations.c.name.label("organization_name"),
         deal_count.label("deal_count"),
         activity_count.label("activity_count"),
-    ).select_from(contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id))
+    ).select_from(
+        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    )
 
 
 def list_all(conn: Connection, status: ContactStatus | None = None) -> list[ContactOut]:
@@ -49,7 +51,9 @@ def get(conn: Connection, contact_id: int) -> ContactOut:
 
 
 def exists(conn: Connection, contact_id: int) -> bool:
-    return conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is not None
+    return (
+        conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is not None
+    )
 
 
 def _check_organization(conn: Connection, organization_id: int | None) -> None:
@@ -66,8 +70,8 @@ def create(conn: Connection, clock: Clock, data: ContactIn) -> ContactOut:
     values = data.model_dump()
     values["status"] = data.status.value
     new_id = conn.execute(
-        insert(contacts).values(**values, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(contacts).values(**values, created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return get(conn, new_id)
 
 
@@ -90,8 +94,8 @@ def update_(conn: Connection, clock: Clock, contact_id: int, data: ContactPatch)
 def delete_(conn: Connection, contact_id: int) -> None:
     """R-DEL-2: deals where this is the main contact are kept, with no main
     contact. The activities logged on the contact are deleted with it."""
-    from backend.crm.activities import service as activities_service  # noqa: PLC0415
-    from backend.crm.deals import service as deals_service  # noqa: PLC0415
+    from backend.crm.activities import service as activities_service
+    from backend.crm.deals import service as deals_service
 
     get(conn, contact_id)
     deals_service.clear_contact(conn, contact_id)

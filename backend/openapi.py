@@ -1,6 +1,6 @@
 """Writes the app's OpenAPI schema, for `npm run gen:api`.
 
-    uv run python -m backend.openapi frontend/src/api/openapi.json
+uv run python -m backend.openapi frontend/src/api/openapi.json
 """
 
 import json

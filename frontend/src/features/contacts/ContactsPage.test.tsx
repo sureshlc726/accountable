@@ -11,7 +11,11 @@ const people = [
   contact({ id: 4, name: "Dan Quinn", status: "qualified" }),
 ];
 
-const names = () => screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0]!.textContent);
+const names = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[0]!.textContent);
 
 test("status chips filter, and work together with search (R-TBL-4)", async () => {
   mockApi({ "GET /api/contacts": () => people, "GET /api/organizations": () => [] });
@@ -33,7 +37,9 @@ test("status chips filter, and work together with search (R-TBL-4)", async () =>
   expect(names()).toEqual(["Ana Ruiz", "Chloe Park"]);
 });
 
-const leads = Array.from({ length: 30 }, (_, i) => contact({ id: i + 1, name: `Lead ${String(i + 1).padStart(2, "0")}`, status: "lead" }));
+const leads = Array.from({ length: 30 }, (_, i) =>
+  contact({ id: i + 1, name: `Lead ${String(i + 1).padStart(2, "0")}`, status: "lead" }),
+);
 
 test("with a status filter on, opening Edit keeps the table on its page", async () => {
   mockApi({ "GET /api/contacts": () => leads, "GET /api/organizations": () => [] });
@@ -49,7 +55,10 @@ test("with a status filter on, opening Edit keeps the table on its page", async 
 });
 
 test("changing the status filter goes back to page 1", async () => {
-  const mixed = [...leads, ...leads.map((c) => ({ ...c, id: c.id + 100, name: `Customer ${c.id}`, status: "customer" as const }))];
+  const mixed = [
+    ...leads,
+    ...leads.map((c) => ({ ...c, id: c.id + 100, name: `Customer ${c.id}`, status: "customer" as const })),
+  ];
   mockApi({ "GET /api/contacts": () => mixed, "GET /api/organizations": () => [] });
   const user = userEvent.setup();
   renderWithApp(<ContactsPage />, { path: "/contacts", at: "/contacts?status=lead" });

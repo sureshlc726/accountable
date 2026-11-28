@@ -38,7 +38,10 @@ test("stage-change entries have no Edit or Delete; activities have both", () => 
     deal_id: 3,
     deal_name: "POS rollout",
   };
-  renderTimeline([change, activityEntry(activity({ id: 1, description: "Intro call", deal_id: 3, deal_name: "POS rollout" }))]);
+  renderTimeline([
+    change,
+    activityEntry(activity({ id: 1, description: "Intro call", deal_id: 3, deal_name: "POS rollout" })),
+  ]);
   const items = screen.getAllByRole("listitem");
   expect(within(items[0]!).getByText("Moved from Proposal to Negotiation")).toBeInTheDocument();
   expect(within(items[0]!).queryByRole("button")).toBeNull();

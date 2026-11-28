@@ -17,20 +17,35 @@ export const ACTIVITY_TYPES: { value: ActivityType; label: string; icon: typeof 
   { value: "email", label: "Email", icon: Mail },
 ];
 
-const schema = z
-  .object({
-    type: z.enum(["note", "call", "email"]),
-    description: z.string().trim().min(1, "Describe what happened"),
-    occurred_on: z.string().min(1, "Enter the date"),
-    follow_up_on: z.string(),
-  });
+const schema = z.object({
+  type: z.enum(["note", "call", "email"]),
+  description: z.string().trim().min(1, "Describe what happened"),
+  occurred_on: z.string().min(1, "Enter the date"),
+  follow_up_on: z.string(),
+});
 type Values = z.infer<typeof schema>;
 
-function TypeToggle({ value, onChange, name }: { value: ActivityType; onChange: (type: ActivityType) => void; name: string }) {
+function TypeToggle({
+  value,
+  onChange,
+  name,
+}: {
+  value: ActivityType;
+  onChange: (type: ActivityType) => void;
+  name: string;
+}) {
   return (
     <div role="radiogroup" aria-label="Type" className={styles.types}>
       {ACTIVITY_TYPES.map(({ value: type, label, icon: Icon }) => (
-        <button key={type} type="button" role="radio" aria-checked={value === type} name={name} className={styles.type} onClick={() => onChange(type)}>
+        <button
+          key={type}
+          type="button"
+          role="radio"
+          aria-checked={value === type}
+          name={name}
+          className={styles.type}
+          onClick={() => onChange(type)}
+        >
           <Icon size={14} aria-hidden="true" /> {label}
         </button>
       ))}
@@ -75,14 +90,24 @@ export function ActivityForm({ target }: { target: { contact_id: number } | { de
 
   return (
     <form className={styles.log} onSubmit={onSubmit} noValidate aria-label="Log activity">
-      <Controller control={control} name="type" render={({ field }) => <TypeToggle value={field.value} onChange={field.onChange} name="log-type" />} />
+      <Controller
+        control={control}
+        name="type"
+        render={({ field }) => <TypeToggle value={field.value} onChange={field.onChange} name="log-type" />}
+      />
       {formError && (
         <div role="alert" className="field-error">
           {formError}
         </div>
       )}
       <Field label="What happened" htmlFor="log-description" error={errors.description?.message}>
-        <textarea id="log-description" className="input" rows={2} aria-invalid={!!errors.description} {...register("description")} />
+        <textarea
+          id="log-description"
+          className="input"
+          rows={2}
+          aria-invalid={!!errors.description}
+          {...register("description")}
+        />
       </Field>
       <div className={styles.logRow}>
         <div className="field">
@@ -102,7 +127,13 @@ export function ActivityForm({ target }: { target: { contact_id: number } | { de
 }
 
 /** Edits an activity: its type, description, dates and done flag. Not the record it's on. */
-export function ActivityEditDialog({ activity, onOpenChange }: { activity: Activity; onOpenChange: (open: boolean) => void }) {
+export function ActivityEditDialog({
+  activity,
+  onOpenChange,
+}: {
+  activity: Activity;
+  onOpenChange: (open: boolean) => void;
+}) {
   const update = useUpdateActivity();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -113,11 +144,21 @@ export function ActivityEditDialog({ activity, onOpenChange }: { activity: Activ
     formState: { errors, dirtyFields },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { type: activity.type, description: activity.description, occurred_on: activity.occurred_on, follow_up_on: activity.follow_up_on ?? "" },
+    defaultValues: {
+      type: activity.type,
+      description: activity.description,
+      occurred_on: activity.occurred_on,
+      follow_up_on: activity.follow_up_on ?? "",
+    },
   });
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const body = { type: values.type, description: values.description.trim(), occurred_on: values.occurred_on, follow_up_on: values.follow_up_on || null };
+    const body = {
+      type: values.type,
+      description: values.description.trim(),
+      occurred_on: values.occurred_on,
+      follow_up_on: values.follow_up_on || null,
+    };
     try {
       await update.mutateAsync({ id: activity.id, body: changedOnly(body, dirtyFields) });
       toast.success("Activity saved");
@@ -127,10 +168,27 @@ export function ActivityEditDialog({ activity, onOpenChange }: { activity: Activ
     }
   });
   return (
-    <FormDialog open onOpenChange={onOpenChange} title="Edit activity" submitLabel="Save activity" submitting={update.isPending} formError={formError} onSubmit={onSubmit}>
-      <Controller control={control} name="type" render={({ field }) => <TypeToggle value={field.value} onChange={(t) => field.onChange(t)} name="edit-type" />} />
+    <FormDialog
+      open
+      onOpenChange={onOpenChange}
+      title="Edit activity"
+      submitLabel="Save activity"
+      submitting={update.isPending}
+      formError={formError}
+      onSubmit={onSubmit}
+    >
+      <Controller
+        control={control}
+        name="type"
+        render={({ field }) => <TypeToggle value={field.value} onChange={(t) => field.onChange(t)} name="edit-type" />}
+      />
       <Field label="What happened" htmlFor="edit-description" error={errors.description?.message}>
-        <textarea id="edit-description" className="input" aria-invalid={!!errors.description} {...register("description")} />
+        <textarea
+          id="edit-description"
+          className="input"
+          aria-invalid={!!errors.description}
+          {...register("description")}
+        />
       </Field>
       <div className="fields-row">
         <Field label="Date" htmlFor="edit-date" error={errors.occurred_on?.message}>

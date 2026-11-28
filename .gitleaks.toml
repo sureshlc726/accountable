@@ -1,0 +1,20 @@
+# gitleaks: the default rules, plus the paths it should skip.
+# .env is git-ignored and holds local secrets by design, so it's allowed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local secrets file, dependencies, build output and local data"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+  '''(^|/)htmlcov/''',
+  '''(^|/)test-results/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)data/''',
+  '''(^|/)\.git/''',
+  '''(^|/)(\.ruff_cache|\.pytest_cache|__pycache__)/''',
+]

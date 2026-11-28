@@ -34,7 +34,8 @@ export async function unwrap<T>(call: Promise<Result<T>>, failure: string): Prom
   if (result.response.ok) return result.data as T;
   const body = (result.error ?? {}) as { detail?: unknown; fields?: Record<string, string> };
   const fields = body.fields ?? {};
-  if (result.response.status === 404) throw new ApiError("That record no longer exists. It may have been deleted.", 404);
+  if (result.response.status === 404)
+    throw new ApiError("That record no longer exists. It may have been deleted.", 404);
   if (result.response.status === 422) {
     throw new ApiError(typeof body.detail === "string" ? body.detail : failure, 422, fields);
   }

@@ -27,7 +27,9 @@ const fail = (text) => {
 function checkTools() {
   const major = Number(process.versions.node.split(".")[0]);
   if (major < 24) {
-    fail(`Node.js 24 or later is needed, and this is ${process.versions.node}. Install the current LTS from https://nodejs.org and run npm run dev again.`);
+    fail(
+      `Node.js 24 or later is needed, and this is ${process.versions.node}. Install the current LTS from https://nodejs.org and run npm run dev again.`,
+    );
   }
   const uv = spawnSync("uv", ["--version"], { stdio: "ignore", shell: isWin });
   if (uv.error || uv.status !== 0) {
@@ -130,14 +132,26 @@ async function main() {
   installIfNeeded();
   for (const port of [API_PORT, WEB_PORT]) {
     if (!(await portIsFree(port))) {
-      fail(`Port ${port} is already in use, perhaps by another copy of Accountable. Close it and run npm run dev again.`);
+      fail(
+        `Port ${port} is already in use, perhaps by another copy of Accountable. Close it and run npm run dev again.`,
+      );
     }
   }
   process.on("SIGINT", () => stopAll(0));
   process.on("SIGTERM", () => stopAll(0));
 
   say("Starting the backend…");
-  start("api", 35, "uv", ["run", "--quiet", "uvicorn", "backend.main:app", "--port", String(API_PORT), "--reload", "--reload-dir", "backend"]);
+  start("api", 35, "uv", [
+    "run",
+    "--quiet",
+    "uvicorn",
+    "backend.main:app",
+    "--port",
+    String(API_PORT),
+    "--reload",
+    "--reload-dir",
+    "backend",
+  ]);
   await waitForBackend();
   say("Starting the frontend…");
   const open = process.env.ACCOUNTABLE_NO_OPEN ? [] : ["--", "--open"];

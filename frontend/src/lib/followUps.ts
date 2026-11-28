@@ -18,7 +18,8 @@ export function followUpState(
 
 /** R-DASH-5: overdue first, oldest first; then the next 7 days in date order. */
 export function groupFollowUps(items: FollowUp[], today: string): { overdue: FollowUp[]; upcoming: FollowUp[] } {
-  const byDate = (a: FollowUp, b: FollowUp) => a.follow_up_on.localeCompare(b.follow_up_on) || a.activity_id - b.activity_id;
+  const byDate = (a: FollowUp, b: FollowUp) =>
+    a.follow_up_on.localeCompare(b.follow_up_on) || a.activity_id - b.activity_id;
   const overdue = items.filter((f) => f.follow_up_on < today).sort(byDate);
   const upcoming = items.filter((f) => f.follow_up_on >= today && daysBetween(today, f.follow_up_on) <= 7).sort(byDate);
   return { overdue, upcoming };

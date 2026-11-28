@@ -1,9 +1,19 @@
 import { render, screen } from "@testing-library/react";
-import { activityDeleteText, ConfirmDelete, contactDeleteText, dealDeleteText, organizationDeleteText } from "./ConfirmDelete";
+import {
+  activityDeleteText,
+  ConfirmDelete,
+  contactDeleteText,
+  dealDeleteText,
+  organizationDeleteText,
+} from "./ConfirmDelete";
 
 test("organization: contacts and deals are kept, with counts", () => {
-  expect(organizationDeleteText({ contact_count: 4, deal_count: 3 })).toBe("Its 4 contacts and 3 deals will be kept, with no organization.");
-  expect(organizationDeleteText({ contact_count: 1, deal_count: 0 })).toBe("Its 1 contact will be kept, with no organization.");
+  expect(organizationDeleteText({ contact_count: 4, deal_count: 3 })).toBe(
+    "Its 4 contacts and 3 deals will be kept, with no organization.",
+  );
+  expect(organizationDeleteText({ contact_count: 1, deal_count: 0 })).toBe(
+    "Its 1 contact will be kept, with no organization.",
+  );
   expect(organizationDeleteText({ contact_count: 0, deal_count: 0 })).toBe("It has no contacts or deals.");
 });
 
@@ -23,7 +33,15 @@ test("deal: activities and stage history are deleted", () => {
 
 test("asks first, with Cancel focused", () => {
   const onConfirm = vi.fn();
-  render(<ConfirmDelete open onOpenChange={vi.fn()} title="Delete Northwind Ltd?" consequence="Its 4 contacts will be kept." onConfirm={onConfirm} />);
+  render(
+    <ConfirmDelete
+      open
+      onOpenChange={vi.fn()}
+      title="Delete Northwind Ltd?"
+      consequence="Its 4 contacts will be kept."
+      onConfirm={onConfirm}
+    />,
+  );
   expect(screen.getByRole("alertdialog", { name: "Delete Northwind Ltd?" })).toBeInTheDocument();
   expect(screen.getByText("Its 4 contacts will be kept.")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
