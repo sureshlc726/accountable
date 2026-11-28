@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/spec.md` describes, to meet `docs/intent.md`. Requirement IDs such as R-PIPE-3 refer to the spec. The chosen look is in `docs/mockups/final/`.
+This plan builds what `docs/spec.md` describes, to meet `docs/changes/mvp/intent.md`. Requirement IDs such as R-PIPE-3 refer to the spec. The chosen look is in `docs/mockups/final/`.
 
 No code exists yet. The repo holds only docs, the course material and a `.gitignore`.
 

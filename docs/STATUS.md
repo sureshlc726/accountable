@@ -1,4 +1,4 @@
-The MVP is being built from `docs/plan.md`, phase by phase. See Progress below.
+The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. See Progress below.
 
 ## How to run Accountable
 
@@ -45,7 +45,7 @@ Run them from the repo's folder:
   - A test fails on any console error or warning, and on any request that leaves the computer.
 - **npm registry:** `package-lock.json` resolves every package from `https://registry.npmjs.org/`. If your npm uses a private mirror, it still installs through it, but an `npm install` that changes packages can write the mirror's address into the lockfile. Put those URLs back to `https://registry.npmjs.org/` before committing.
 - **Workers:** half the CPU cores, at most one per 3 GB of memory. The cap is 8 for Chromium and 3 for `test:e2e:chrome`. `ACCOUNTABLE_E2E_WORKERS` overrides it.
-- **Where the build differs from `docs/plan.md`:**
+- **Where the build differs from `docs/changes/mvp/plan.md`:**
   - **Production build for e2e:** the end-to-end tests use a production build, not the dev server. A fresh browser per test made the dev server's hundreds of files too slow.
   - **No fixed browser clock:** the browser's clock isn't fixed in e2e. The app never reads it, because "today" always comes from `/api/meta`.
   - **CSS tooltips:** row tooltips are CSS-only, not Radix, to keep tables fast.
@@ -164,3 +164,8 @@ Run them from the repo's folder:
   - **`package-lock.json` points at the public npm registry**, not a private mirror.
   - **Laptop-specific security details** were removed from this file.
   - **Tests:** backend pytest, the frontend type check, 57 Vitest tests and the 23 end-to-end tests pass.
+- 2026-11-29: **Docs reorganized for future changes.** No code changed.
+  - `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. Each future change gets its own `docs/changes/<branch name>/` with an `intent.md` and a `plan.md`.
+  - `docs/spec.md` rewritten to describe the whole product as it stands today: the problem statement from the intent, the 14 concerns folded into the requirements (new R-REC-6 to 8), and what the build added since (R-RUN-7, R-TBL-7, dashboard context, CSS tooltips, panel radius, status pill colors, e2e set-up). It no longer defers to the intent.
+  - `AGENTS.md`: read `docs/spec.md` first, and only the current branch's change folder.
+  - `docs/REVIEW.md`: a new pass flags code that `docs/spec.md` doesn't describe.
