@@ -72,6 +72,7 @@ const PAIRS: Pair[] = [
       on: ["--page", `--header-${stage}`],
     },
   ]),
+  { text: "--toast-ink", on: ["--panel"] },
   { text: "--on-inverse", on: ["--inverse"] },
   { text: "--on-inverse", on: ["--inverse", "--count-inverse"] },
   { text: "--on-inverse-muted", on: ["--inverse"] },

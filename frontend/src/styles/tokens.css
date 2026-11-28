@@ -45,6 +45,8 @@
   --drop-line: rgba(7, 59, 76, 0.3);
   --focus: 0 0 0 3px rgba(17, 138, 178, 0.45);
   --chart-cursor: #cccccc; /* Recharts' own default, the outline of the hover band */
+  --toast-ink: #171717; /* Sonner's own light toast text and border, so light toasts are unchanged */
+  --toast-line: #ededed;
 
   /* Status pills and board column headers */
   --status-lead: rgba(17, 138, 178, 0.14);
@@ -109,6 +111,8 @@
   --drop-line: rgba(205, 216, 219, 0.35);
   --focus: 0 0 0 3px rgba(76, 184, 221, 0.6);
   --chart-cursor: #3a5660;
+  --toast-ink: #cdd8db;
+  --toast-line: #1e3a44;
 
   /* Stronger tints, so headers still stand out on the dark page. */
   --header-new: rgba(17, 138, 178, 0.3);

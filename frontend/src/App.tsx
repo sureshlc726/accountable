@@ -50,8 +50,8 @@ const queryClient = makeQueryClient();
 const TOAST_STYLE = {
   fontFamily: "var(--font-sans)",
   background: "var(--panel)",
-  color: "var(--ink)",
-  borderColor: "var(--line)",
+  color: "var(--toast-ink)",
+  borderColor: "var(--toast-line)",
 };
 
 /** Sonner's own theme follows the mode too, for the parts our token colors don't cover.

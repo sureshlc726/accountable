@@ -104,6 +104,8 @@ const LIGHT: Record<string, string> = {
   "--drop-line": "rgba(7, 59, 76, 0.3)",
   "--focus": "0 0 0 3px rgba(17, 138, 178, 0.45)",
   "--chart-cursor": "#CCCCCC",
+  "--toast-ink": "#171717",
+  "--toast-line": "#EDEDED",
   "--shadow": "0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05)",
   "--shadow-card": "0 1px 2px rgba(7, 59, 76, 0.06)",
   "--shadow-late": "0 1px 2px rgba(194, 31, 75, 0.1)",

@@ -7,7 +7,8 @@ const html = document.documentElement;
 
 function renderToggle() {
   const view = render(<ThemeToggle />);
-  return { ...view, icon: (name: string) => view.container.querySelector(`svg.lucide-${name}`) };
+  // The icon is hidden from assistive tech, so it's found by test id rather than by role.
+  return { ...view, icon: (name: string) => screen.queryByTestId(`${name}-icon`) };
 }
 
 beforeEach(() => {
