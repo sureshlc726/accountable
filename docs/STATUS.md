@@ -40,6 +40,9 @@ Run them from the repo's folder:
   - `npm run check:quick` runs when Claude Code finishes a turn, which takes about 40 seconds, and any failure is sent back to it once.
   - Claude Code can't edit `.env`, or run a shell command whose text names it.
   - Review or switch the hooks off with `/hooks`.
+- **Claude Code subagents** (`.claude/agents/`, both on Sonnet, neither changes code). Claude Code loads new subagents when it starts, so restart it after adding one.
+  - **reviewer** reviews a branch, commit or range against `docs/REVIEW.md`. Its Bash runs only commands that read (`.claude/hooks/reviewer-read-only.mjs`). Hooks in an agent's file only run once the folder is trusted.
+  - **ui-check** checks the running app (`npm run dev` first) with the Playwright MCP server, in light and dark mode. Its screenshots go in `.playwright-mcp/`, which git ignores.
 - **API types:** after changing any backend route or schema, run `npm run gen:api` to regenerate `frontend/src/api/openapi.json` and `schema.d.ts`, and commit both. `npm test` fails if they're out of date.
 - **Database migrations:** after changing a table in `backend/crm/<module>/tables.py`:
   1. Run `uv run alembic revision --autogenerate -m "what changed"`.
@@ -254,3 +257,7 @@ Run them from the repo's folder:
   - **Twice, a contrast failure** (the MVP's Lead pill, then the Proposal header's muted text, which the MVP's check by hand missed). No new rule: `contrast.test.ts` now catches these.
   - **`docs/IMPROVE.md`** says where to look for mistakes from earlier sessions, and keeps a **Seen once** list, so a mistake that comes back is recognized. This change's single mistakes are on it.
   - The line at the top of this file no longer says the MVP is being built.
+- 2026-11-29: **Subagents: reviewer and ui-check** (spec R-RUN-11).
+  - **reviewer** (`.claude/agents/reviewer.md`, Sonnet) reviews against `docs/REVIEW.md` and reports by severity. A hook in its file, `.claude/hooks/reviewer-read-only.mjs`, keeps its Bash to commands that read. It was tried by hand on 33 commands: `git diff`, `git show`, `git grep`, `grep … | head` and `&&` chains go through, while commits, checkouts, `rm`, redirection, `$(…)`, subshells, `find -exec`, `git diff --output` and `git -c` are refused.
+  - **ui-check** (`.claude/agents/ui-check.md`, Sonnet) screenshots each page in both modes with the Playwright MCP server and checks it against the brand skill and this spec. The Playwright MCP server saves screenshots in `.playwright-mcp/` in the project by default, and git already ignores that folder.
+  - **Still to do:** restart Claude Code, then try both subagents.

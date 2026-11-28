@@ -35,4 +35,11 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
   - When you finish a turn, `npm run check:quick` runs. If it fails, the failures come back to you once to fix; after that you're allowed to stop.
   - Any edit to `.env` is blocked, and so is any shell command whose text names `.env`. Ask the user to change it. To edit a doc that mentions it, use the Edit tool rather than a shell command.
 
+## Subagents
+
+In `.claude/agents/`. Both report and change nothing:
+
+- **reviewer**: reviews a branch, a commit or a range against `docs/REVIEW.md`. Use it at Deploy.
+- **ui-check**: checks the running app in the browser against the brand skill and `docs/spec.md`. Start the app first.
+
 Update `docs/STATUS.md` when you finish a piece of work
