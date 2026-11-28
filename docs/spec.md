@@ -60,6 +60,10 @@ Each requirement has an ID, so tests and the status log can point to it.
   - unit test coverage of at least 80%: lines, statements, functions and branches in Vitest, and lines with branches in pytest.
 
   No rule is weakened in the code. The three places where a rule can't fit are approved by the product owner: `any` for TanStack Table's column types and the React Compiler's `incompatible-library` warning on `useReactTable` (both in `DataTable.tsx`, each with a disable comment that gives the reason), and Playwright's `async ({}, use)` fixtures (ESLint's own `allowObjectPatternsAsParameters` option, for `e2e/` only).
+- **R-RUN-9** Hooks run the checks automatically:
+  - A git pre-commit hook, set up by `npm install` through lefthook (`lefthook.yml`), formats the staged files with Prettier and ruff format and puts them back in the commit. It then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes, and refuses the commit if any fail. It doesn't run the tests, so it stays quick.
+  - Claude Code runs `npm run check:quick` when it finishes a turn (`.claude/hooks/check-on-stop.mjs`). If that fails, the failures go back to it to fix, once.
+  - Claude Code can't edit `.env`, or run a shell command that names it (`.claude/hooks/protect-env.mjs`).
 
 ### 1.2 Records
 

@@ -26,4 +26,11 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `npm run format` fixes the formatting.
 - Fix what the checks find. Never weaken a rule: no suppression comments, no rules switched off or loosened, no lower thresholds. If a rule doesn't suit the project, ask first.
 
+## Hooks
+
+- **Git pre-commit** (lefthook, `lefthook.yml`): formats the staged files and puts them back in the commit, then runs ESLint, ruff check, tsc, ty and gitleaks. Tests are left to `npm run check`. Don't skip it with `--no-verify`.
+- **Claude Code** (`.claude/settings.json`, scripts in `.claude/hooks/`):
+  - When you finish a turn, `npm run check:quick` runs. If it fails, the failures come back to you once to fix; after that you're allowed to stop.
+  - Any edit to `.env` is blocked, and so is any shell command whose text names `.env`. Ask the user to change it. To edit a doc that mentions it, use the Edit tool rather than a shell command.
+
 Update `docs/STATUS.md` when you finish a piece of work

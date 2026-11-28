@@ -35,6 +35,11 @@ Run them from the repo's folder:
 
 ### For developers
 
+- **Git hooks:** `npm install` sets up lefthook's pre-commit hook (the `prepare` script, `scripts/install-git-hooks.mjs`). It formats the staged files and puts them back in the commit, then runs ESLint, ruff check, tsc, ty and gitleaks. It takes about 1 to 10 seconds, depending on what's staged. To set it up by hand, run `npx lefthook install`. Outside a git repository, such as a deploy build, the install skips the hooks instead of failing.
+- **Claude Code hooks** (`.claude/settings.json`):
+  - `npm run check:quick` runs when Claude Code finishes a turn, which takes about 40 seconds, and any failure is sent back to it once.
+  - Claude Code can't edit `.env`, or run a shell command whose text names it.
+  - Review or switch the hooks off with `/hooks`.
 - **API types:** after changing any backend route or schema, run `npm run gen:api` to regenerate `frontend/src/api/openapi.json` and `schema.d.ts`, and commit both. `npm test` fails if they're out of date.
 - **Database migrations:** after changing a table in `backend/crm/<module>/tables.py`:
   1. Run `uv run alembic revision --autogenerate -m "what changed"`.
@@ -197,3 +202,21 @@ Run them from the repo's folder:
   - **Frontend coverage** went from about 50% to 98.5% lines, 98.5% statements, 98.0% functions and 94.5% branches, with 36 new test files (279 tests). Backend coverage is 95%.
   - **npm registry:** the new packages came through the company mirror. `package-lock.json` was pointed back at `https://registry.npmjs.org/`.
   - **Tests:** `npm run check` passes all 10 checks: 93 backend tests, 279 frontend tests and 23 end-to-end tests.
+- 2026-11-29: **Hooks added** (spec R-RUN-9).
+  - **Git pre-commit, through lefthook** (`lefthook.yml`; `npm install` sets it up). It formats the staged files and puts them back in the commit. It then runs ESLint, ruff check, tsc, ty and gitleaks on the staged changes. No tests.
+    - **Tested** with `npx lefthook run pre-commit` on throwaway staged files:
+      - A badly formatted TS file and a badly formatted Python file were each formatted and re-staged.
+      - An ESLint error, a type error, a ruff error together with a ty error, and a fake GitHub token each stopped the hook.
+    - **A real `git commit`** with a lint error was refused (exit code 1), and HEAD didn't move.
+    - **Outside a git repository**, the install step skips the hooks instead of failing `npm install`.
+  - **Claude Code Stop hook** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` at the end of a turn. On failure it blocks once, with the summary and the end of each failing check. It doesn't block again while `stop_hook_active` is true.
+    - **Tested by piping inputs:** with `stop_hook_active` it returned at once; a badly formatted file produced a block naming Prettier; a clean tree passed silently.
+    - **Tested live** at the end of a Claude Code turn: see the next entry.
+  - **Claude Code PreToolUse hook** (`.claude/hooks/protect-env.mjs`): denies Edit, Write, MultiEdit and NotebookEdit on any file named `.env`, and any Bash command whose text names `.env`. `.env.example` and `.envrc` are allowed.
+    - **Tested by piping inputs:** 8 cases blocked and 6 allowed, as intended.
+    - **Tested live:** a Bash command naming `.env` was blocked by the hook.
+    - **Note:** the existing `Read(./.env)` rule in `.claude/settings.json` already stops the edit tools from writing `.env`, in any folder, before hooks run. For those tools the hook is a second layer.
+- 2026-11-29: **The Stop hook, tested live.**
+  - **What I did:** Claude Code left a badly formatted probe file and ended its turn.
+  - **What happened:** the hook ran `check:quick`, blocked the stop, and sent back the summary and Prettier's output naming the file. Claude Code deleted the probe. Its next stop was allowed without the hook running the checks again.
+  - **Watch for:** under very heavy load, slow frontend tests can pass Vitest's 5-second timeout, and the hook then reports a false failure. On this laptop, the security software once pushed the load average past 200. The same tests passed once it calmed down.
