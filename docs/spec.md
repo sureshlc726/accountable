@@ -33,7 +33,7 @@ It has five sections:
 - It needs the internet only to install dependencies. Using it needs none.
 - Every change is kept: it's still there after a browser refresh and after a restart.
 - One command resets the data to fresh sample data.
-- It's light mode only, built for laptop and desktop screens.
+- It opens in light mode, and has a dark mode one click away in the top bar. It's built for laptop and desktop screens.
 
 ## 1. Requirements
 
@@ -206,8 +206,17 @@ All figures come from one backend endpoint, so they always match the data. Month
 
 - **R-Q-1** There are no errors or warnings in the browser console during normal use.
 - **R-Q-2** Every page loads in under 1 second on a laptop with the full sample data.
-- **R-Q-3** Text meets WCAG AA contrast. Every control is a real button, link or input, works with the keyboard and has a visible focus ring.
+- **R-Q-3** Text meets WCAG AA contrast, in light mode and in dark mode. Every control is a real button, link or input, works with the keyboard and has a visible focus ring.
 - **R-Q-4** Every request that fails shows a plain message, such as "Couldn't save the deal. Try again." No change is lost silently.
+
+### 1.10 Light and dark mode
+
+- **R-MODE-1** The app has a light mode and a dark mode. Light mode is the default.
+- **R-MODE-2** A toggle in the top bar switches between them, so it's on every page, including "Page not found". The switch happens at once, with no reload, and keeps the page as it was: the same table page, search, open dialog and scroll position.
+- **R-MODE-3** The choice is remembered in this browser (localStorage), so it survives a reload and a restart of the app. The saved mode is applied before the page is first drawn, so a dark page never flashes light. A different browser, or one with storage blocked, opens in light mode without any console error.
+- **R-MODE-4** Everything follows the mode: every page and section, the top bar, tables, record pages, the board, charts and their tooltips, dialogs, comboboxes, tooltips, toasts, error messages, loading placeholders, and the browser's own controls such as date pickers, checkboxes and scrollbars.
+- **R-MODE-5** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
+- **R-MODE-6** The device's own dark mode setting is ignored. Only the toggle changes the mode.
 
 ## 2. Design
 
@@ -266,6 +275,7 @@ browser ──> Vite dev server (5173) ──/api proxy──> FastAPI (8000) �
 | Dates | date-fns |
 | Fonts, bundled | `@fontsource-variable/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono` |
 | Styling | CSS Modules plus a global `tokens.css` of brand tokens |
+| Light and dark mode | No library: a `data-theme` attribute on `<html>`, the light and dark values in `tokens.css`, and localStorage |
 | Backend | FastAPI, Uvicorn, SQLAlchemy 2 (Core), Pydantic 2, pydantic-settings |
 | Database migrations | Alembic, in batch mode so table changes work on SQLite |
 | API types and client | openapi-typescript (generates types from the backend's OpenAPI schema) and openapi-fetch (a typed fetch client built on them) |
@@ -351,37 +361,78 @@ All routes are under `/api` and use JSON. Errors come back with a 4xx code as `{
 
 ### 2.5 Look and feel
 
-**Brand tokens** live in `frontend/src/styles/tokens.css` as CSS custom properties. Only light-mode values are set, but every color goes through a token, so dark mode can be added later.
+**Brand tokens** live in `frontend/src/styles/tokens.css` as CSS custom properties. It's the only file in `frontend/src` where a color is written down.
 
-| Token | Value | Use |
-|---|---|---|
-| `--page` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Panels, cards, tables, dialogs |
-| `--ink` | `#073B4C` Midnight | Headings and body text |
-| `--ink-muted` | `#4F6A73` | Secondary text, labels |
-| `--line` | `#E3EAEC` | Row dividers and input outlines inside panels |
-| `--nav-active` | `#073B4C` Midnight with white text | The current section in the top bar |
-| `--mist` | `#CDD8DB` Sea Mist | Secondary text on Midnight |
-| `--primary` | `#06D6A0` Sea Green, Midnight text | Primary buttons, Won, positive figures |
-| `--primary-text` | `#037A5B` | Sea Green when used as text on white |
-| `--primary-tint` | Sea Green at 16% | Stage-change entries in recent activity |
-| `--secondary` | `#FFC145` Marigold, Midnight text | Qualified stage, second chart series |
-| `--secondary-text` | `#8A5C00` | Marigold when used as text |
-| `--tertiary` | `#F78C6B` Coral, Midnight text | Proposal stage, third series |
-| `--tertiary-text` | `#B4441F` | Coral when used as text |
-| `--info` | `#118AB2` Cerulean | New stage, information, large text, chart marks and icons |
-| `--info-deep` | `#0E7799` | Behind small white text, and links |
-| `--alert` | `#EF476F` Raspberry | Late, overdue, delete: large marks and icons |
-| `--alert-deep` | `#D12A55` | Behind small white text |
-| `--alert-text` | `#C21F4B` | Raspberry when used as text |
-| `--alert-tint` | `#FDE9EE` | Background of a late card and of the Late count above the board |
-| `--neutral` | `#8AA1A8` | Lost stage |
+- `:root` holds the light values, and `:root[data-theme="dark"]` holds the dark ones. The mode is the `data-theme` attribute on `<html>` (R-MODE-3). Each mode also sets `color-scheme`, so the browser's own controls follow it.
+- Every color, tint, shadow and overlay is a `var(--…)` token. That covers the CSS Modules, `global.css` and the colors set in TSX: charts, stage styles and toasts. No hex, `rgb()` or `rgba()` value appears anywhere else in `frontend/src`, and a test checks this (§3). Nothing is overridden for dark mode outside `tokens.css`.
+- Dark mode follows the brand's dark surfaces: a `#04232E` page, black panels and cards, and Sea Mist ink.
 
-- Small white text on full-strength Cerulean (3.96:1) or Raspberry (3.62:1) is too faint, so buttons and pills with white text use the deep shades. The full-strength colors are kept for large text, chart marks and icons.
-- The "text" shades reach at least 4.5:1 contrast on white. Each was checked. On the late tint, Raspberry text measures 5.0:1, Midnight 10.4:1 and muted text 5.0:1.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#F0F4F5` | `#04232E` | Page background |
+| `--panel` | `#FFFFFF` | `#000000` | Panels, cards, tables, dialogs, the top bar, chart tooltips, toasts |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Headings and body text |
+| `--ink-muted` | `#4F6A73` | `#8DA3AA` | Secondary text, labels, chart axes |
+| `--line` | `#E3EAEC` | `#1E3A44` | Row dividers, button outlines and chart grid lines |
+| `--inverse` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | A solid fill that stands out on the page: the current section in the top bar, the Negotiation header and stage marks, selected filter chips and activity types, and CSS tooltips |
+| `--on-inverse` | `#FFFFFF` | `#073B4C` Midnight | Text on `--inverse` |
+| `--on-inverse-muted` | `#CDD8DB` Sea Mist | `#3D5F69` | Secondary text on `--inverse` |
+| `--on-accent` | `#073B4C` Midnight | `#073B4C` Midnight | Text on Sea Green, Marigold and Coral fills, such as primary buttons and the deal-count chip |
+| `--on-deep` | `#FFFFFF` | `#FFFFFF` | Text on the deep shades |
+| `--primary` | `#06D6A0` Sea Green | same | Primary buttons, Won, positive figures, the revenue line, won bars |
+| `--primary-text` | `#037A5B` | `#06D6A0` | Sea Green as text |
+| `--primary-tint` | Sea Green at 16% | same | Stage-change entries in recent activity |
+| `--secondary` | `#FFC145` Marigold | same | Qualified stage, second chart series |
+| `--secondary-text` | `#8A5C00` | `#FFC145` | Marigold as text |
+| `--tertiary` | `#F78C6B` Coral | same | Proposal stage, third series |
+| `--tertiary-text` | `#B4441F` | `#F78C6B` | Coral as text |
+| `--info` | `#118AB2` Cerulean | same | New stage, information, large text, chart marks and icons |
+| `--info-text` | `#0B6683` | `#5CC3E6` | Cerulean as text, on the Lead pill |
+| `--info-deep` | `#0E7799` | same | Behind small white text |
+| `--link` | `#0E7799` | `#4CB8DD` | Links |
+| `--alert` | `#EF476F` Raspberry | same | Late, overdue, delete: large marks and icons |
+| `--alert-deep` | `#D12A55` | same | Behind small white text: Late and Overdue pills, the Delete button, error toasts |
+| `--alert-text` | `#C21F4B` | `#F26A8B` | Raspberry as text |
+| `--alert-tint` | `#FDE9EE` | `#300E16` | Background of a late card and of the Late count above the board |
+| `--neutral` | `#8AA1A8` Slate | same | Lost stage, lost bars |
+
+Supporting tokens, for states and depth:
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--hover` | `#F6F9F9` | `#0B1E24` | Button hover |
+| `--row-hover` | `#F8FAFB` | `#081A20` | Table row hover |
+| `--primary-hover` | `#05C492` | same | Primary button hover |
+| `--alert-hover` | `#BD244B` | same | Delete button hover |
+| `--input-line` | `#CFDADD` | `#3A5660` | Input and combobox outlines |
+| `--faint` | Midnight at 4% | Sea Mist at 6% | "+ Add deal" buttons, the bar chart's hover band |
+| `--faint-strong` | Midnight at 8% | Sea Mist at 12% | "+ Add deal" on hover |
+| `--today-tint` | Marigold at 30% | same | The "Today" follow-up pill |
+| `--status-lead`, `--status-qualified`, `--status-customer` | Cerulean at 14%, Marigold at 24%, Sea Green at 18% | same | Status pill backgrounds |
+| `--header-new`, `--header-qualified`, `--header-proposal`, `--header-won`, `--header-lost` | 22% tint of the stage color, Lost 28% | 30% tint, Lost 36% | Board column headers |
+| `--header-muted` | `#3D5F69` | `#B8C8CC` | Secondary text on the New, Won and Lost headers |
+| `--header-muted-warm` | `#4F6A73` | `#B8C8CC` | Secondary text on the Qualified and Proposal headers |
+| `--count` | White at 70% | Black at 35% | The count pill on a tinted header |
+| `--count-inverse` | White at 16% | Midnight at 12% | The count pill on the Negotiation header |
+| `--skeleton` | `#E6ECEE` | `#12303A` | Loading placeholder shapes |
+| `--overlay` | Midnight at 35% | Black at 60% | Behind dialogs |
+| `--drop-line` | Midnight at 30% | Sea Mist at 35% | The dashed outline where a dragged card will land |
+| `--focus` | A Cerulean ring at 45% | A `#4CB8DD` ring at 60% | Focus rings |
+| `--shadow`, `--shadow-card`, `--shadow-late`, `--shadow-raised`, `--shadow-pop` | Today's soft Midnight and Raspberry shadows | Black shadows at about twice the strength | Panels; cards; late cards; a dragged card; dialogs, menus and chart tooltips |
+
+- Small white text on full-strength Cerulean (3.96:1) or Raspberry (3.62:1) is too faint, so buttons and pills with white text use the deep shades. The full-strength colors are kept for large text, chart marks and icons. White on the deep shades is at least 5.0:1.
+- As the brand asks, Sea Green, Marigold and Coral are darkened for text in light mode. In dark mode they're used at full strength, which is already bright enough on black.
+- Text on Sea Green, Marigold and Coral fills stays Midnight in dark mode (`--on-accent`), because Sea Mist on Sea Green is only 1.3:1.
+- **Light mode:** the "text" shades reach at least 4.5:1 contrast on white. Each was checked. On the late tint, Raspberry text measures 5.0:1, Midnight 10.4:1 and muted text 5.0:1.
+- **Dark mode:** every text color reaches at least 4.5:1 on the black panels and on the `#04232E` page. Each was checked:
+  - Sea Mist is 14.4:1 on panels and 11.2:1 on the page. Muted text is 8.0:1 and 6.2:1.
+  - Sea Green text is 11.1:1 on panels, Marigold 13.0:1, Coral 8.9:1 and Raspberry text 7.2:1 (5.6:1 on the page). Links are 9.2:1 and 7.2:1.
+  - On the late tint, Raspberry text measures 6.0:1, Sea Mist 12.0:1 and muted text 6.6:1.
+  - On the column-header tints, Sea Mist is at least 5.6:1 and the header muted shade at least 4.7:1.
+  - On Sea Mist, Midnight is 8.3:1 and `#3D5F69` is 4.75:1.
 - Raspberry is used only for late deals, overdue follow-ups and deleting.
 
-**Status pills** (`lib/stageStyles.ts`): Lead is `#0B6683` on a light Cerulean tint (5.48:1), Qualified is Marigold text on a Marigold tint, and Customer is Sea Green text on a Sea Green tint.
+**Status pills** (`lib/stageStyles.ts`): Lead is `--info-text` on `--status-lead` (5.48:1 in light mode, 9.4:1 in dark), Qualified is Marigold text on a Marigold tint, and Customer is Sea Green text on a Sea Green tint. The tints are the same in both modes, and the text uses each color's "text" token, so it lightens in dark mode.
 
 **Type:**
 - Instrument Sans is used for all headings and body text. The body is 14px and page titles are 28px semibold.
@@ -405,43 +456,46 @@ All routes are under `/api` and use JSON. Errors come back with a 4xx code as `{
 
 | New | Qualified | Proposal | Negotiation | Won | Lost |
 |---|---|---|---|---|---|
-| Cerulean | Marigold | Coral | Midnight | Sea Green | Slate `#8AA1A8` |
+| Cerulean | Marigold | Coral | Midnight (Sea Mist in dark mode) | Sea Green | Slate `#8AA1A8` |
 
 - The brand has five accent colors and Raspberry is kept for alerts, so Lost uses a neutral slate.
+- Negotiation's color is `--inverse`: Midnight in light mode and Sea Mist in dark mode, where Midnight would barely show on black. This applies to its dot, its funnel band and its column header.
 - Outside the board, stages show as a colored dot or pill.
 - On the board, each column header is a rounded panel filled with its stage color, never a colored top edge:
-  - New, Qualified, Proposal and Won use a 22% tint of the stage color, with Midnight text.
-  - Lost uses a 28% tint of slate.
-  - Negotiation is solid Midnight with white and Sea Mist text, because a tint of Midnight would read as gray.
+  - New, Qualified, Proposal and Won use a tint of the stage color, with `--ink` text. The tint is 22% in light mode and 30% in dark mode, so the header still stands out on the dark page.
+  - Lost uses a tint of slate, 28% in light mode and 36% in dark mode.
+  - Negotiation is solid `--inverse`, because a tint of Midnight would read as gray. In light mode it's Midnight with white and Sea Mist text. In dark mode it's Sea Mist with Midnight and `#3D5F69` text.
+- `lib/stageStyles.ts` names only tokens, such as `var(--info)` and `var(--header-new)`, so every stage looks right in both modes and no code has to know which mode is on.
 
 **Alerts:**
 - Late deals and overdue follow-ups use a Raspberry "Late" or "Overdue" pill with white text, and the date in Raspberry text.
-- On the board, a late card is also tinted `--alert-tint` across the whole card (R-PIPE-8).
+- On the board, a late card is also tinted `--alert-tint` across the whole card (R-PIPE-8): pale pink in light mode, deep Raspberry in dark mode.
 - Cards are never marked with a colored side border.
 
 ### 2.6 Layout and screens
 
 The app is built for laptop and desktop screens from 1280px wide. Below that, it holds its layout and the page scrolls sideways.
 
-The design is in `docs/mockups/final/`, with a screenshot beside each page. It takes the "Focus" mockup's top bar and dashboard and the "Command" mockup's board, and adds the late-card tint. The other three mockups are kept for reference.
+The design is in `docs/mockups/final/`, with a screenshot beside each page. It takes the "Focus" mockup's top bar and dashboard and the "Command" mockup's board, and adds the late-card tint. The other three mockups are kept for reference. The mockups are in light mode. Dark mode has no mockup of its own: it's the same layout with the dark token values.
 
 ```
-┌──────────────────────── white top bar, floating ────────────────────────┐
+┌────────────────────────── top bar, floating ────────────────────────────┐
 │ Accountable  tagline   (● Dashboard) Organizations Contacts Deals       │
-│                        Pipeline                          [+ Add deal]   │
+│                        Pipeline                     (☾)  [+ Add deal]   │
 └─────────────────────────────────────────────────────────────────────────┘
   Page title
-  ┌──────────────────────── white panel ───────────────────────────────┐
+  ┌────────────────────────── panel ───────────────────────────────────┐
   │                           page content                             │
   └────────────────────────────────────────────────────────────────────┘
-                                #F0F4F5 page
+                                --page
 ```
 
 - **Top bar**:
-  - A white rounded panel that floats 16px from the top and sides of the window.
+  - A rounded panel that floats 16px from the top and sides of the window: white in light mode, black in dark mode.
   - It holds the wordmark with the tagline beside it in Instrument Serif, then the five sections in order (Dashboard, Organizations, Contacts, Deals, Pipeline), each with a Lucide icon.
-  - The current section is a Midnight pill with white text.
+  - The current section is an `--inverse` pill: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
   - "Add deal", a Sea Green button, sits at the right.
+  - Just left of "Add deal", a round icon button switches the mode (R-MODE-2). It shows a Lucide Moon in light mode and a Sun in dark mode. Its aria-label and its CSS tooltip say "Switch to dark mode" or "Switch to light mode".
   - The top bar has no search box. Search lives in each table (R-TBL-2).
 - **Routes**:
   - `/` Dashboard
@@ -480,9 +534,10 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - Tooltips show exact US$ values.
   - Axes show short month names such as "Dec 25", and money axes are shortened.
   - Every chart has a title and an accessible text summary.
+  - Charts take every color from the tokens, passed to Recharts as `var(--…)`, so they switch with the mode without being redrawn. Text and axes use `--ink` and `--ink-muted`, grid lines `--line`, and the dots on the revenue line are outlined in `--panel`. Tooltips sit on `--panel` with `--shadow-pop`.
 
 **Tables:**
-- A single white panel holds the toolbar, the table and the pagination.
+- A single panel holds the toolbar, the table and the pagination.
   - The toolbar has the search box on the left, the filter chips (on Contacts), and "Add" as a Sea Green button on the right.
 - The table header is sticky, and the sort arrows sit next to the heading text.
 - Rows are 48px high. Edit and Delete are icon buttons with CSS tooltips at the end of the row, always visible.
@@ -514,7 +569,7 @@ A normal card:                         A late card (░ = Raspberry tint):
 │ Pinecrest Hotels      12 Feb (SM) │   ░ Ironvale…  [Late] 22 Nov  (RD)   ░
 └──────────────────────────────────┘   └░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┘
 ```
-- To the right of the page title, three white chips show the open value, open expected revenue and number of open deals. A fourth chip shows the number of late deals, tinted Raspberry with Raspberry text.
+- To the right of the page title, three chips in the panel color show the open value, open expected revenue and number of open deals. A fourth chip shows the number of late deals, tinted Raspberry with Raspberry text.
 - **Columns**:
   - The board uses the full window width. The four open columns share it equally, each at least 220px wide. Won and Lost are a little narrower, at least 200px.
   - The board fills the window's height. Each column scrolls on its own below its header, and the board scrolls sideways if the window is too narrow.
@@ -522,15 +577,15 @@ A normal card:                         A late card (░ = Raspberry tint):
   - the stage name with the count in a small pill,
   - the total value at 20px in mono,
   - "10% · expected US$41K" for open stages, or "Closed, 100%" and "Closed, 0%" for Won and Lost.
-- **Add deal**: a full-width "+ Add deal" button under each header, on a faint Midnight tint.
-- **Cards** are compact white cards, 10px rounded, on the page background:
+- **Add deal**: a full-width "+ Add deal" button under each header, on `--faint`: a faint Midnight tint, or a faint Sea Mist tint in dark mode.
+- **Cards** are compact cards in the panel color, 10px rounded, on the page background:
   - The first line has the deal name on the left, and the value (shortened, such as `US$88K`) and probability on the right.
   - The second line has the organization, cut short with an ellipsis if needed, then the close date and the main contact's initials in a small circle.
   - A late card is tinted Raspberry across the whole card, with a Late pill before the date and the date in Raspberry (R-PIPE-8).
   - While a card is being dragged, it tilts slightly and is raised with a shadow. A dashed placeholder shows where it will land.
 
 **Forms:**
-- Forms open in a Radix dialog that is 480px wide, with the label above each field.
+- Forms open in a Radix dialog that is 480px wide, with the label above each field. Dialogs sit on `--panel` over `--overlay`, and comboboxes and date fields follow the mode.
 - Organization and contact pickers are searchable comboboxes.
 - Pressing Enter saves and Esc cancels.
 - The save button reads "Save deal", "Save contact" and so on.
@@ -542,7 +597,8 @@ A normal card:                         A late card (░ = Raspberry tint):
 **Feedback:**
 - A toast shows after each save or delete, such as "Deal saved" or "Contact deleted".
 - Errors show in a Raspberry toast with the reason.
-- While data loads, gray placeholder shapes take the place of the content. Spinners are not used.
+- Toasts use `--panel`, `--ink` and `--line`, and error toasts use `--alert-deep` with white text, so they follow the mode. Sonner's own `theme` follows it too.
+- While data loads, placeholder shapes in `--skeleton` take the place of the content. Spinners are not used.
 
 ### 2.7 Frontend structure
 
@@ -558,7 +614,7 @@ frontend/src/
     meta.tsx      loads `GET /meta` once and provides today, the time zone, stages and probabilities
   components/     AppShell, TopBar, PageHeader, RecordLayout, DataTable, Display (Money,
                   DateText, StagePill, StatusPill, LatePill, placeholders), ConfirmDelete,
-                  FormDialog, Timeline, ActivityForm, Combobox, Tip, NotFound
+                  FormDialog, Timeline, ActivityForm, Combobox, Tip, NotFound, ThemeToggle
   features/
     dashboard/    DashboardPage, Charts (RevenueChart, WonLostChart, Funnel), FollowUps,
                   RecentActivity, RecordContext
@@ -566,10 +622,18 @@ frontend/src/
     contacts/     list, page, form
     deals/        list, page, form
     pipeline/     PipelinePage, Board and columns (dnd-kit), DealCard, moveCard
-  lib/            money and date formatting, late, followUps, forms, stageStyles (colors per stage and status)
-  styles/         tokens.css, global.css, fonts.ts
+  lib/            money and date formatting, late, followUps, forms, stageStyles (tokens per
+                  stage and status), theme (reads, saves and applies the mode)
+  styles/         tokens.css (light and dark values), global.css, fonts.ts
   test/           Vitest setup, render helper and fixtures
+frontend/index.html  a few lines of inline script that apply the saved mode before the app loads
 ```
+
+How the mode works (R-MODE-1–6):
+- The inline script in `index.html` reads localStorage before the stylesheet and the app load. If the saved value is `dark`, it sets `data-theme="dark"` on `<html>`. Otherwise it leaves light mode alone.
+- `lib/theme.ts` reads and saves the mode, and sets or clears the attribute. The toggle in the top bar (`ThemeToggle`) uses it.
+- Both use the storage key `accountable.mode`, with the value `light` or `dark`. Every read and write is wrapped, so blocked storage means light mode, with no error.
+- Switching only changes the attribute. The tokens do the rest, so no page or chart is re-rendered and nothing else is lost.
 
 The backend owns the stages, their order and their probabilities. The frontend gets them from two places:
 - the generated types, where the stage is a union type,
@@ -623,9 +687,9 @@ alembic.ini           at the repo root, points at backend/migrations
 | Area | Tests |
 |---|---|
 | Backend (pytest) | Each delete rule (R-DEL-1–3). Default and hand-set probability (R-REC-2). Close date on Won/Lost through move and through PATCH (R-REC-3). Late (R-REC-4). Stage-change entries (R-REC-5). Move and positions, within a column and across columns. Contact timeline including activities on deals. Each dashboard figure against data built by hand. Seed volumes and relative dates. Validation of required fields. Only local Host headers are answered (R-RUN-7). Migrations build the same structure as the table definitions. The committed OpenAPI schema matches the app. Timestamps are stored in UTC |
-| Frontend (Vitest and type check) | Every page, form and shared component, as a user sees it: tables (search, sort, paging, add, edit, delete), record pages, forms and their validation, the delete confirmation, timelines and logging activities, the board by mouse and keyboard, the dashboard's figures and charts, the top bar and routes. Also the API hooks and what each save fetches again, loading `/api/meta`, money and date formatting, `isLate`, stage styles cover every stage, `moveCard`. `tsc --noEmit` passes against the generated API types. Coverage is at least 80% on every measure |
-| End to end (Playwright, Chromium) | • start the app and land on the dashboard with data (`smoke`)<br>• create, search, sort, edit and delete on each table, then reload (`tables`, `records`)<br>• filter contacts by status<br>• drag a card across columns and within a column, by mouse and by keyboard, then reload; check the totals, the Won close date and the deals list (`pipeline`)<br>• log an activity and a follow-up, then mark it done from the dashboard (`timeline`)<br>• check the dashboard figures change after a deal is won (`dashboard`)<br>• nothing is fetched from the internet (`offline`)<br>• the seed command resets the data (`seed`)<br>Every test fails on any console error or warning, and on any request that leaves the computer |
-| By eye | Someone uses every section and action in a real browser, the way a salesperson would. They check each screen against this spec and the brand, and confirm there are no console errors. The result is recorded in `docs/STATUS.md` |
+| Frontend (Vitest and type check) | Every page, form and shared component, as a user sees it: tables (search, sort, paging, add, edit, delete), record pages, forms and their validation, the delete confirmation, timelines and logging activities, the board by mouse and keyboard, the dashboard's figures and charts, the top bar and routes. Also the API hooks and what each save fetches again, loading `/api/meta`, money and date formatting, `isLate`, stage styles cover every stage, `moveCard`. The mode toggle: it switches the mode, saves it, changes its icon and label, and falls back to light mode when storage is blocked. No hex, `rgb()` or `rgba()` color appears in `frontend/src` outside `tokens.css`, and `tokens.css` sets a dark value for every token. `tsc --noEmit` passes against the generated API types. Coverage is at least 80% on every measure |
+| End to end (Playwright, Chromium) | • start the app and land on the dashboard with data (`smoke`)<br>• create, search, sort, edit and delete on each table, then reload (`tables`, `records`)<br>• filter contacts by status<br>• drag a card across columns and within a column, by mouse and by keyboard, then reload; check the totals, the Won close date and the deals list (`pipeline`)<br>• log an activity and a follow-up, then mark it done from the dashboard (`timeline`)<br>• check the dashboard figures change after a deal is won (`dashboard`)<br>• nothing is fetched from the internet (`offline`)<br>• the seed command resets the data (`seed`)<br>• the app opens in light mode; the toggle is in the top bar on every section and switches to dark mode; dark mode is still on after a reload, and switching back to light is remembered after a reload too (`theme`)<br>Every test fails on any console error or warning, and on any request that leaves the computer |
+| By eye | Someone uses every section and action in a real browser, the way a salesperson would, in light mode and in dark mode. They check each screen against this spec and the brand, check that light mode looks as it did before dark mode was added, and confirm there are no console errors. The result is recorded in `docs/STATUS.md` |
 
 How the end-to-end tests run:
 - Global setup runs `uv sync`, installs Playwright's Chromium if it's missing (unless `ACCOUNTABLE_E2E_CHROME` is set), and builds the frontend once.
@@ -640,7 +704,9 @@ How the end-to-end tests run:
 
 - sign-in, accounts or several users sharing the same data, and a record of who did what,
 - access from beyond the computer it runs on,
-- dark mode and phone layouts,
+- following the device's own dark mode setting,
+- remembering the mode across browsers,
+- phone layouts,
 - AI features,
 - email, calendar or phone integrations,
 - currencies other than US dollars,
