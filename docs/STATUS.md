@@ -1,4 +1,4 @@
-The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. See Progress below.
+The MVP is built. Each change since has its own `docs/changes/<branch name>/` folder. See Progress below.
 
 ## How to run Accountable
 
@@ -249,3 +249,8 @@ Run them from the repo's folder:
   - **R-MODE-5 names its one exception**: the darker `--header-muted-warm`, needed for R-Q-3. Spec §2.5 lists the toast tokens, §2.6 says what toasts use, and §3 lists all eight `theme` end-to-end tests.
   - `ThemeToggle` has its own CSS module instead of borrowing `TopBar.module.css`. Its tests find the moon and sun by test id instead of Lucide's class names.
   - **Still to do:** a person using every section and action in both modes (spec §3).
+- 2026-11-29: **Harness improved after dark mode** (`docs/IMPROVE.md`). No code changed.
+  - **Twice now, a person's by-eye pass was left as "Still to do"** (the MVP and dark mode). `AGENTS.md` now says to ask the person for it at the end of Build and record the result, and that a change isn't ready to merge until then. `docs/REVIEW.md` has a **Done** pass that checks for it.
+  - **Twice, a contrast failure** (the MVP's Lead pill, then the Proposal header's muted text, which the MVP's check by hand missed). No new rule: `contrast.test.ts` now catches these.
+  - **`docs/IMPROVE.md`** says where to look for mistakes from earlier sessions, and keeps a **Seen once** list, so a mistake that comes back is recognized. This change's single mistakes are on it.
+  - The line at the top of this file no longer says the MVP is being built.

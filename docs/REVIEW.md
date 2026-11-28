@@ -11,6 +11,7 @@ Make a separate pass over every change for each of these:
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described by spec.md:** flag any code that `docs/spec.md` doesn't describe.
 - **Follows the standards:** the change follows the coding standards in `docs/STANDARDS.md`.
+- **Done:** `docs/STATUS.md` records that `npm run check` passed and that a person did the by-eye pass in `docs/spec.md` §3.
 
 ## Important
 
