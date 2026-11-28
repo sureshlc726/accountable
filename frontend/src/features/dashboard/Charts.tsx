@@ -7,15 +7,18 @@ import { STAGE_STYLES } from "../../lib/stageStyles";
 import styles from "./Dashboard.module.css";
 import { useWidth } from "./useWidth";
 
-const GRID = "#E3EAEC";
-const SEA = "#06D6A0";
-const SEA_TEXT = "#037A5B";
-const SLATE = "#8AA1A8";
+const GRID = "var(--line)";
+const SEA = "var(--primary)";
+const SEA_TEXT = "var(--primary-text)";
+const SLATE = "var(--neutral)";
+const CURSOR = "var(--chart-cursor)";
 const axisProps = { tick: { className: styles.axis }, tickLine: false, axisLine: false } as const;
 const tooltipStyle = {
   borderRadius: 10,
   border: 0,
-  boxShadow: "0 8px 24px rgba(7,59,76,.15)",
+  background: "var(--panel)",
+  color: "var(--ink)",
+  boxShadow: "var(--shadow-tooltip)",
   fontFamily: "var(--font-sans)",
 };
 
@@ -43,7 +46,11 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="month" {...axisProps} interval={0} />
           <YAxis {...axisProps} width={72} tickFormatter={(v: number) => (v ? formatMoneyShort(v) : "0")} />
-          <Tooltip formatter={(v) => [formatMoney(Number(v)), "Revenue won"]} contentStyle={tooltipStyle} />
+          <Tooltip
+            formatter={(v) => [formatMoney(Number(v)), "Revenue won"]}
+            contentStyle={tooltipStyle}
+            cursor={{ stroke: CURSOR }}
+          />
           <Area
             type="linear"
             dataKey="revenue"
@@ -59,14 +66,14 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
                   cy={props.cy}
                   r={4.5}
                   fill={SEA_TEXT}
-                  stroke="#fff"
+                  stroke="var(--panel)"
                   strokeWidth={2}
                 />
               ) : (
                 <g key={`dot-${props.index}`} />
               )
             }
-            activeDot={{ r: 5, fill: SEA_TEXT, stroke: "#fff" }}
+            activeDot={{ r: 5, fill: SEA_TEXT, stroke: "var(--panel)" }}
             isAnimationActive={false}
           />
         </AreaChart>
@@ -102,7 +109,7 @@ export function WonLostChart({ months }: { months: MonthPoint[] }) {
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="month" {...axisProps} interval={0} />
           <YAxis {...axisProps} allowDecimals={false} />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(7,59,76,.04)" }} />
+          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--faint)", stroke: CURSOR }} />
           <Bar dataKey="won" name="Won" fill={SEA} radius={[3, 3, 0, 0]} maxBarSize={14} isAnimationActive={false} />
           <Bar
             dataKey="lost"
@@ -152,7 +159,7 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
                   d={`M${x},${y} L${x + w},${y} L${nx + nw},${y + rowH} L${nx},${y + rowH} Z`}
                   fill={STAGE_STYLES[step.stage].color}
                 />
-                <text x={0} y={y + rowH / 2 + 5} fontWeight={600} fontSize={14} fill="#073B4C">
+                <text x={0} y={y + rowH / 2 + 5} fontWeight={600} fontSize={14} fill="var(--ink)">
                   {label(step.stage)}
                 </text>
                 <text
@@ -161,7 +168,7 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
                   textAnchor="end"
                   fontSize={13}
                   fontWeight={600}
-                  fill="#073B4C"
+                  fill="var(--ink)"
                   className="mono"
                 >
                   {formatMoneyShort(step.value_cents)}

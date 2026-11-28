@@ -75,7 +75,10 @@ export function Skeleton({
   radius?: number;
 }) {
   return (
-    <span aria-hidden="true" style={{ display: "block", height, width, borderRadius: radius, background: "#e6ecee" }} />
+    <span
+      aria-hidden="true"
+      style={{ display: "block", height, width, borderRadius: radius, background: "var(--skeleton)" }}
+    />
   );
 }
 

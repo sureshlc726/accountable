@@ -15,6 +15,7 @@ import { DealsPage } from "./features/deals/DealsPage";
 import { OrganizationPage } from "./features/organizations/OrganizationPage";
 import { OrganizationsPage } from "./features/organizations/OrganizationsPage";
 import { PipelinePage } from "./features/pipeline/PipelinePage";
+import { useMode } from "./lib/theme";
 
 const router = createBrowserRouter([
   {
@@ -45,6 +46,20 @@ export function makeQueryClient(): QueryClient {
 
 const queryClient = makeQueryClient();
 
+// Token colors, so toasts follow the mode (spec §2.6). Error toasts set their own.
+const TOAST_STYLE = {
+  fontFamily: "var(--font-sans)",
+  background: "var(--panel)",
+  color: "var(--ink)",
+  borderColor: "var(--line)",
+};
+
+/** Sonner's own theme follows the mode too, for the parts our token colors don't cover.
+ * Its own component, so a switch re-renders only the toaster. */
+function ThemedToaster() {
+  return <Toaster theme={useMode()} position="bottom-right" toastOptions={{ style: TOAST_STYLE }} />;
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -58,7 +73,7 @@ export function App() {
         >
           <RouterProvider router={router} />
         </MetaProvider>
-        <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "var(--font-sans)" } }} />
+        <ThemedToaster />
       </Tooltip.Provider>
     </QueryClientProvider>
   );

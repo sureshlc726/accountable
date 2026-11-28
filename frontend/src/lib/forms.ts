@@ -37,6 +37,6 @@ export function showSaveError<T extends FieldValues>(
 
 export function toastError(error: unknown, fallback: string): void {
   toast.error(error instanceof Error ? error.message : fallback, {
-    style: { background: "var(--alert-deep)", color: "#fff", border: 0 },
+    style: { background: "var(--alert-deep)", color: "var(--on-deep)", border: 0 },
   });
 }

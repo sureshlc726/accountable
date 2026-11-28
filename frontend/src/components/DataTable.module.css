@@ -87,7 +87,7 @@
   text-overflow: ellipsis;
 }
 .table tbody tr:hover {
-  background: #f8fafb;
+  background: var(--row-hover);
 }
 .actions {
   width: 1%;

@@ -63,12 +63,12 @@
 .count {
   font-size: 12px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--count);
   border-radius: 999px;
   padding: 1px 8px;
 }
-.dark .count {
-  background: rgba(255, 255, 255, 0.16);
+.inverse .count {
+  background: var(--count-inverse);
 }
 .total {
   font-size: 20px;
@@ -89,11 +89,11 @@
   border-radius: 10px;
   color: var(--ink-muted);
   font-weight: 500;
-  background: rgba(7, 59, 76, 0.04);
+  background: var(--faint);
   cursor: pointer;
 }
 .add:hover {
-  background: rgba(7, 59, 76, 0.08);
+  background: var(--faint-strong);
   color: var(--ink);
 }
 .cards {
@@ -111,7 +111,7 @@
   background: var(--panel);
   border-radius: var(--radius-card);
   padding: 10px 12px;
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  box-shadow: var(--shadow-card);
   cursor: grab;
   touch-action: none;
   text-align: left;
@@ -121,7 +121,7 @@
 }
 .late {
   background: var(--alert-tint);
-  box-shadow: 0 1px 2px rgba(194, 31, 75, 0.1);
+  box-shadow: var(--shadow-late);
 }
 .l1 {
   display: flex;
@@ -178,7 +178,7 @@
 }
 .placeholder {
   opacity: 0.35;
-  outline: 2px dashed rgba(7, 59, 76, 0.3);
+  outline: 2px dashed var(--drop-line);
   outline-offset: -2px;
   box-shadow: none;
 }

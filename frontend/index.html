@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Applies the saved mode before the first paint, so a dark page never flashes light.
+      // src/lib/theme.ts uses the same key and values; keep them in step.
+      try {
+        if (localStorage.getItem("accountable.mode") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch {
+        // Blocked storage: stay in light mode.
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>

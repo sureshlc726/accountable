@@ -31,7 +31,7 @@ h2 {
   font-weight: 600;
 }
 a {
-  color: var(--info-deep);
+  color: var(--link);
   text-decoration: none;
 }
 a:hover {
@@ -93,7 +93,7 @@ textarea {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .btn:hover {
-  background: #f6f9f9;
+  background: var(--hover);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -101,19 +101,19 @@ textarea {
 }
 .btn-primary {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--on-accent);
   box-shadow: none;
 }
 .btn-primary:hover {
-  background: #05c492;
+  background: var(--primary-hover);
 }
 .btn-danger {
   background: var(--alert-deep);
-  color: #fff;
+  color: var(--on-deep);
   box-shadow: none;
 }
 .btn-danger:hover {
-  background: #bd244b;
+  background: var(--alert-hover);
 }
 .btn-ghost {
   background: transparent;
@@ -159,7 +159,7 @@ textarea {
   border-radius: 9px;
   padding: 9px 11px;
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px #cfdadd;
+  box-shadow: inset 0 0 0 1px var(--input-line);
 }
 .input:focus-visible {
   box-shadow:
@@ -197,7 +197,7 @@ textarea.input {
 }
 .pill-late {
   background: var(--alert-deep);
-  color: #fff;
+  color: var(--on-deep);
   font-size: 11px;
   padding: 1px 7px;
 }
@@ -213,8 +213,8 @@ textarea.input {
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--on-inverse);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -225,6 +225,10 @@ textarea.input {
   opacity: 0;
   transition: opacity 0.12s ease 0.25s;
   z-index: 20;
+}
+.tip-below::after {
+  bottom: auto;
+  top: calc(100% + 6px);
 }
 .tip:hover::after,
 .tip:focus-within::after {

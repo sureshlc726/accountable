@@ -11,19 +11,50 @@ export type StageStyle = {
   headerMuted: string;
 };
 
-/** Spec §2.5. Typed by Stage, so a stage added on the backend fails the type check
- * until it has a style. Negotiation is solid Midnight: a tint of Midnight reads as gray. */
+/** Spec §2.5. Only tokens, so every stage looks right in both modes. Typed by Stage, so a
+ * stage added on the backend fails the type check until it has a style. Negotiation is
+ * solid --inverse: a tint of Midnight reads as gray. */
 export const STAGE_STYLES: Record<Stage, StageStyle> = {
-  new: { color: "#118AB2", header: "rgba(17, 138, 178, 0.22)", headerText: "#073B4C", headerMuted: "#3d5f69" },
-  qualified: { color: "#FFC145", header: "rgba(255, 193, 69, 0.22)", headerText: "#073B4C", headerMuted: "#4f6a73" },
-  proposal: { color: "#F78C6B", header: "rgba(247, 140, 107, 0.22)", headerText: "#073B4C", headerMuted: "#4f6a73" },
-  negotiation: { color: "#073B4C", header: "#073B4C", headerText: "#FFFFFF", headerMuted: "#CDD8DB" },
-  won: { color: "#06D6A0", header: "rgba(6, 214, 160, 0.22)", headerText: "#073B4C", headerMuted: "#3d5f69" },
-  lost: { color: "#8AA1A8", header: "rgba(138, 161, 168, 0.28)", headerText: "#073B4C", headerMuted: "#3d5f69" },
+  new: {
+    color: "var(--info)",
+    header: "var(--header-new)",
+    headerText: "var(--ink)",
+    headerMuted: "var(--header-muted)",
+  },
+  qualified: {
+    color: "var(--secondary)",
+    header: "var(--header-qualified)",
+    headerText: "var(--ink)",
+    headerMuted: "var(--header-muted-warm)",
+  },
+  proposal: {
+    color: "var(--tertiary)",
+    header: "var(--header-proposal)",
+    headerText: "var(--ink)",
+    headerMuted: "var(--header-muted-warm)",
+  },
+  negotiation: {
+    color: "var(--inverse)",
+    header: "var(--inverse)",
+    headerText: "var(--on-inverse)",
+    headerMuted: "var(--on-inverse-muted)",
+  },
+  won: {
+    color: "var(--primary)",
+    header: "var(--header-won)",
+    headerText: "var(--ink)",
+    headerMuted: "var(--header-muted)",
+  },
+  lost: {
+    color: "var(--neutral)",
+    header: "var(--header-lost)",
+    headerText: "var(--ink)",
+    headerMuted: "var(--header-muted)",
+  },
 };
 
 export const STATUS_STYLES: Record<ContactStatus, { label: string; background: string; color: string }> = {
-  lead: { label: "Lead", background: "rgba(17, 138, 178, 0.14)", color: "#0B6683" },
-  qualified: { label: "Qualified", background: "rgba(255, 193, 69, 0.24)", color: "#8A5C00" },
-  customer: { label: "Customer", background: "rgba(6, 214, 160, 0.18)", color: "#037A5B" },
+  lead: { label: "Lead", background: "var(--status-lead)", color: "var(--info-text)" },
+  qualified: { label: "Qualified", background: "var(--status-qualified)", color: "var(--secondary-text)" },
+  customer: { label: "Customer", background: "var(--status-customer)", color: "var(--primary-text)" },
 };

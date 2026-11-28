@@ -18,6 +18,6 @@
   color: var(--ink);
 }
 .chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--on-inverse);
 }

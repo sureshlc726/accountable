@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.35);
+  background: var(--overlay);
   z-index: 50;
 }
 .content {
@@ -15,7 +15,7 @@
   overflow: auto;
   background: var(--panel);
   border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-pop);
   padding: 24px;
 }
 .title {

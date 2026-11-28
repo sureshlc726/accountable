@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Dashboard } from "./api/types";
 import { mockApi, TEST_META } from "./test/render";
@@ -49,6 +49,8 @@ async function startAppAt(path: string) {
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
 });
 
 test("waits for meta, then opens on the dashboard dated with today from the API (R-REC-6)", async () => {
@@ -81,4 +83,19 @@ test("an unknown address shows Page not found inside the app", async () => {
   await startAppAt("/no-such-page");
   expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   expect(screen.getByRole("navigation", { name: "Sections" })).toBeInTheDocument();
+});
+
+test("toasts follow the mode, from the top bar's toggle (R-MODE-4)", async () => {
+  mockBackend();
+  const user = await startAppAt("/");
+  const { toast } = await import("sonner");
+  await user.click(await screen.findByRole("button", { name: "Switch to dark mode" }));
+  act(() => {
+    toast("Deal saved");
+  });
+  expect(await screen.findByText("Deal saved")).toBeInTheDocument();
+  expect(document.querySelector("[data-sonner-toaster]")).toHaveAttribute("data-sonner-theme", "dark");
+
+  await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+  expect(document.querySelector("[data-sonner-toaster]")).toHaveAttribute("data-sonner-theme", "light");
 });

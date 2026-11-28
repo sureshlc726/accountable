@@ -411,19 +411,21 @@ Supporting tokens, for states and depth:
 | `--status-lead`, `--status-qualified`, `--status-customer` | Cerulean at 14%, Marigold at 24%, Sea Green at 18% | same | Status pill backgrounds |
 | `--header-new`, `--header-qualified`, `--header-proposal`, `--header-won`, `--header-lost` | 22% tint of the stage color, Lost 28% | 30% tint, Lost 36% | Board column headers |
 | `--header-muted` | `#3D5F69` | `#B8C8CC` | Secondary text on the New, Won and Lost headers |
-| `--header-muted-warm` | `#4F6A73` | `#B8C8CC` | Secondary text on the Qualified and Proposal headers |
+| `--header-muted-warm` | `#4D6871` | `#B8C8CC` | Secondary text on the Qualified and Proposal headers |
 | `--count` | White at 70% | Black at 35% | The count pill on a tinted header |
 | `--count-inverse` | White at 16% | Midnight at 12% | The count pill on the Negotiation header |
 | `--skeleton` | `#E6ECEE` | `#12303A` | Loading placeholder shapes |
 | `--overlay` | Midnight at 35% | Black at 60% | Behind dialogs |
 | `--drop-line` | Midnight at 30% | Sea Mist at 35% | The dashed outline where a dragged card will land |
 | `--focus` | A Cerulean ring at 45% | A `#4CB8DD` ring at 60% | Focus rings |
-| `--shadow`, `--shadow-card`, `--shadow-late`, `--shadow-raised`, `--shadow-pop` | Today's soft Midnight and Raspberry shadows | Black shadows at about twice the strength | Panels; cards; late cards; a dragged card; dialogs, menus and chart tooltips |
+| `--chart-cursor` | `#CCCCCC`, Recharts' own default | `#3A5660` | The outline of a chart's hover band and line |
+| `--shadow`, `--shadow-card`, `--shadow-late`, `--shadow-raised` | Today's soft Midnight and Raspberry shadows | Black shadows at about twice the strength | Panels; cards; late cards; a dragged card |
+| `--shadow-pop`, `--shadow-menu`, `--shadow-tooltip` | Today's soft Midnight shadows, one per kind, as before | Black shadows at about twice the strength, with a 1px `--line` hairline, because black on a black panel has no edge | Dialogs; picker menus; chart tooltips |
 
 - Small white text on full-strength Cerulean (3.96:1) or Raspberry (3.62:1) is too faint, so buttons and pills with white text use the deep shades. The full-strength colors are kept for large text, chart marks and icons. White on the deep shades is at least 5.0:1.
 - As the brand asks, Sea Green, Marigold and Coral are darkened for text in light mode. In dark mode they're used at full strength, which is already bright enough on black.
 - Text on Sea Green, Marigold and Coral fills stays Midnight in dark mode (`--on-accent`), because Sea Mist on Sea Green is only 1.3:1.
-- **Light mode:** the "text" shades reach at least 4.5:1 contrast on white. Each was checked. On the late tint, Raspberry text measures 5.0:1, Midnight 10.4:1 and muted text 5.0:1.
+- **Light mode:** the "text" shades reach at least 4.5:1 contrast on white. Each was checked. On the late tint, Raspberry text measures 5.0:1, Midnight 10.4:1 and muted text 5.0:1. On the Proposal header, `--header-muted-warm` measures 4.55:1; it was `#4F6A73` (4.42:1) before dark mode, and was darkened slightly to pass.
 - **Dark mode:** every text color reaches at least 4.5:1 on the black panels and on the `#04232E` page. Each was checked:
   - Sea Mist is 14.4:1 on panels and 11.2:1 on the page. Muted text is 8.0:1 and 6.2:1.
   - Sea Green text is 11.1:1 on panels, Marigold 13.0:1, Coral 8.9:1 and Raspberry text 7.2:1 (5.6:1 on the page). Links are 9.2:1 and 7.2:1.
@@ -495,7 +497,7 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - It holds the wordmark with the tagline beside it in Instrument Serif, then the five sections in order (Dashboard, Organizations, Contacts, Deals, Pipeline), each with a Lucide icon.
   - The current section is an `--inverse` pill: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
   - "Add deal", a Sea Green button, sits at the right.
-  - Just left of "Add deal", a round icon button switches the mode (R-MODE-2). It shows a Lucide Moon in light mode and a Sun in dark mode. Its aria-label and its CSS tooltip say "Switch to dark mode" or "Switch to light mode".
+  - Just left of "Add deal", a round icon button switches the mode (R-MODE-2). It shows a Lucide Moon in light mode and a Sun in dark mode. Its aria-label and its CSS tooltip say "Switch to dark mode" or "Switch to light mode". The tooltip shows below the button, since there's no room above the top bar.
   - The top bar has no search box. Search lives in each table (R-TBL-2).
 - **Routes**:
   - `/` Dashboard
@@ -534,7 +536,7 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - Tooltips show exact US$ values.
   - Axes show short month names such as "Dec 25", and money axes are shortened.
   - Every chart has a title and an accessible text summary.
-  - Charts take every color from the tokens, passed to Recharts as `var(--…)`, so they switch with the mode without being redrawn. Text and axes use `--ink` and `--ink-muted`, grid lines `--line`, and the dots on the revenue line are outlined in `--panel`. Tooltips sit on `--panel` with `--shadow-pop`.
+  - Charts take every color from the tokens, passed to Recharts as `var(--…)`, so they switch with the mode without being redrawn. Text and axes use `--ink` and `--ink-muted`, grid lines `--line`, and the dots on the revenue line are outlined in `--panel`. Tooltips sit on `--panel` with `--ink` text and `--shadow-tooltip`. The hover band is `--faint`, outlined in `--chart-cursor`.
 
 **Tables:**
 - A single panel holds the toolbar, the table and the pagination.
@@ -625,7 +627,8 @@ frontend/src/
   lib/            money and date formatting, late, followUps, forms, stageStyles (tokens per
                   stage and status), theme (reads, saves and applies the mode)
   styles/         tokens.css (light and dark values), global.css, fonts.ts
-  test/           Vitest setup, render helper and fixtures
+  test/           Vitest setup, render helper, fixtures, and readers for tokens.css and the app's
+                  source (used by the token and contrast tests)
 frontend/index.html  a few lines of inline script that apply the saved mode before the app loads
 ```
 

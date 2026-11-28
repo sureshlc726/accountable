@@ -92,7 +92,7 @@
 }
 .groupCount.alert {
   background: var(--alert-deep);
-  color: #fff;
+  color: var(--on-deep);
 }
 .list {
   list-style: none;

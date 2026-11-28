@@ -1,15 +1,20 @@
-/* Brand tokens (spec §2.5). Light mode only for the MVP; every color goes
-   through a token, so dark mode can be added later. */
+/* Brand tokens (spec §2.5): the only file in src where a color is written down. */
 :root {
+  color-scheme: light;
+
   --page: #f0f4f5;
   --panel: #ffffff;
   --ink: #073b4c; /* Midnight */
   --ink-muted: #4f6a73;
   --line: #e3eaec;
-  --nav-active: #073b4c;
-  --mist: #cdd8db; /* Sea Mist */
+  /* A solid fill that stands out on the page: the current section, Negotiation, selected chips, tooltips. */
+  --inverse: #073b4c;
+  --on-inverse: #ffffff;
+  --on-inverse-muted: #cdd8db; /* Sea Mist */
+  --on-accent: #073b4c; /* on Sea Green, Marigold and Coral fills */
+  --on-deep: #ffffff; /* on the deep shades */
 
-  --primary: #06d6a0; /* Sea Green, Midnight text */
+  --primary: #06d6a0; /* Sea Green */
   --primary-text: #037a5b;
   --primary-tint: rgba(6, 214, 160, 0.16);
   --secondary: #ffc145; /* Marigold */
@@ -17,12 +22,52 @@
   --tertiary: #f78c6b; /* Coral */
   --tertiary-text: #b4441f;
   --info: #118ab2; /* Cerulean */
-  --info-deep: #0e7799; /* behind small white text, and links */
+  --info-text: #0b6683;
+  --info-deep: #0e7799; /* behind small white text */
+  --link: #0e7799;
   --alert: #ef476f; /* Raspberry */
   --alert-deep: #d12a55; /* behind small white text */
-  --alert-text: #c21f4b; /* as text */
+  --alert-text: #c21f4b;
   --alert-tint: #fde9ee; /* late cards, the Late count */
-  --neutral: #8aa1a8; /* Lost */
+  --neutral: #8aa1a8; /* Slate: Lost */
+
+  /* States */
+  --hover: #f6f9f9;
+  --row-hover: #f8fafb;
+  --primary-hover: #05c492;
+  --alert-hover: #bd244b;
+  --input-line: #cfdadd;
+  --faint: rgba(7, 59, 76, 0.04);
+  --faint-strong: rgba(7, 59, 76, 0.08);
+  --today-tint: rgba(255, 193, 69, 0.3);
+  --skeleton: #e6ecee;
+  --overlay: rgba(7, 59, 76, 0.35);
+  --drop-line: rgba(7, 59, 76, 0.3);
+  --focus: 0 0 0 3px rgba(17, 138, 178, 0.45);
+  --chart-cursor: #cccccc; /* Recharts' own default, the outline of the hover band */
+
+  /* Status pills and board column headers */
+  --status-lead: rgba(17, 138, 178, 0.14);
+  --status-qualified: rgba(255, 193, 69, 0.24);
+  --status-customer: rgba(6, 214, 160, 0.18);
+  --header-new: rgba(17, 138, 178, 0.22);
+  --header-qualified: rgba(255, 193, 69, 0.22);
+  --header-proposal: rgba(247, 140, 107, 0.22);
+  --header-won: rgba(6, 214, 160, 0.22);
+  --header-lost: rgba(138, 161, 168, 0.28);
+  --header-muted: #3d5f69;
+  --header-muted-warm: #4d6871; /* 4.5:1 on the Proposal header */
+  --count: rgba(255, 255, 255, 0.7);
+  --count-inverse: rgba(255, 255, 255, 0.16);
+
+  /* Depth */
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --shadow-late: 0 1px 2px rgba(194, 31, 75, 0.1);
+  --shadow-raised: 0 12px 26px rgba(7, 59, 76, 0.2);
+  --shadow-pop: 0 24px 60px rgba(7, 59, 76, 0.25);
+  --shadow-menu: 0 16px 40px rgba(7, 59, 76, 0.2);
+  --shadow-tooltip: 0 8px 24px rgba(7, 59, 76, 0.15);
 
   --font-sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -30,7 +75,59 @@
 
   --radius-panel: 14px;
   --radius-card: 10px;
-  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
-  --shadow-raised: 0 12px 26px rgba(7, 59, 76, 0.2);
-  --focus: 0 0 0 3px rgba(17, 138, 178, 0.45);
+}
+
+/* Dark mode (R-MODE-1): the brand's dark surfaces. Only tokens light mode defines are redefined. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --ink: #cdd8db; /* Sea Mist */
+  --ink-muted: #8da3aa;
+  --line: #1e3a44;
+  --inverse: #cdd8db;
+  --on-inverse: #073b4c;
+  --on-inverse-muted: #3d5f69;
+
+  /* Sea Green, Marigold and Coral are bright enough on black at full strength. */
+  --primary-text: #06d6a0;
+  --secondary-text: #ffc145;
+  --tertiary-text: #f78c6b;
+  --info-text: #5cc3e6;
+  --link: #4cb8dd;
+  --alert-text: #f26a8b;
+  --alert-tint: #300e16;
+
+  --hover: #0b1e24;
+  --row-hover: #081a20;
+  --input-line: #3a5660;
+  --faint: rgba(205, 216, 219, 0.06);
+  --faint-strong: rgba(205, 216, 219, 0.12);
+  --skeleton: #12303a;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --drop-line: rgba(205, 216, 219, 0.35);
+  --focus: 0 0 0 3px rgba(76, 184, 221, 0.6);
+  --chart-cursor: #3a5660;
+
+  /* Stronger tints, so headers still stand out on the dark page. */
+  --header-new: rgba(17, 138, 178, 0.3);
+  --header-qualified: rgba(255, 193, 69, 0.3);
+  --header-proposal: rgba(247, 140, 107, 0.3);
+  --header-won: rgba(6, 214, 160, 0.3);
+  --header-lost: rgba(138, 161, 168, 0.36);
+  --header-muted: #b8c8cc;
+  --header-muted-warm: #b8c8cc;
+  --count: rgba(0, 0, 0, 0.35);
+  --count-inverse: rgba(7, 59, 76, 0.12);
+
+  /* Black shadows at about twice the strength, so panels still lift off the page. Black on
+     black doesn't show, so what floats over a panel also gets a hairline. */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-late: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 12px 26px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-menu: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, 0.6);
+  --shadow-tooltip: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, 0.5);
 }

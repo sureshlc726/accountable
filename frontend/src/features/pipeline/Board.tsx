@@ -57,7 +57,7 @@ function Column({ stage, deals, onAdd }: { stage: StageMeta; deals: Deal[]; onAd
   return (
     <section className={styles.column} aria-label={`${stage.label} column`} data-stage={stage.key}>
       <header
-        className={`${styles.header} ${stage.key === "negotiation" ? styles.dark : ""}`}
+        className={`${styles.header} ${stage.key === "negotiation" ? styles.inverse : ""}`}
         style={{ background: look.header, color: look.headerText }}
       >
         <div className={styles.headerTop}>

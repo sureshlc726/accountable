@@ -40,3 +40,11 @@ test("Add deal asks for a new deal from any page", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Add deal" }));
   expect(onAddDeal).toHaveBeenCalledTimes(1);
 });
+
+test("the mode toggle sits between the sections and Add deal", () => {
+  const { nav } = renderTopBar("/");
+  const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+  const addDeal = screen.getByRole("button", { name: "Add deal" });
+  expect(nav.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(toggle.compareDocumentPosition(addDeal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
