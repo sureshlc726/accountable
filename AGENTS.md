@@ -9,6 +9,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
   - `intent.md`: what the change is for
   - `plan.md`: how it will be built
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the coding standards. Follow them in every change
 - `docs/STATUS.md`: what's done so far, and how to run the app
 - `docs/REVIEW.md`: the review policy
 

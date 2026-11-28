@@ -169,3 +169,4 @@ Run them from the repo's folder:
   - `docs/spec.md` rewritten to describe the whole product as it stands today: the problem statement from the intent, the 14 concerns folded into the requirements (new R-REC-6 to 8), and what the build added since (R-RUN-7, R-TBL-7, dashboard context, CSS tooltips, panel radius, status pill colors, e2e set-up). It no longer defers to the intent.
   - `AGENTS.md`: read `docs/spec.md` first, and only the current branch's change folder.
   - `docs/REVIEW.md`: a new pass flags code that `docs/spec.md` doesn't describe.
+- 2026-11-29: **Coding standards linked.** `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks each change against it.
