@@ -34,4 +34,4 @@ pre-commit:
             glob: ["*.py", "**/*.py"]
             run: uv run ty check
           - name: gitleaks
-            run: gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner
+            run: gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner --verbose

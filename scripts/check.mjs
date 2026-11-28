@@ -19,13 +19,13 @@ const CHECKS = [
   {
     name: "gitleaks, files",
     command: "gitleaks",
-    args: ["dir", ".", "--config", ".gitleaks.toml", "--redact", "--no-banner"],
+    args: ["dir", ".", "--config", ".gitleaks.toml", "--redact", "--no-banner", "--verbose"],
     missing: "gitleaks isn't installed. See docs/STATUS.md.",
   },
   {
     name: "gitleaks, git history",
     command: "gitleaks",
-    args: ["git", ".", "--config", ".gitleaks.toml", "--redact", "--no-banner"],
+    args: ["git", ".", "--config", ".gitleaks.toml", "--redact", "--no-banner", "--verbose"],
     missing: "gitleaks isn't installed. See docs/STATUS.md.",
   },
   // tsc runs as part of the frontend tests.

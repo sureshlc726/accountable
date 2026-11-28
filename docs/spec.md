@@ -56,7 +56,7 @@ Each requirement has an ID, so tests and the status log can point to it.
   - ruff format and ruff check (ruff's default rules) for the backend,
   - at most 15 cyclomatic complexity per function: ESLint's `complexity` rule and ruff's C901,
   - tsc for the frontend and ty for the backend,
-  - gitleaks over the repo's files and its git history, allowing the git-ignored `.env`,
+  - gitleaks over the repo's files and its git history, allowing the git-ignored `.env`. Wherever gitleaks runs (here, the pre-commit hook and CI) it lists each leak with its file, line and rule, and its commit when it's in the history, with the secret itself redacted,
   - unit test coverage of at least 80%: lines, statements, functions and branches in Vitest, and lines with branches in pytest.
 
   No rule is weakened in the code. The three places where a rule can't fit are approved by the product owner: `any` for TanStack Table's column types and the React Compiler's `incompatible-library` warning on `useReactTable` (both in `DataTable.tsx`, each with a disable comment that gives the reason), and Playwright's `async ({}, use)` fixtures (ESLint's own `allowObjectPatternsAsParameters` option, for `e2e/` only).

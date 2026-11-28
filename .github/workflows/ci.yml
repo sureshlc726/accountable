@@ -34,10 +34,14 @@ jobs:
           sudo install gitleaks /usr/local/bin/gitleaks
           rm "$tarball" gitleaks
 
+      # --verbose lists each leak: file, line, rule and, in the history, the commit. Both
+      # scans run even if the first finds a leak, so one run shows them all.
       - name: Look for secrets with gitleaks
         run: |
-          gitleaks git . --config .gitleaks.toml --redact --no-banner
-          gitleaks dir . --config .gitleaks.toml --redact --no-banner
+          status=0
+          gitleaks git . --config .gitleaks.toml --redact --no-banner --verbose || status=1
+          gitleaks dir . --config .gitleaks.toml --redact --no-banner --verbose || status=1
+          exit $status
 
       - uses: actions/setup-node@v7
         with:
