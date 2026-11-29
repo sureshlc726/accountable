@@ -1,4 +1,5 @@
-# CI: every quality check and every test, on every push to any branch.
+# CI: every quality check and every test except the end-to-end tests (npm run check:quick), on
+# every push to any branch. Run the end-to-end tests locally with npm run check.
 # gitleaks runs first, before anything else is installed, so a leaked secret fails the run
 # straight away. It needs no secrets.
 name: CI
@@ -15,9 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # The end-to-end tests drive the Google Chrome already on the runner, not Playwright's
-      # Chromium (playwright.config.ts).
-      ACCOUNTABLE_E2E_CHROME: "1"
       GITLEAKS_VERSION: "8.30.1"
     steps:
       - uses: actions/checkout@v7
@@ -53,14 +51,5 @@ jobs:
       - name: Install packages
         run: npm ci
 
-      - name: npm run check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
-          retention-days: 14
+      - name: npm run check:quick
+        run: npm run check:quick

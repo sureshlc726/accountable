@@ -66,8 +66,7 @@ Each requirement has an ID, so tests and the status log can point to it.
   - Claude Code can't edit `.env`, or run a shell command that names it (`.claude/hooks/protect-env.mjs`).
 - **R-RUN-10** GitHub Actions runs CI on every push to any branch (`.github/workflows/ci.yml`), in one job named `check`, with no secrets:
   - It installs gitleaks and scans the repo's files and git history first, before anything else is installed, so a leaked secret fails the run straight away.
-  - It then installs Node and uv, and runs `npm run check`. The end-to-end tests use the Google Chrome already on GitHub's runner (`ACCOUNTABLE_E2E_CHROME`), not Playwright's Chromium.
-  - If the run fails, it uploads Playwright's HTML report as the `playwright-report` artifact.
+  - It then installs Node and uv, and runs `npm run check:quick`: every quality check and every test except the end-to-end tests. The end-to-end tests run locally, in `npm run check`, which must pass before a piece of work is called done.
 - **R-RUN-11** Two Claude Code subagents in `.claude/agents/` help check a change. Neither changes code, and both run on Sonnet:
   - **reviewer** (`reviewer.md`) reviews a branch, a commit or a range against `docs/REVIEW.md`, one pass at a time, and reports its findings by the policy's severities. It has Read, Grep, Glob and Bash. A hook in its file (`.claude/hooks/reviewer-read-only.mjs`) lets its Bash run only commands that read, such as `git diff`, `git log`, `git show`, `git grep`, `grep` and `find`, and refuses redirection to a file, command substitution and flags that write or run another program.
   - **ui-check** (`ui-check.md`) opens the running app with the Playwright MCP server (`.mcp.json`), screenshots each page in light and dark mode, and checks it against the brand skill (preloaded) and this spec. It saves the screenshots in `.playwright-mcp/`, which git ignores. It has Read, Grep, Glob and the Playwright tools that look and click, with no Bash, so it can't start the app. It opens dialogs but never saves, deletes or moves anything.
@@ -704,7 +703,7 @@ How the end-to-end tests run:
 - Before each test, the worker's data is reset with the seed command.
 - The day is fixed at 27 Nov 2026 (`ACCOUNTABLE_TODAY`), in UTC. The browser's clock isn't fixed, because the app never reads it.
 - `ACCOUNTABLE_E2E_WORKERS` sets the number of workers.
-- `ACCOUNTABLE_E2E_CHROME=1` makes `npm run test:e2e` drive the installed Google Chrome, with Chromium's waits and workers, and skips installing Chromium. CI sets it.
+- `ACCOUNTABLE_E2E_CHROME=1` makes `npm run test:e2e` drive the installed Google Chrome, with Chromium's waits and workers, and skips installing Chromium.
 - When `CI` is set, Playwright also writes an HTML report to `playwright-report/`.
 
 ## 4. Not in the product yet

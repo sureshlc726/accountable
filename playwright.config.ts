@@ -16,8 +16,8 @@ import { E2E } from "./e2e/servers";
 // Chrome). Set ACCOUNTABLE_E2E_WORKERS to choose another number.
 //
 // ACCOUNTABLE_E2E_CHROME=1 makes `npm run test:e2e` drive the installed Google Chrome
-// instead of downloading Chromium, keeping Chromium's waits and workers. CI sets it, to
-// use the Chrome already on GitHub's runner. On CI there's also an HTML report.
+// instead of downloading Chromium, keeping Chromium's waits and workers. With CI set,
+// there's also an HTML report. GitHub's CI doesn't run the end-to-end tests.
 const chrome = process.argv.some((arg) => arg.includes("project=chrome") || arg === "chrome");
 const installedChrome = Boolean(process.env.ACCOUNTABLE_E2E_CHROME);
 const autoWorkers = Math.max(
