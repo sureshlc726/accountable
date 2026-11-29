@@ -23,7 +23,8 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
 ### Data model (§2.3)
 
 ```
-organizations   name TEXT NOT NULL, website TEXT, industry TEXT, notes TEXT
+organizations   name TEXT NOT NULL, website TEXT, industry TEXT, notes TEXT,
+                plus who added and last changed it (§2.3 in docs/specs/records.md)
 ```
 
 ### API (§2.4)
@@ -32,6 +33,6 @@ organizations   name TEXT NOT NULL, website TEXT, industry TEXT, notes TEXT
 |---|---|
 | `GET /organizations` | All organizations, with `contact_count`, `open_deal_count`, `open_value_cents` |
 | `POST /organizations` | Create |
-| `GET /organizations/{id}` | Details plus its contacts and deals |
+| `GET /organizations/{id}` | Details, with who added and last changed it, plus its contacts and deals |
 | `PATCH /organizations/{id}` | Update the fields sent |
 | `DELETE /organizations/{id}` | Delete, following R-DEL-1 |

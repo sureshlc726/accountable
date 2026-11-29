@@ -21,8 +21,9 @@ All figures come from one backend endpoint, so they always match the data. Month
   - Overdue ones show the number of days in Raspberry. The rest show the due date as "Mon 30 Nov", or "Today".
   - A checkbox marks it done, and it then leaves the list.
   - If the list is empty, it says "No follow-ups due in the next 7 days".
-- **R-DASH-6** **Recent activity**: the 10 latest entries, activities and stage changes together, with no entries dated after today. Each one shows a type icon, a short description, the record with its organization as links (as in R-DASH-5), and the date.
-- **R-DASH-7** The dashboard reflects every change as soon as you go back to it, including a deal won on the board or a follow-up just logged.
+  - It holds the whole team's follow-ups, not only your own.
+- **R-DASH-6** **Recent activity**: the 10 latest entries, activities and stage changes together, with no entries dated after today. Each one shows a type icon, a short description, the record with its organization as links (as in R-DASH-5), and the date. An activity also shows who logged it (R-AUTH-9).
+- **R-DASH-7** The dashboard reflects every change as soon as you go back to it, including a deal won on the board or a follow-up just logged. Changes made by others show when you come back to the page or the window (R-AUTH-10).
 
 ## Design
 
@@ -30,7 +31,7 @@ All figures come from one backend endpoint, so they always match the data. Month
 
 | Method and path | Purpose |
 |---|---|
-| `GET /dashboard` | Key figures, the monthly series, the funnel, follow-ups and recent activity, in one response. Each follow-up and recent entry carries `organization_id` and `organization_name` for the deal's or contact's organization |
+| `GET /dashboard` | Key figures, the monthly series, the funnel, follow-ups and recent activity, in one response. Each follow-up and recent entry carries `organization_id` and `organization_name` for the deal's or contact's organization, and each recent activity carries `created_by_name` |
 
 ### Dashboard screen (§2.6)
 

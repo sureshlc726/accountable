@@ -31,7 +31,8 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
 ```
 contacts        name TEXT NOT NULL, email TEXT, phone TEXT, job_title TEXT,
                 status TEXT NOT NULL CHECK IN (lead, qualified, customer),
-                organization_id → organizations ON DELETE SET NULL
+                organization_id → organizations ON DELETE SET NULL,
+                plus who added and last changed it (§2.3 in docs/specs/records.md)
 ```
 
 ### API (§2.4)
@@ -39,5 +40,5 @@ contacts        name TEXT NOT NULL, email TEXT, phone TEXT, job_title TEXT,
 | Method and path | Purpose |
 |---|---|
 | `GET /contacts` | All contacts, with organization name, `deal_count` and `activity_count` |
-| `POST`, `GET /{id}`, `PATCH /{id}`, `DELETE /{id}` on `/contacts` | As above. The detail includes the organization and the contact's deals |
+| `POST`, `GET /{id}`, `PATCH /{id}`, `DELETE /{id}` on `/contacts` | As above. The detail includes who added and last changed it, the organization and the contact's deals |
 | `GET /contacts/{id}/timeline` | Timeline entries, following R-PAGE-4 |

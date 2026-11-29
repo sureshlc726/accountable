@@ -46,7 +46,8 @@ deals           name TEXT NOT NULL,
                 close_date DATE,
                 position INTEGER NOT NULL,          -- order within its stage column, 0 = top
                 organization_id → organizations ON DELETE SET NULL,
-                contact_id      → contacts      ON DELETE SET NULL
+                contact_id      → contacts      ON DELETE SET NULL,
+                plus who added and last changed it (§2.3 in docs/specs/records.md)
 
 stage_changes   deal_id → deals ON DELETE CASCADE,
                 from_stage TEXT NOT NULL, to_stage TEXT NOT NULL, changed_at DATETIME NOT NULL
@@ -58,7 +59,7 @@ stage_changes   deal_id → deals ON DELETE CASCADE,
 |---|---|
 | `GET /deals` | All deals, with organization and contact names, `is_late` and `activity_count` |
 | `POST`, `GET /{id}`, `PATCH /{id}`, `DELETE /{id}` on `/deals` | As above. A stage change through PATCH follows R-REC-2, R-REC-3 and R-REC-5 |
-| `POST /deals/{id}/move` | Body `{stage, index}`. Moves a card on the board. In one transaction it updates the stage, probability, close date and positions, and records the stage change. Returns the deals in the affected columns |
+| `POST /deals/{id}/move` | Body `{stage, index}`. Moves a card on the board. In one transaction it updates the stage, probability, close date and positions, records the stage change, and records the person as the last to change the moved deal. Returns the deals in the affected columns |
 | `GET /deals/{id}/timeline` | Activities and stage changes |
 
 - **How a deal moves.** `index` is the card's place in the target column after the move. The service:
@@ -67,6 +68,8 @@ stage_changes   deal_id → deals ON DELETE CASCADE,
   3. renumbers that column from 0.
 
   Every move is made in one transaction. If the stage is the same, only positions change and no stage-change entry is made.
+
+  Several people can move cards at once. On Postgres the move first locks the rows of the columns it touches (`SELECT … FOR UPDATE`), so two moves at the same moment can't give two cards the same place; the second waits for the first. SQLite already lets only one write through at a time.
 
 ### Stages in the frontend (§2.7)
 

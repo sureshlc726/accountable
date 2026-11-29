@@ -9,7 +9,8 @@ The rules shared by every record type. Each record type's own fields, rules, pag
 ### Records (§1.2)
 
 - **R-REC-1** Every record can be created, viewed, edited and deleted. Required fields are checked in the form and again by the backend. The form shows field-level errors in plain words, such as "Enter a name".
-- **R-REC-6** **Today** is the date on the computer's clock, in the computer's time zone. It's used for the close date on Won or Lost, late deals, overdue follow-ups and the sample data's dates. The backend works it out in one place and gives it to the frontend through `GET /api/meta`, so the two never disagree. The browser never reads its own clock for a business date.
+- **R-REC-6** **Today** is the date on the server's clock, in the team's time zone. The whole team shares the one "today", wherever each person is. It's used for the close date on Won or Lost, late deals, overdue follow-ups and the sample data's dates. The backend works it out in one place and gives it to the frontend through `GET /api/meta`, so the two never disagree. The browser never reads its own clock for a business date.
+  - The team's time zone is `ACCOUNTABLE_TZ`, an IANA name such as `America/New_York`, set in `render.yaml` (R-RUN-14). When it isn't set, as under `npm run dev`, it's the computer's own time zone.
 
 ### Deleting (§1.3)
 
@@ -42,7 +43,12 @@ Every delete opens a confirmation that names the record and says what will happe
 
 ### Data model (§2.3)
 
-All tables have `id` (integer primary key), `created_at` and `updated_at`. Every connection turns on `PRAGMA foreign_keys = ON`, WAL mode and a busy timeout. The delete rules are also enforced inside a transaction in the service layer, so they don't depend on the pragma alone.
+All tables have `id` (integer primary key), `created_at` and `updated_at`. Organizations, contacts, deals and activities also record who added them and who last changed them, in `created_by_id`, `created_by_name`, `updated_by_id` and `updated_by_name` (R-AUTH-9, design in `docs/specs/accounts.md`).
+
+The same tables and migrations run on SQLite, for `npm run dev` and the tests, and on Postgres on Supabase, for the built app (R-RUN-2). Only SQLAlchemy Core column types that behave the same on both are used.
+- On SQLite, every connection turns on `PRAGMA foreign_keys = ON`, WAL mode and a busy timeout.
+- On Postgres, foreign keys are always on.
+- The delete rules are also enforced inside a transaction in the service layer, so they don't depend on the database alone.
 
 Each table is defined in its own module (`backend/crm/<module>/tables.py`) on one shared `MetaData`, which carries a naming convention for constraints so migrations get stable names. `backend/registry.py` imports every module's tables, so Alembic and the tests see the whole database. The first Alembic migration, `0001_initial.py`, creates everything below. Every later change to the structure is a new migration, reviewed by hand.
 
@@ -54,17 +60,21 @@ There are two kinds of time:
 
 - Money is stored as whole cents and sent to the frontend as cents. It's shown in whole dollars.
 - Indexes are on every foreign key, on `deals(stage, position)` and on `activities(follow_up_on, done)`.
+- Every migration, from `0001_initial.py` on, runs on both SQLite and Postgres. The who-did-what columns come in a second migration, `0002_who_did_what.py`.
 
 ### API (§2.4)
 
 All routes are under `/api` and use JSON. Errors come back with a 4xx code as `{"detail": "..."}`. Validation errors add `"fields"`, which maps each field name to its message, such as `{"name": "Enter a name"}`, so the form can show each error next to its field.
 
+Every route needs a sign-in token in an `Authorization: Bearer` header, except `/health` and `/config`. Without a valid one, it answers 401 with `{"detail": "Sign in to continue"}` (R-AUTH-5). The sign-in routes, `/config` and `/me`, are in `docs/specs/accounts.md`, and `/search` is in `docs/specs/search.md`.
+
 | Method and path | Purpose |
 |---|---|
-| `GET /health` | `{"status": "ok"}`; the dev runner and the tests wait for it |
+| `GET /health` | Open without a token. `{"status": "ok"}`; the dev runner, the tests and Render wait for it |
 | `GET /meta` | Today's date and the time zone used, plus the stages in order, each with its label, default probability and whether it's open or closed. The frontend loads this once and uses it for late checks, default dates and the board's instant updates |
 
 - The frontend fetches the full lists. TanStack Table then searches, sorts and paginates them in the browser, which is instant at this volume.
+- Every record in a response carries who added it and who last changed it (§2.4 in `docs/specs/accounts.md`).
 
 ### Tables (§2.6)
 
@@ -78,7 +88,7 @@ All routes are under `/api` and use JSON. Errors come back with a 4xx code as `{
 
 - At the top: a breadcrumb such as "Contacts / Ana Ruiz", the name, a status or stage pill, and Edit and Delete buttons.
 - Two columns below that:
-  - On the left, a details panel, followed by the linked records (contacts or deals) as compact lists.
+  - On the left, a details panel, followed by the linked records (contacts or deals) as compact lists. At the foot of the details panel, in `--ink-muted`, a line says who added the record and who last changed it, with the dates (R-AUTH-9).
   - On the right, the timeline, with "Log activity" at the top.
 
 ### Forms (§2.6)

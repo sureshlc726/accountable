@@ -6,7 +6,7 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
 
 **Brand tokens** live in `frontend/src/styles/tokens.css` as CSS custom properties. It's the only file in `frontend/src` where a color is written down.
 
-- `:root` holds the light values, and `:root[data-theme="dark"]` holds the dark ones. The mode is the `data-theme` attribute on `<html>` (R-MODE-3). Each mode also sets `color-scheme`, so the browser's own controls follow it.
+- `:root` holds the light values, and `:root[data-theme="dark"]` holds the dark ones. The mode shown is the `data-theme` attribute on `<html>` (R-MODE-3), whether it was picked as Light or Dark or comes from the device under System. Each mode also sets `color-scheme`, so the browser's own controls follow it.
 - Every color, tint, shadow and overlay is a `var(--…)` token. That covers the CSS Modules, `global.css` and the colors set in TSX: charts, stage styles and toasts. No hex, `rgb()`, `rgba()`, `hsl()` or named color appears anywhere else in the app's source in `frontend/src`, and a test checks this (§3, in `docs/specs/quality.md`). Tests may name colors, to check the token values. Nothing is overridden for dark mode outside `tokens.css`.
 - Dark mode follows the brand's dark surfaces: a `#04232E` page, black panels and cards, and Sea Mist ink.
 
@@ -17,7 +17,7 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Headings and body text |
 | `--ink-muted` | `#4F6A73` | `#8DA3AA` | Secondary text, labels, chart axes |
 | `--line` | `#E3EAEC` | `#1E3A44` | Row dividers, button outlines and chart grid lines |
-| `--inverse` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | A solid fill that stands out on the page: the current section in the top bar, the Negotiation header and stage marks, selected filter chips and activity types, and CSS tooltips |
+| `--inverse` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | A solid fill that stands out on the page: the current section in the top bar, the initials button, the Negotiation header and stage marks, selected filter chips and activity types, and CSS tooltips |
 | `--on-inverse` | `#FFFFFF` | `#073B4C` Midnight | Text on `--inverse` |
 | `--on-inverse-muted` | `#CDD8DB` Sea Mist | `#3D5F69` | Secondary text on `--inverse` |
 | `--on-accent` | `#073B4C` Midnight | `#073B4C` Midnight | Text on Sea Green, Marigold and Coral fills, such as primary buttons and the deal-count chip |
@@ -43,7 +43,7 @@ Supporting tokens, for states and depth:
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--hover` | `#F6F9F9` | `#0B1E24` | Button hover |
+| `--hover` | `#F6F9F9` | `#0B1E24` | Button hover, and the picked item in the menu and the search results |
 | `--row-hover` | `#F8FAFB` | `#081A20` | Table row hover |
 | `--primary-hover` | `#05C492` | same | Primary button hover |
 | `--alert-hover` | `#BD244B` | same | Delete button hover |
@@ -64,7 +64,7 @@ Supporting tokens, for states and depth:
 | `--chart-cursor` | `#CCCCCC`, Recharts' own default | `#3A5660` | The outline of a chart's hover band and line |
 | `--toast-ink`, `--toast-line` | `#171717` and `#EDEDED`, Sonner's own light toast text and border | `#CDD8DB` and `#1E3A44`, as `--ink` and `--line` | Toast text and border |
 | `--shadow`, `--shadow-card`, `--shadow-late`, `--shadow-raised` | Today's soft Midnight and Raspberry shadows | Black shadows at about twice the strength | Panels; cards; late cards; a dragged card |
-| `--shadow-pop`, `--shadow-menu`, `--shadow-tooltip` | Today's soft Midnight shadows, one per kind, as before | Black shadows at about twice the strength, with a 1px `--line` hairline, because black on a black panel has no edge | Dialogs; picker menus; chart tooltips |
+| `--shadow-pop`, `--shadow-menu`, `--shadow-tooltip` | Today's soft Midnight shadows, one per kind, as before | Black shadows at about twice the strength, with a 1px `--line` hairline, because black on a black panel has no edge | Dialogs; picker menus, the menu under the initials and the search results; chart tooltips |
 
 - Small white text on full-strength Cerulean (3.96:1) or Raspberry (3.62:1) is too faint, so buttons and pills with white text use the deep shades. The full-strength colors are kept for large text, chart marks and icons. White on the deep shades is at least 5.0:1.
 - As the brand asks, Sea Green, Marigold and Coral are darkened for text in light mode. In dark mode they're used at full strength, which is already bright enough on black.
@@ -82,7 +82,7 @@ Supporting tokens, for states and depth:
 
 **Type:**
 - Instrument Sans is used for all headings and body text. The body is 14px and page titles are 28px semibold.
-- Instrument Serif is used only for the tagline under the wordmark, "Your customers and sales, in one place", and for empty-state lines.
+- Instrument Serif is used only for the tagline beside the wordmark, "Your customers and sales, in one place", on the sign-in screen and in the top bar, and for empty-state lines.
 - JetBrains Mono, with tabular figures, is used for:
   - money,
   - percentages,
@@ -95,7 +95,7 @@ Supporting tokens, for states and depth:
 - Gradients are used once at most, as a faint fill under the revenue line.
 
 **Writing and money:**
-- Labels are short and plain, such as "Add deal", "Log activity" and "Mark done". There are no exclamation marks.
+- Labels are short and plain, such as "Add deal", "Log activity", "Mark done" and "Sign out". There are no exclamation marks.
 - Money always shows its currency: `US$48,500`. Large figures in tiles and column headers are shortened, such as `US$1.2M` and `US$48.5K`.
 
 **Stage colors:**
@@ -122,13 +122,13 @@ Supporting tokens, for states and depth:
 
 The app is built for laptop and desktop screens from 1280px wide. Below that, it holds its layout and the page scrolls sideways.
 
-The design is in `docs/mockups/final/`, with a screenshot beside each page. It takes the "Focus" mockup's top bar and dashboard and the "Command" mockup's board, and adds the late-card tint. The other three mockups are kept for reference. The mockups are in light mode. Dark mode has no mockup of its own: it's the same layout with the dark token values.
+The design is in `docs/mockups/final/`, with a screenshot beside each page. It takes the "Focus" mockup's top bar and dashboard and the "Command" mockup's board, and adds the late-card tint. The other three mockups are kept for reference. The mockups are in light mode, and come from before sign-in, search and the menu were added. Dark mode has no mockup of its own: it's the same layout with the dark token values. The search box, the menu and the sign-in screen have no mockup: they're described here and in their area files.
 
 ```
-┌────────────────────────── top bar, floating ────────────────────────────┐
-│ Accountable  tagline   (● Dashboard) Organizations Contacts Deals       │
-│                        Pipeline                     (☾)  [+ Add deal]   │
-└─────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────── top bar, floating ────────────────────────────────┐
+│ Accountable  tagline  (● Dashboard) Organizations Contacts Deals Pipeline         │
+│                                            [🔍 Search      /]  [+ Add deal]  (AR) │
+└───────────────────────────────────────────────────────────────────────────────────┘
   Page title
   ┌────────────────────────── panel ───────────────────────────────────┐
   │                           page content                             │
@@ -140,10 +140,10 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - A rounded panel that floats 16px from the top and sides of the window: white in light mode, black in dark mode.
   - It holds the wordmark with the tagline beside it in Instrument Serif, then the five sections in order (Dashboard, Organizations, Contacts, Deals, Pipeline), each with a Lucide icon.
   - The current section is an `--inverse` pill: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
-  - "Add deal", a Sea Green button, sits at the right.
-  - Just left of "Add deal", a round icon button switches the mode (R-MODE-2). It shows a Lucide Moon in light mode and a Sun in dark mode. Its aria-label and its CSS tooltip say "Switch to dark mode" or "Switch to light mode". The tooltip shows below the button, since there's no room above the top bar.
-  - The top bar has no search box. Search lives in each table (R-TBL-2).
-- **Routes**:
+  - On the right, in this order: the search box (R-SRCH-1, `docs/specs/search.md`), "Add deal" as a Sea Green button, and the round button with the person's initials that opens the menu (R-AUTH-7, `docs/specs/accounts.md`). The theme is chosen in that menu; the top bar has no mode button of its own.
+  - Everything fits on one line from 1280px wide. Below 1440px the tagline is hidden, to make room for the search box. The wordmark stays.
+- **Sign-in screen**: signed out, the sign-in screen takes the place of the whole page, top bar included (R-AUTH-1, design in `docs/specs/accounts.md`).
+- **Routes** (each one shows the sign-in screen when signed out):
   - `/` Dashboard
   - `/organizations`, `/organizations/:id`
   - `/contacts`, `/contacts/:id`
@@ -151,7 +151,7 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - `/pipeline`
   - Any unknown route shows a short "Page not found" with a link home.
 
-The screens of each area are in its file: the dashboard in `docs/specs/dashboard.md`, the board in `docs/specs/pipeline.md`, tables, record pages, forms and the delete confirmation in `docs/specs/records.md`, and logging an activity in `docs/specs/activities.md`.
+The screens of each area are in its file: the dashboard in `docs/specs/dashboard.md`, the board in `docs/specs/pipeline.md`, tables, record pages, forms and the delete confirmation in `docs/specs/records.md`, logging an activity in `docs/specs/activities.md`, the sign-in screen and the menu in `docs/specs/accounts.md`, and the search box in `docs/specs/search.md`.
 
 ### Feedback (§2.6)
 
