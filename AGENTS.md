@@ -19,6 +19,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - Find the current change with `git branch --show-current`, and read only that change's folder. The other folders are history: don't read them.
 - If the current branch has no folder, there's no change intent to work from.
 - Keep the spec up to date in the same change: update every area file in `docs/specs/` that the change affects, and `docs/spec.md` when its summary or index changes (such as a new area file), so that together they describe the whole product, including what the change added.
+- Describe every end-to-end test the change adds or changes in the end-to-end row of `docs/specs/quality.md` §3, not just some of them. Before calling Build done, compare `git diff main -- e2e/ | grep -E '^\+\s*test\('` with that row.
 - The by-eye pass in `docs/specs/quality.md` §3 needs a person: your own by-eye pass doesn't replace it. At the end of Build, ask the person to do it, and record what they found in `docs/STATUS.md`. A change isn't ready to merge until it's recorded.
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 

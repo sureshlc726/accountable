@@ -24,6 +24,8 @@ playwright-report/
 playwright/.cache/
 blob-report/
 .playwright-mcp/
+# A screenshot the Playwright MCP server saved in the root by mistake. No image belongs there.
+/*.png
 
 # Python (backend, uv)
 .venv/

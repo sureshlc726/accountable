@@ -13,7 +13,7 @@ You check how Accountable looks and behaves in a real browser, and report what's
 ## Before you start
 
 1. The app must already be running, started with `npm run dev:local-auth`, so it signs in against the stand-in for Supabase Auth on this computer. Use the address you were given, or http://localhost:5173. If the page won't load, stop and report that the app isn't running. Don't try to start it.
-   - The first page is the sign-in screen. Check it in light mode (screenshot `sign-in-light.png`), then sign in as `ana@example.com` with the password `stand-in-ana`, a made-up person the stand-in knows (`scripts/stand-in-auth.mjs`). Never type a real person's email or password.
+   - The first page is the sign-in screen. Check it in light mode (screenshot `.playwright-mcp/sign-in-light.png`), then sign in as `ana@example.com` with the password `stand-in-ana`, a made-up person the stand-in knows (`scripts/stand-in-auth.mjs`). Never type a real person's email or password.
 2. Read what the app should look like:
    - The brand skill, preloaded above (also in `.claude/skills/brand/SKILL.md`): fonts, colors, surfaces and tone.
    - `docs/spec.md` (the summary and the index), then `docs/specs/light-and-dark-mode.md` (§1.10), `docs/specs/look-and-feel.md` (§2.5 and §2.6), the sign-in screen and the menu in `docs/specs/accounts.md`, the search box in `docs/specs/search.md`, and the screens in `docs/specs/dashboard.md`, `docs/specs/pipeline.md`, `docs/specs/records.md` and `docs/specs/activities.md` (§2.6). Read other area files when a page needs them.
@@ -33,7 +33,7 @@ Set the window to 1440 x 900 first (`browser_resize`): the app is built for scre
 ## On each page
 
 1. Navigate to it and wait for the data to load (no loading placeholders left).
-2. Take a full-page screenshot with `browser_take_screenshot`, `fullPage: true`, and a plain file name with no folder, such as `dashboard-light.png` or `deal-record-dark.png`. The Playwright MCP server saves it in `.playwright-mcp/`, which git ignores. Never give a path with a folder in it, or the screenshot may land where git would commit it.
+2. Take a full-page screenshot with `browser_take_screenshot`, `fullPage: true`, and a file name that starts with `.playwright-mcp/`, such as `.playwright-mcp/dashboard-light.png` or `.playwright-mcp/deal-record-dark.png`. The Playwright MCP server saves a named file relative to the project root, not in its output folder, so a plain name like `dashboard-light.png` lands in the root. `.playwright-mcp/` is the folder git ignores.
 3. Look at the screenshot, and use `browser_snapshot` for the structure. Check:
    - **Brand:** the fonts are Instrument Sans, with Instrument Serif only for the tagline or a quote and JetBrains Mono for numbers and identifiers. The colors are the brand's, used the way the skill says. Where it's hard to tell by eye, read the computed style with `browser_evaluate`, such as `getComputedStyle(el).fontFamily` or `.color`.
    - **Spec:** the layout, top bar, current section's pill, page title and content match §2.6 (in the area files above) and the mockups. Every element the spec lists for the page is there.
