@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: what Accountable is and how it's built, as it stands today. Read this first. It's the source of truth for the product
+- `docs/spec.md`: what Accountable is and how it's built, as it stands today: a short summary of the whole product, with an index of the area files. Read this first. Together with the area files, it's the source of truth for the product
+- `docs/specs/<area>.md`: the detail of the spec, one file per product area, such as `docs/specs/deals.md`. After `docs/spec.md`, read only the area files the current change touches; the index in `docs/spec.md` says which file holds what
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, holding:
   - `intent.md`: what the change is for
   - `plan.md`: how it will be built
@@ -17,8 +18,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - Find the current change with `git branch --show-current`, and read only that change's folder. The other folders are history: don't read them.
 - If the current branch has no folder, there's no change intent to work from.
-- When a change is done, update `docs/spec.md` so it describes the whole product, including what the change added.
-- The by-eye pass in `docs/spec.md` §3 needs a person: your own by-eye pass doesn't replace it. At the end of Build, ask the person to do it, and record what they found in `docs/STATUS.md`. A change isn't ready to merge until it's recorded.
+- Keep the spec up to date in the same change: update every area file in `docs/specs/` that the change affects, and `docs/spec.md` when its summary or index changes (such as a new area file), so that together they describe the whole product, including what the change added.
+- The by-eye pass in `docs/specs/quality.md` §3 needs a person: your own by-eye pass doesn't replace it. At the end of Build, ask the person to do it, and record what they found in `docs/STATUS.md`. A change isn't ready to merge until it's recorded.
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Checks
@@ -40,6 +41,6 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 In `.claude/agents/`. Both report and change nothing:
 
 - **reviewer**: reviews a branch, a commit or a range against `docs/REVIEW.md`. Use it at Deploy.
-- **ui-check**: checks the running app in the browser against the brand skill and `docs/spec.md`. Start the app first.
+- **ui-check**: checks the running app in the browser against the brand skill and the spec (`docs/spec.md` and its area files). Start the app first.
 
 Update `docs/STATUS.md` when you finish a piece of work

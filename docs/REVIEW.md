@@ -8,10 +8,10 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
-- **Described by spec.md:** flag any code that `docs/spec.md` doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` and plan.md say, with nothing missing and nothing extra.
+- **Described by the spec:** flag any code that neither `docs/spec.md` nor an area file in `docs/specs/` describes. Flag any area file the change affects that the change didn't update, and `docs/spec.md` if its summary or index no longer matches the area files.
 - **Follows the standards:** the change follows the coding standards in `docs/STANDARDS.md`.
-- **Done:** `docs/STATUS.md` records that `npm run check` passed and that a person did the by-eye pass in `docs/spec.md` §3.
+- **Done:** `docs/STATUS.md` records that `npm run check` passed and that a person did the by-eye pass in `docs/specs/quality.md` §3.
 
 ## Important
 

@@ -32,17 +32,17 @@ Read these in full before you look at the diff:
 1. `docs/REVIEW.md`: the policy. Its passes and severities are the ones you use.
 2. `AGENTS.md`: the rules every change must follow. Breaking one is Important.
 3. `docs/STANDARDS.md`: the coding standards.
-4. `docs/spec.md`: what the product is and how it's built.
+4. `docs/spec.md`: what the product is and how it's built, with an index of the area files in `docs/specs/`. Then read the area files the change touches.
 5. `docs/changes/<branch>/intent.md` and `plan.md` for the change you're reviewing, where `<branch>` is the branch the change was made on. Read only that change's folder: the others are history. If there's no folder, say so, and check the change against the spec alone.
 6. `docs/STATUS.md`, for the Done pass.
 
 ## 3. Make one pass for each item in REVIEW.md
 
-Go through the whole change once for each pass that `docs/REVIEW.md` lists, one at a time, so that no pass gets skipped. Today they are Bugs, Security, Matches spec.md and plan.md, Described by spec.md, Follows the standards, and Done.
+Go through the whole change once for each pass that `docs/REVIEW.md` lists, one at a time, so that no pass gets skipped. Today they are Bugs, Security, Matches the spec and plan.md, Described by the spec, Follows the standards, and Done.
 
 - Read the changed files in full, not just the diff lines, so you see what the change touches. Follow a changed function to its callers and tests with Grep.
 - Check each finding against the code before you report it. Report only what you can point to, with a file and line, and leave out anything you only suspect.
-- For the Done pass, check that `docs/STATUS.md` records that `npm run check` passed and that a person did the by-eye pass in `docs/spec.md` §3. Don't run the checks yourself: they write files.
+- For the Done pass, check that `docs/STATUS.md` records that `npm run check` passed and that a person did the by-eye pass in `docs/specs/quality.md` §3. Don't run the checks yourself: they write files.
 
 ## 4. Report
 
@@ -64,8 +64,8 @@ Use the severities `docs/REVIEW.md` defines. Today those are **Important**, whic
 ### Passes
 - Bugs: <what you checked, and "nothing found" or the finding numbers>
 - Security: ...
-- Matches spec.md and plan.md: ...
-- Described by spec.md: ...
+- Matches the spec and plan.md: ...
+- Described by the spec: ...
 - Follows the standards: ...
 - Done: ...
 ```
