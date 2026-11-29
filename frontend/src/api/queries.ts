@@ -31,6 +31,7 @@ export const keys = {
   contactTimeline: (id: number) => ["timeline", "contact", id] as const,
   dealTimeline: (id: number) => ["timeline", "deal", id] as const,
   dashboard: ["dashboard"] as const,
+  me: ["me"] as const,
 };
 
 type Key = readonly unknown[];
@@ -109,6 +110,14 @@ export const useDashboard = () =>
   useQuery({
     queryKey: keys.dashboard,
     queryFn: () => unwrap(api.GET("/api/dashboard"), "Couldn't load the dashboard."),
+  });
+
+/** The signed-in person, named by the backend (R-AUTH-6). */
+export const useMe = () =>
+  useQuery({
+    queryKey: keys.me,
+    queryFn: () => unwrap(api.GET("/api/me"), "Couldn't load your account."),
+    staleTime: Infinity,
   });
 
 // --- saves -------------------------------------------------------------------

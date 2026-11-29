@@ -94,6 +94,7 @@ export function Timeline({
                   <div className={styles.meta}>
                     <span>
                       {type.label} · {relativeDay(activity.occurred_on, meta.today)}
+                      {activity.created_by_name && ` · by ${activity.created_by_name}`}
                     </span>
                     {showDeal && activity.deal_id && (
                       <span>

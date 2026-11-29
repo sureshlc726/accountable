@@ -21,6 +21,7 @@ import {
   useDeleteContact,
   useDeleteDeal,
   useDeleteOrganization,
+  useMe,
   useOrganization,
   useOrganizations,
   useUpdateActivity,
@@ -56,6 +57,7 @@ const READS: Read[] = [
   ],
   ["a deal's timeline", () => useDealTimeline(7), "/api/deals/7/timeline", "Couldn't load the timeline. Try again."],
   ["the dashboard", useDashboard, "/api/dashboard", "Couldn't load the dashboard. Try again."],
+  ["the signed-in person", useMe, "/api/me", "Couldn't load your account. Try again."],
 ];
 
 test.each(READS)("loads %s", async (_name, useRead, path) => {

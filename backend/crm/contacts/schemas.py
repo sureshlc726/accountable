@@ -64,4 +64,14 @@ class ContactOut(BaseModel):
     deal_count: int
     activity_count: int
     created_at: datetime
+    created_by_name: str | None
     updated_at: datetime
+    updated_by_name: str | None
+
+
+class ContactMatch(BaseModel):
+    """A contact found by the top bar's search, with their organization as the detail."""
+
+    id: int
+    name: str
+    organization_name: str | None

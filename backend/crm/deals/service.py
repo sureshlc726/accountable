@@ -15,12 +15,22 @@ from datetime import date
 
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
+from backend.core.auth import User
 from backend.core.clock import Clock
 from backend.core.errors import Invalid, NotFound
+from backend.core.fields import name_contains, starts_first
+from backend.core.who import created_by, updated_by
 from backend.crm.activities.tables import activities
 from backend.crm.contacts import service as contacts_service
 from backend.crm.contacts.tables import contacts
-from backend.crm.deals.schemas import DealIn, DealMove, DealOut, DealPatch, StageChangeOut
+from backend.crm.deals.schemas import (
+    DealIn,
+    DealMatch,
+    DealMove,
+    DealOut,
+    DealPatch,
+    StageChangeOut,
+)
 from backend.crm.deals.tables import deals, stage_changes
 from backend.crm.organizations import service as organizations_service
 from backend.crm.organizations.tables import organizations
@@ -91,6 +101,23 @@ def get(conn: Connection, clock: Clock, deal_id: int) -> DealOut:
     return _out(row, clock.today())
 
 
+def search(conn: Connection, q: str, limit: int) -> list[DealMatch]:
+    """Deals whose name contains `q`, ignoring case; those starting with it first."""
+    rows = conn.execute(
+        select(
+            deals.c.id,
+            deals.c.name,
+            deals.c.stage,
+            organizations.c.name.label("organization_name"),
+        )
+        .select_from(deals.outerjoin(organizations, deals.c.organization_id == organizations.c.id))
+        .where(name_contains(deals.c.name, q))
+        .order_by(*starts_first(deals.c.name, q))
+        .limit(limit)
+    ).mappings()
+    return [DealMatch.model_validate(dict(row)) for row in rows]
+
+
 def exists(conn: Connection, deal_id: int) -> bool:
     return conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is not None
 
@@ -119,10 +146,13 @@ def latest_stage_changes(conn: Connection, limit: int) -> list[StageChangeOut]:
 
 
 def _column(conn: Connection, stage: Stage, *, without: int | None = None) -> list[int]:
+    # Locked until the transaction ends, so two people moving cards in the same column
+    # at once can't number it twice. SQLite locks the whole file instead.
     ids = conn.execute(
         select(deals.c.id)
         .where(deals.c.stage == stage.value)
         .order_by(deals.c.position, deals.c.id)
+        .with_for_update()
     ).scalars()
     return [deal_id for deal_id in ids if deal_id != without]
 
@@ -172,7 +202,7 @@ def _check_links(conn: Connection, organization_id: int | None, contact_id: int 
 # --- create, update, move, delete -------------------------------------------
 
 
-def create(conn: Connection, clock: Clock, data: DealIn) -> DealOut:
+def create(conn: Connection, clock: Clock, user: User, data: DealIn) -> DealOut:
     _check_links(conn, data.organization_id, data.contact_id)
     stage = data.stage
     probability = data.probability if data.probability is not None else default_probability(stage)
@@ -197,6 +227,7 @@ def create(conn: Connection, clock: Clock, data: DealIn) -> DealOut:
             contact_id=data.contact_id,
             created_at=now,
             updated_at=now,
+            **created_by(user),
         )
         .returning(deals.c.id)
     ).scalar_one()
@@ -210,7 +241,7 @@ def _current_stage(conn: Connection, deal_id: int) -> Stage:
     return Stage(stage)
 
 
-def update_(conn: Connection, clock: Clock, deal_id: int, data: DealPatch) -> DealOut:
+def update_(conn: Connection, clock: Clock, user: User, deal_id: int, data: DealPatch) -> DealOut:
     current = _current_stage(conn, deal_id)
     changes = data.model_dump(exclude_unset=True)
     _check_links(conn, changes.get("organization_id"), changes.get("contact_id"))
@@ -224,17 +255,20 @@ def update_(conn: Connection, clock: Clock, deal_id: int, data: DealPatch) -> De
         _record_stage_change(conn, clock, deal_id, current, new_stage)
     if changes or new_stage != current:
         conn.execute(
-            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now_utc())
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(**changes, updated_at=clock.now_utc(), **updated_by(user))
         )
     return get(conn, clock, deal_id)
 
 
-def move(conn: Connection, clock: Clock, deal_id: int, data: DealMove) -> list[DealOut]:
+def move(conn: Connection, clock: Clock, user: User, deal_id: int, data: DealMove) -> list[DealOut]:
     """A card dropped on the board (R-PIPE-3). Returns the deals in the columns it
-    left and joined, in board order."""
+    left and joined, in board order. Only the moved deal records the mover: the
+    others in its columns just shift place."""
     current = _current_stage(conn, deal_id)
     _place(conn, deal_id, current, data.stage, data.index)
-    values: dict[str, object] = {"updated_at": clock.now_utc()}
+    values: dict[str, object] = {"updated_at": clock.now_utc(), **updated_by(user)}
     if data.stage != current:
         values["probability"] = default_probability(data.stage)
         if data.stage in CLOSED_STAGES:

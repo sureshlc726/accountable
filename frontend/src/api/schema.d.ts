@@ -39,6 +39,26 @@ export interface paths {
         patch: operations["activities_update"];
         trace?: never;
     };
+    "/api/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Config
+         * @description Open without a token: what the frontend needs to sign in. The key is public by design.
+         */
+        get: operations["auth_config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contacts": {
         parameters: {
             query?: never;
@@ -198,6 +218,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["auth_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -252,6 +289,23 @@ export interface paths {
         patch: operations["organizations_update"];
         trace?: never;
     };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -292,6 +346,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Deal Id */
             deal_id: number | null;
             /** Deal Name */
@@ -315,6 +371,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
         };
         /**
          * ActivityPatch
@@ -346,6 +404,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Deal Count */
             deal_count: number;
             /** Deals */
@@ -370,6 +430,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
         };
         /** ContactIn */
         ContactIn: {
@@ -385,6 +447,18 @@ export interface components {
             phone?: string | null;
             status: components["schemas"]["ContactStatus"];
         };
+        /**
+         * ContactMatch
+         * @description A contact found by the top bar's search, with their organization as the detail.
+         */
+        ContactMatch: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Organization Name */
+            organization_name: string | null;
+        };
         /** ContactOut */
         ContactOut: {
             /** Activity Count */
@@ -394,6 +468,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Deal Count */
             deal_count: number;
             /** Email */
@@ -416,6 +492,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
         };
         /**
          * ContactPatch
@@ -473,6 +551,19 @@ export interface components {
             value_cents: number;
         };
         /**
+         * DealMatch
+         * @description A deal found by the top bar's search, with its organization and stage as the detail.
+         */
+        DealMatch: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Organization Name */
+            organization_name: string | null;
+            stage: components["schemas"]["Stage"];
+        };
+        /**
          * DealMove
          * @description Where a card was dropped on the board: its column and its place in it (0 = top).
          */
@@ -496,6 +587,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Id */
             id: number;
             /** Is Late */
@@ -516,6 +609,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
             /** Value Cents */
             value_cents: number;
         };
@@ -648,6 +743,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Deal Count */
             deal_count: number;
             /** Deals */
@@ -669,6 +766,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
             /** Website */
             website: string | null;
         };
@@ -683,6 +782,18 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /**
+         * OrganizationMatch
+         * @description An organization found by the top bar's search, with its industry as the detail.
+         */
+        OrganizationMatch: {
+            /** Id */
+            id: number;
+            /** Industry */
+            industry: string | null;
+            /** Name */
+            name: string;
+        };
         /** OrganizationOut */
         OrganizationOut: {
             /** Contact Count */
@@ -692,6 +803,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
             /** Deal Count */
             deal_count: number;
             /** Id */
@@ -711,6 +824,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
             /** Website */
             website: string | null;
         };
@@ -734,6 +849,8 @@ export interface components {
             contact_id?: number | null;
             /** Contact Name */
             contact_name?: string | null;
+            /** Created By Name */
+            created_by_name?: string | null;
             /**
              * Date
              * Format: date
@@ -766,6 +883,18 @@ export interface components {
             type?: components["schemas"]["ActivityType"] | null;
         };
         /**
+         * SearchResults
+         * @description Up to 5 of each, names starting with the search first (R-SRCH-3).
+         */
+        SearchResults: {
+            /** Contacts */
+            contacts: components["schemas"]["ContactMatch"][];
+            /** Deals */
+            deals: components["schemas"]["DealMatch"][];
+            /** Organizations */
+            organizations: components["schemas"]["OrganizationMatch"][];
+        };
+        /**
          * Stage
          * @enum {string}
          */
@@ -779,6 +908,13 @@ export interface components {
             label: string;
             /** Probability */
             probability: number;
+        };
+        /** SupabaseConfig */
+        SupabaseConfig: {
+            /** Supabase Publishable Key */
+            supabase_publishable_key: string;
+            /** Supabase Url */
+            supabase_url: string;
         };
         /** TimelineEntry */
         TimelineEntry: {
@@ -806,6 +942,18 @@ export interface components {
              */
             kind: "activity" | "stage_change";
             to_stage?: components["schemas"]["Stage"] | null;
+        };
+        /**
+         * User
+         * @description The signed-in person. `name` is what the app shows and records (R-AUTH-6).
+         */
+        User: {
+            /** Email */
+            email: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
     };
     responses: never;
@@ -836,6 +984,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityOut"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -875,6 +1032,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
             };
             /** @description Not found */
             404: {
@@ -920,6 +1086,53 @@ export interface operations {
                     "application/json": components["schemas"]["ActivityOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Some fields need attention */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    auth_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupabaseConfig"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -958,6 +1171,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactOut"][];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1002,6 +1224,15 @@ export interface operations {
                     "application/json": components["schemas"]["ContactOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1042,6 +1273,15 @@ export interface operations {
                     "application/json": components["schemas"]["ContactDetail"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1079,6 +1319,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
             };
             /** @description Not found */
             404: {
@@ -1124,6 +1373,15 @@ export interface operations {
                     "application/json": components["schemas"]["ContactOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1164,6 +1422,15 @@ export interface operations {
                     "application/json": components["schemas"]["TimelineEntry"][];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1202,6 +1469,15 @@ export interface operations {
                     "application/json": components["schemas"]["Dashboard"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1238,6 +1514,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DealOut"][];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1282,6 +1567,15 @@ export interface operations {
                     "application/json": components["schemas"]["DealOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1322,6 +1616,15 @@ export interface operations {
                     "application/json": components["schemas"]["DealOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1359,6 +1662,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
             };
             /** @description Not found */
             404: {
@@ -1402,6 +1714,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DealOut"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1448,6 +1769,15 @@ export interface operations {
                     "application/json": components["schemas"]["DealOut"][];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1486,6 +1816,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimelineEntry"][];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1548,6 +1887,53 @@ export interface operations {
             };
         };
     };
+    auth_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Some fields need attention */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     meta_get: {
         parameters: {
             query?: never;
@@ -1564,6 +1950,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Meta"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1602,6 +1997,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationOut"][];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */
@@ -1646,6 +2050,15 @@ export interface operations {
                     "application/json": components["schemas"]["OrganizationOut"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1686,6 +2099,15 @@ export interface operations {
                     "application/json": components["schemas"]["OrganizationDetail"];
                 };
             };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
             /** @description Not found */
             404: {
                 headers: {
@@ -1723,6 +2145,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
             };
             /** @description Not found */
             404: {
@@ -1766,6 +2197,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationOut"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Some fields need attention */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    search_search: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description Sign in to continue */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description Not found */

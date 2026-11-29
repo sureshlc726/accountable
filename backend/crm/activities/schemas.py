@@ -68,4 +68,6 @@ class ActivityOut(BaseModel):
     follow_up_on: date | None
     done: bool
     created_at: datetime
+    created_by_name: str | None
     updated_at: datetime
+    updated_by_name: str | None

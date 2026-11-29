@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from backend.core.deps import ClockDep, EngineDep
+from backend.core.deps import ClockDep, EngineDep, UserDep
 from backend.crm import timeline
 from backend.crm.deals import service
 from backend.crm.deals.schemas import DealIn, DealMove, DealOut, DealPatch
@@ -16,9 +16,9 @@ def list_deals(engine: EngineDep, clock: ClockDep) -> list[DealOut]:
 
 
 @router.post("", name="create", status_code=201)
-def create_deal(data: DealIn, engine: EngineDep, clock: ClockDep) -> DealOut:
+def create_deal(data: DealIn, engine: EngineDep, clock: ClockDep, user: UserDep) -> DealOut:
     with engine.begin() as conn:
-        return service.create(conn, clock, data)
+        return service.create(conn, clock, user, data)
 
 
 @router.get("/{deal_id}", name="get")
@@ -34,15 +34,19 @@ def deal_timeline(deal_id: int, engine: EngineDep, clock: ClockDep) -> list[Time
 
 
 @router.patch("/{deal_id}", name="update")
-def update_deal(deal_id: int, data: DealPatch, engine: EngineDep, clock: ClockDep) -> DealOut:
+def update_deal(
+    deal_id: int, data: DealPatch, engine: EngineDep, clock: ClockDep, user: UserDep
+) -> DealOut:
     with engine.begin() as conn:
-        return service.update_(conn, clock, deal_id, data)
+        return service.update_(conn, clock, user, deal_id, data)
 
 
 @router.post("/{deal_id}/move", name="move")
-def move_deal(deal_id: int, data: DealMove, engine: EngineDep, clock: ClockDep) -> list[DealOut]:
+def move_deal(
+    deal_id: int, data: DealMove, engine: EngineDep, clock: ClockDep, user: UserDep
+) -> list[DealOut]:
     with engine.begin() as conn:
-        return service.move(conn, clock, deal_id, data)
+        return service.move(conn, clock, user, deal_id, data)
 
 
 @router.delete("/{deal_id}", name="delete", status_code=204)

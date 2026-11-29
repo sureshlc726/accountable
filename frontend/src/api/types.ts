@@ -36,3 +36,10 @@ export type MonthPoint = S["MonthPoint"];
 export type FunnelStep = S["FunnelStep"];
 export type FollowUp = S["FollowUp"];
 export type RecentEntry = S["RecentEntry"];
+
+export type SearchResults = S["SearchResults"];
+export type OrganizationMatch = S["OrganizationMatch"];
+export type ContactMatch = S["ContactMatch"];
+export type DealMatch = S["DealMatch"];
+
+export type Me = S["User"];

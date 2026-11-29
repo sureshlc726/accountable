@@ -4,6 +4,8 @@ from datetime import date
 
 from sqlalchemy import Connection
 
+from backend.conftest import SIGNED_IN
+from backend.core.auth import User
 from backend.core.clock import Clock
 from backend.crm.activities import service as activities_service
 from backend.crm.activities.schemas import ActivityIn, ActivityOut
@@ -17,11 +19,14 @@ from backend.crm.organizations import service as organizations_service
 from backend.crm.organizations.schemas import OrganizationIn, OrganizationOut
 from backend.crm.stages import Stage
 
+# Who adds records made by the factories, unless a test says otherwise.
+SOMEONE = SIGNED_IN.as_user()
+
 
 def organization(
-    conn: Connection, clock: Clock, name: str = "Northwind Ltd", **fields
+    conn: Connection, clock: Clock, name: str = "Northwind Ltd", *, by: User = SOMEONE, **fields
 ) -> OrganizationOut:
-    return organizations_service.create(conn, clock, OrganizationIn(name=name, **fields))
+    return organizations_service.create(conn, clock, by, OrganizationIn(name=name, **fields))
 
 
 def contact(
@@ -29,9 +34,11 @@ def contact(
     clock: Clock,
     name: str = "Ana Ruiz",
     status: ContactStatus = ContactStatus.lead,
+    *,
+    by: User = SOMEONE,
     **fields,
 ) -> ContactOut:
-    return contacts_service.create(conn, clock, ContactIn(name=name, status=status, **fields))
+    return contacts_service.create(conn, clock, by, ContactIn(name=name, status=status, **fields))
 
 
 def deal(
@@ -40,10 +47,12 @@ def deal(
     name: str = "POS rollout",
     stage: Stage = Stage.new,
     value_cents: int = 1_000_000,
+    *,
+    by: User = SOMEONE,
     **fields,
 ) -> DealOut:
     return deals_service.create(
-        conn, clock, DealIn(name=name, stage=stage, value_cents=value_cents, **fields)
+        conn, clock, by, DealIn(name=name, stage=stage, value_cents=value_cents, **fields)
     )
 
 
@@ -56,11 +65,13 @@ def activity(
     type: ActivityType = ActivityType.note,
     description: str = "Spoke about pricing",
     occurred_on: date | None = None,
+    by: User = SOMEONE,
     **fields,
 ) -> ActivityOut:
     return activities_service.create(
         conn,
         clock,
+        by,
         ActivityIn(
             type=type,
             contact_id=contact_id,

@@ -167,3 +167,16 @@ test("a failed delete says so and stays on the page", async () => {
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
 });
+
+test("the details panel says who added the organization and who last changed it (R-AUTH-9)", async () => {
+  showPage({
+    ...northwind,
+    created_at: "2026-11-03T12:00:00Z",
+    created_by_name: "Ana Ruiz",
+    updated_at: "2026-11-20T12:00:00Z",
+    updated_by_name: "Ben Ode",
+  });
+  expect(
+    await screen.findByText("Added by Ana Ruiz on 3 Nov 2026 · Last changed by Ben Ode on 20 Nov 2026"),
+  ).toBeInTheDocument();
+});

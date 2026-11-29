@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import Engine, func, inspect, select
 
 from backend.core.clock import Clock
-from backend.core.db import make_engine
+from backend.core.db import make_engine, sqlite_url
 from backend.core.settings import REPO_ROOT
 from backend.crm.activities.tables import activities
 from backend.crm.contacts.tables import contacts
@@ -106,7 +106,7 @@ def test_stage_histories_match_each_deal_path(seeded: Engine) -> None:
 
 def test_same_day_gives_identical_data_and_another_day_shifts_it(tmp_path) -> None:
     clock = Clock(fixed_today=TODAY, tz_name="UTC")
-    first, second, later = (make_engine(tmp_path / f"{n}.db") for n in ("a", "b", "c"))
+    first, second, later = (make_engine(sqlite_url(tmp_path / f"{n}.db")) for n in ("a", "b", "c"))
     from backend.core.migrate import upgrade_to_head
 
     for engine in (first, second, later):
@@ -172,6 +172,34 @@ def test_seed_command_applies_migrations_to_a_new_file(tmp_path) -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    engine = make_engine(target)
+    engine = make_engine(sqlite_url(target))
     assert "alembic_version" in inspect(engine).get_table_names()
     assert len(_rows(engine, deals)) == 120
+
+
+def test_every_sample_record_is_added_by_sample_data(seeded: Engine) -> None:
+    for table in (organizations, contacts, deals, activities):
+        rows = _rows(seeded, table)
+        assert {r["created_by_name"] for r in rows} == {"Sample data"}, table.name
+        assert {r["updated_by_name"] for r in rows} == {"Sample data"}, table.name
+        assert {r["created_by_id"] for r in rows} == {None}, table.name
+        assert {r["updated_by_id"] for r in rows} == {None}, table.name
+
+
+def test_on_postgres_the_id_sequences_move_past_the_sample_ids() -> None:
+    # The sample data is inserted with its own ids, which don't move Postgres's sequences,
+    # so the next record added would get id 1 again.
+    from sqlalchemy.dialects import postgresql
+
+    from backend.seed.build import id_sequence_resets
+
+    sql = [
+        str(statement.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
+        for statement in id_sequence_resets()
+    ]
+    assert len(sql) == 5
+    assert (
+        "SELECT setval(pg_get_serial_sequence('organizations', 'id'), "
+        "(SELECT max(organizations.id) AS max_1 \nFROM organizations)) AS setval_1"
+    ) in sql
+    assert all("pg_get_serial_sequence" in statement for statement in sql)

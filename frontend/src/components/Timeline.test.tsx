@@ -50,3 +50,12 @@ test("stage-change entries have no Edit or Delete; activities have both", () => 
   // On a contact's timeline, an activity on a deal links to the deal.
   expect(within(items[1]!).getByRole("link", { name: "POS rollout" })).toHaveAttribute("href", "/deals/3");
 });
+
+test("each activity says who logged it (R-AUTH-9)", () => {
+  renderTimeline([
+    activityEntry(activity({ id: 1, description: "Called", created_by_name: "Ana Ruiz" })),
+    activityEntry(activity({ id: 2, description: "Old note", type: "note", created_by_name: null })),
+  ]);
+  expect(screen.getByText(/Call · Today · by Ana Ruiz/)).toBeInTheDocument();
+  expect(screen.getByText(/^Note · Today$/)).toBeInTheDocument();
+});

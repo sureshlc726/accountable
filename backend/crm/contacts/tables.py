@@ -4,6 +4,7 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Tab
 
 from backend.core.db import metadata
 from backend.core.types import UtcDateTime
+from backend.core.who import who_columns
 
 
 class ContactStatus(StrEnum):
@@ -31,5 +32,6 @@ contacts = Table(
     ),
     Column("created_at", UtcDateTime(), nullable=False),
     Column("updated_at", UtcDateTime(), nullable=False),
+    *who_columns(),
     CheckConstraint(f"status IN ({_statuses})", name="status"),
 )

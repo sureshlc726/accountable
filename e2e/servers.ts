@@ -4,6 +4,7 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
+import { STAND_IN_URL } from "./people";
 
 export const E2E = {
   today: "2026-11-27",
@@ -21,8 +22,19 @@ export const python = join(root, ".venv", isWin ? "Scripts" : "bin", isWin ? "py
 
 export type WorkerServers = { web: string; api: string; db: string; env: NodeJS.ProcessEnv; stop: () => void };
 
+/** Each backend has its own SQLite file and signs people in through the stand-in on this
+ * computer, so the tests never reach Supabase. */
 export function backendEnv(db: string): NodeJS.ProcessEnv {
-  return { ...process.env, ACCOUNTABLE_DB: db, ACCOUNTABLE_TODAY: E2E.today, ACCOUNTABLE_TZ: E2E.tz };
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    ACCOUNTABLE_DB: db,
+    ACCOUNTABLE_TODAY: E2E.today,
+    ACCOUNTABLE_TZ: E2E.tz,
+    SUPABASE_URL: STAND_IN_URL,
+    SUPABASE_PUBLISHABLE_KEY: "stand-in-publishable-key",
+  };
+  delete env.DATABASE_URL;
+  return env;
 }
 
 function start(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): ChildProcess {

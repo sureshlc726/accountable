@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { act, renderHook } from "@testing-library/react";
 import { SRC } from "../test/tokens";
-import { readMode, setMode, subscribe, useMode } from "./theme";
+import { readChoice, setChoice, subscribe, useMode, useThemeChoice } from "./theme";
 
 const KEY = "accountable.mode";
 const html = document.documentElement;
@@ -13,52 +13,110 @@ function storageThrowsOn(method: "getItem" | "setItem") {
   });
 }
 
+/** A device whose light or dark setting the test controls, like matchMedia. */
+function device(initiallyDark: boolean) {
+  const listeners = new Set<() => void>();
+  const query = {
+    matches: initiallyDark,
+    media: "(prefers-color-scheme: dark)",
+    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+  };
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => query),
+  );
+  return {
+    listening: () => listeners.size,
+    turn(dark: boolean) {
+      query.matches = dark;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
 beforeEach(() => {
-  setMode("light");
+  setChoice("light");
   localStorage.clear();
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-test("starts in light mode with empty storage", () => {
-  expect(readMode()).toBe("light");
-});
-
-test("reads a saved dark mode", () => {
-  localStorage.setItem(KEY, "dark");
-  expect(readMode()).toBe("dark");
-});
-
-test("treats any other saved value as light", () => {
-  for (const junk of ["light", "Dark", "night", ""]) {
+test("System is the choice when nothing, or anything unknown, is saved (R-MODE-1)", () => {
+  expect(readChoice()).toBe("system");
+  for (const junk of ["Dark", "night", ""]) {
     localStorage.setItem(KEY, junk);
-    expect(readMode()).toBe("light");
+    expect(readChoice()).toBe("system");
   }
 });
 
-test("treats storage that throws on read as light, with no error", () => {
+test("a saved light or dark from before System existed still works", () => {
+  localStorage.setItem(KEY, "dark");
+  expect(readChoice()).toBe("dark");
+  localStorage.setItem(KEY, "light");
+  expect(readChoice()).toBe("light");
+});
+
+test("blocked storage means System, with no error (R-MODE-3)", () => {
   storageThrowsOn("getItem");
   const consoleError = vi.spyOn(console, "error");
-  expect(readMode()).toBe("light");
+  expect(readChoice()).toBe("system");
   expect(consoleError).not.toHaveBeenCalled();
 });
 
-test("setMode switches <html> and saves the choice", () => {
-  setMode("dark");
+test("each choice applies at once and is saved", () => {
+  device(true);
+  setChoice("dark");
   expect(html).toHaveAttribute("data-theme", "dark");
   expect(localStorage.getItem(KEY)).toBe("dark");
 
-  setMode("light");
+  setChoice("light");
   expect(html).not.toHaveAttribute("data-theme");
   expect(localStorage.getItem(KEY)).toBe("light");
+
+  setChoice("system");
+  expect(html).toHaveAttribute("data-theme", "dark");
+  expect(localStorage.getItem(KEY)).toBe("system");
 });
 
-test("switching still works for the session when storage throws on write", () => {
+test("System follows the device as it changes, with no reload (R-MODE-6)", () => {
+  const phone = device(false);
+  const { result } = renderHook(() => useMode());
+  act(() => setChoice("system"));
+  expect(html).not.toHaveAttribute("data-theme");
+
+  act(() => phone.turn(true));
+  expect(html).toHaveAttribute("data-theme", "dark");
+  expect(result.current).toBe("dark");
+
+  act(() => phone.turn(false));
+  expect(html).not.toHaveAttribute("data-theme");
+  expect(result.current).toBe("light");
+});
+
+test("Light and Dark stop following the device", () => {
+  const phone = device(false);
+  setChoice("system");
+  expect(phone.listening()).toBe(1);
+  setChoice("light");
+  expect(phone.listening()).toBe(0);
+  phone.turn(true);
+  expect(html).not.toHaveAttribute("data-theme");
+});
+
+test("with no matchMedia, System is light", () => {
+  vi.stubGlobal("matchMedia", undefined);
+  setChoice("system");
+  expect(html).not.toHaveAttribute("data-theme");
+});
+
+test("switching still works for the visit when storage throws on write", () => {
   storageThrowsOn("setItem");
   const { result } = renderHook(() => useMode());
-  act(() => setMode("dark"));
+  act(() => setChoice("dark"));
   expect(html).toHaveAttribute("data-theme", "dark");
   expect(result.current).toBe("dark");
 });
@@ -66,21 +124,22 @@ test("switching still works for the session when storage throws on write", () =>
 test("subscribers hear about each change until they unsubscribe", () => {
   const listener = vi.fn();
   const unsubscribe = subscribe(listener);
-  setMode("dark");
-  setMode("light");
+  setChoice("dark");
+  setChoice("light");
   expect(listener).toHaveBeenCalledTimes(2);
   unsubscribe();
-  setMode("dark");
+  setChoice("dark");
   expect(listener).toHaveBeenCalledTimes(2);
 });
 
-test("useMode re-renders with the new mode", () => {
-  const { result } = renderHook(() => useMode());
-  expect(result.current).toBe("light");
-  act(() => setMode("dark"));
-  expect(result.current).toBe("dark");
-  act(() => setMode("light"));
-  expect(result.current).toBe("light");
+test("useThemeChoice gives the choice and changes it; useMode gives the mode shown", () => {
+  device(true);
+  const choice = renderHook(() => useThemeChoice());
+  const mode = renderHook(() => useMode());
+  expect(choice.result.current[0]).toBe("light");
+  act(() => choice.result.current[1]("system"));
+  expect(choice.result.current[0]).toBe("system");
+  expect(mode.result.current).toBe("dark");
 });
 
 describe("the inline script in index.html", () => {
@@ -99,25 +158,40 @@ describe("the inline script in index.html", () => {
   });
 
   test("applies a saved dark mode, using the same key and value as theme.ts", () => {
-    setMode("dark");
+    device(false);
+    setChoice("dark");
     html.removeAttribute("data-theme");
     runInlineScript();
     expect(html).toHaveAttribute("data-theme", "dark");
   });
 
-  test("leaves light mode alone for a saved light, a junk value or nothing saved", () => {
-    for (const saved of ["light", "night", null]) {
+  test("follows a dark device for System, nothing saved or a junk value", () => {
+    device(true);
+    for (const saved of ["system", "night", null]) {
+      html.removeAttribute("data-theme");
       if (saved === null) localStorage.clear();
       else localStorage.setItem(KEY, saved);
       runInlineScript();
-      expect(html).not.toHaveAttribute("data-theme");
+      expect(html, String(saved)).toHaveAttribute("data-theme", "dark");
     }
   });
 
-  test("leaves light mode alone, with no error, when storage throws", () => {
-    localStorage.setItem(KEY, "dark");
+  test("leaves light mode alone for a saved light, or System on a light device", () => {
+    device(true);
+    localStorage.setItem(KEY, "light");
+    runInlineScript();
+    expect(html).not.toHaveAttribute("data-theme");
+
+    device(false);
+    localStorage.setItem(KEY, "system");
+    runInlineScript();
+    expect(html).not.toHaveAttribute("data-theme");
+  });
+
+  test("follows the device, with no error, when storage throws", () => {
+    device(true);
     storageThrowsOn("getItem");
     expect(runInlineScript).not.toThrow();
-    expect(html).not.toHaveAttribute("data-theme");
+    expect(html).toHaveAttribute("data-theme", "dark");
   });
 });

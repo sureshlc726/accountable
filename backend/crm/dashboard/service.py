@@ -175,6 +175,7 @@ def recent(
                     deal_name=a.deal_name,
                     organization_id=_org_of(a.deal_id, a.contact_id, orgs)[0],
                     organization_name=_org_of(a.deal_id, a.contact_id, orgs)[1],
+                    created_by_name=a.created_by_name,
                 )
             )
     names = {d.id: d.name for d in all_deals}

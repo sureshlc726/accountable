@@ -29,6 +29,13 @@
   color: var(--ink-muted);
   font-size: 15px;
 }
+/* Search, Add deal and the initials need the room: with the tagline, the bar needs about
+   1500px of window, so it hides below 1520px (1280 and 1440 screens included). */
+@media (max-width: 1519px) {
+  .word i {
+    display: none;
+  }
+}
 .nav {
   display: flex;
   gap: 4px;

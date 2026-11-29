@@ -6,7 +6,16 @@ import { ApiError } from "../../api/client";
 import { useMeta } from "../../api/meta";
 import { useContact, useContactTimeline, useDeleteContact } from "../../api/queries";
 import { ConfirmDelete, contactDeleteText } from "../../components/ConfirmDelete";
-import { DateText, LatePill, LoadingPanel, Money, StagePill, StatusPill, ErrorPanel } from "../../components/Display";
+import {
+  AddedBy,
+  DateText,
+  ErrorPanel,
+  LatePill,
+  LoadingPanel,
+  Money,
+  StagePill,
+  StatusPill,
+} from "../../components/Display";
 import { NotFound } from "../../components/NotFound";
 import { Details, RecordHeader, recordStyles as styles } from "../../components/RecordLayout";
 import { Timeline } from "../../components/Timeline";
@@ -63,6 +72,7 @@ export function ContactPage() {
                 ["Phone", contact.phone && <span className="mono">{contact.phone}</span>],
               ]}
             />
+            <AddedBy record={contact} />
           </section>
           <section className="panel" aria-label="Deals">
             <div className={styles.sectionHead}>

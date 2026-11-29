@@ -10,6 +10,8 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:local-auth": "node scripts/dev.mjs --local-auth",
+    "start": "node scripts/start.mjs",
     "seed": "node scripts/seed.mjs",
     "gen:api": "node scripts/gen-api.mjs",
     "check": "node scripts/check.mjs",

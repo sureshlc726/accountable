@@ -3,6 +3,7 @@
 import pytest
 from sqlalchemy import Connection, func, select
 
+from backend.conftest import SIGNED_IN
 from backend.core.clock import Clock
 from backend.core.errors import NotFound
 from backend.crm.activities import service as activities_service
@@ -14,6 +15,8 @@ from backend.crm.deals.tables import stage_changes
 from backend.crm.organizations import service as organizations_service
 from backend.crm.stages import Stage
 from backend.crm.tests import factories as make
+
+USER = SIGNED_IN.as_user()
 
 
 def _count(conn: Connection, table, *where) -> int:
@@ -59,7 +62,7 @@ def test_deleting_a_deal_deletes_its_activities_and_stage_changes(
 ) -> None:
     deal = make.deal(conn, clock)
     keep = make.deal(conn, clock, "Keep")
-    deals_service.update_(conn, clock, deal.id, DealPatch(stage=Stage.qualified))
+    deals_service.update_(conn, clock, USER, deal.id, DealPatch(stage=Stage.qualified))
     make.activity(conn, clock, deal_id=deal.id)
     kept_activity = make.activity(conn, clock, deal_id=keep.id)
 

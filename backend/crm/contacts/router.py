@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from backend.core.deps import ClockDep, EngineDep
+from backend.core.deps import ClockDep, EngineDep, UserDep
 from backend.crm import timeline
 from backend.crm.contacts import service
 from backend.crm.contacts.schemas import ContactIn, ContactOut, ContactPatch
@@ -23,9 +23,11 @@ def list_contacts(engine: EngineDep, status: ContactStatus | None = None) -> lis
 
 
 @router.post("", name="create", status_code=201)
-def create_contact(data: ContactIn, engine: EngineDep, clock: ClockDep) -> ContactOut:
+def create_contact(
+    data: ContactIn, engine: EngineDep, clock: ClockDep, user: UserDep
+) -> ContactOut:
     with engine.begin() as conn:
-        return service.create(conn, clock, data)
+        return service.create(conn, clock, user, data)
 
 
 @router.get("/{contact_id}", name="get")
@@ -45,10 +47,10 @@ def contact_timeline(contact_id: int, engine: EngineDep) -> list[TimelineEntry]:
 
 @router.patch("/{contact_id}", name="update")
 def update_contact(
-    contact_id: int, data: ContactPatch, engine: EngineDep, clock: ClockDep
+    contact_id: int, data: ContactPatch, engine: EngineDep, clock: ClockDep, user: UserDep
 ) -> ContactOut:
     with engine.begin() as conn:
-        return service.update_(conn, clock, contact_id, data)
+        return service.update_(conn, clock, user, contact_id, data)
 
 
 @router.delete("/{contact_id}", name="delete", status_code=204)

@@ -3,14 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Applies the saved mode before the first paint, so a dark page never flashes light.
+      // Applies the theme before the first paint, so a dark page never flashes light.
       // src/lib/theme.ts uses the same key and values; keep them in step.
+      // Dark, or System (also nothing saved, a junk value or blocked storage) on a dark device.
+      var savedTheme = null;
       try {
-        if (localStorage.getItem("accountable.mode") === "dark") {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
+        savedTheme = localStorage.getItem("accountable.mode");
       } catch {
-        // Blocked storage: stay in light mode.
+        // Blocked storage: System.
+      }
+      var darkDevice = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (savedTheme === "dark" || (savedTheme !== "light" && darkDevice)) {
+        document.documentElement.setAttribute("data-theme", "dark");
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

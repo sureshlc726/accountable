@@ -94,6 +94,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
           "deal_id": {
             "anyOf": [
               {
@@ -152,6 +163,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
           }
         },
         "required": [
@@ -166,7 +188,9 @@
           "follow_up_on",
           "done",
           "created_at",
-          "updated_at"
+          "created_by_name",
+          "updated_at",
+          "updated_by_name"
         ],
         "title": "ActivityOut",
         "type": "object"
@@ -255,6 +279,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
           "deal_count": {
             "title": "Deal Count",
             "type": "integer"
@@ -336,6 +371,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
           }
         },
         "required": [
@@ -350,7 +396,9 @@
           "deal_count",
           "activity_count",
           "created_at",
+          "created_by_name",
           "updated_at",
+          "updated_by_name",
           "deals"
         ],
         "title": "ContactDetail",
@@ -418,6 +466,37 @@
         "title": "ContactIn",
         "type": "object"
       },
+      "ContactMatch": {
+        "description": "A contact found by the top bar's search, with their organization as the detail.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "organization_name"
+        ],
+        "title": "ContactMatch",
+        "type": "object"
+      },
       "ContactOut": {
         "properties": {
           "activity_count": {
@@ -428,6 +507,17 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
           },
           "deal_count": {
             "title": "Deal Count",
@@ -503,6 +593,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
           }
         },
         "required": [
@@ -517,7 +618,9 @@
           "deal_count",
           "activity_count",
           "created_at",
-          "updated_at"
+          "created_by_name",
+          "updated_at",
+          "updated_by_name"
         ],
         "title": "ContactOut",
         "type": "object"
@@ -725,6 +828,41 @@
         "title": "DealIn",
         "type": "object"
       },
+      "DealMatch": {
+        "description": "A deal found by the top bar's search, with its organization and stage as the detail.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stage",
+          "organization_name"
+        ],
+        "title": "DealMatch",
+        "type": "object"
+      },
       "DealMove": {
         "additionalProperties": false,
         "description": "Where a card was dropped on the board: its column and its place in it (0 = top).",
@@ -790,6 +928,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -840,6 +989,17 @@
             "title": "Updated At",
             "type": "string"
           },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
           "value_cents": {
             "title": "Value Cents",
             "type": "integer"
@@ -860,7 +1020,9 @@
           "is_late",
           "activity_count",
           "created_at",
-          "updated_at"
+          "created_by_name",
+          "updated_at",
+          "updated_by_name"
         ],
         "title": "DealOut",
         "type": "object"
@@ -1234,6 +1396,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
           "deal_count": {
             "title": "Deal Count",
             "type": "integer"
@@ -1288,6 +1461,17 @@
             "title": "Updated At",
             "type": "string"
           },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
           "website": {
             "anyOf": [
               {
@@ -1311,7 +1495,9 @@
           "open_deal_count",
           "open_value_cents",
           "created_at",
+          "created_by_name",
           "updated_at",
+          "updated_by_name",
           "contacts",
           "deals"
         ],
@@ -1365,6 +1551,37 @@
         "title": "OrganizationIn",
         "type": "object"
       },
+      "OrganizationMatch": {
+        "description": "An organization found by the top bar's search, with its industry as the detail.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "industry"
+        ],
+        "title": "OrganizationMatch",
+        "type": "object"
+      },
       "OrganizationOut": {
         "properties": {
           "contact_count": {
@@ -1375,6 +1592,17 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
           },
           "deal_count": {
             "title": "Deal Count",
@@ -1423,6 +1651,17 @@
             "title": "Updated At",
             "type": "string"
           },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
           "website": {
             "anyOf": [
               {
@@ -1446,7 +1685,9 @@
           "open_deal_count",
           "open_value_cents",
           "created_at",
-          "updated_at"
+          "created_by_name",
+          "updated_at",
+          "updated_by_name"
         ],
         "title": "OrganizationOut",
         "type": "object"
@@ -1526,6 +1767,17 @@
               }
             ],
             "title": "Contact Name"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
           },
           "date": {
             "format": "date",
@@ -1638,6 +1890,39 @@
         "title": "RecentEntry",
         "type": "object"
       },
+      "SearchResults": {
+        "description": "Up to 5 of each, names starting with the search first (R-SRCH-3).",
+        "properties": {
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactMatch"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "deals": {
+            "items": {
+              "$ref": "#/components/schemas/DealMatch"
+            },
+            "title": "Deals",
+            "type": "array"
+          },
+          "organizations": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizationMatch"
+            },
+            "title": "Organizations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "organizations",
+          "contacts",
+          "deals"
+        ],
+        "title": "SearchResults",
+        "type": "object"
+      },
       "Stage": {
         "enum": [
           "new",
@@ -1675,6 +1960,24 @@
           "is_open"
         ],
         "title": "StageMeta",
+        "type": "object"
+      },
+      "SupabaseConfig": {
+        "properties": {
+          "supabase_publishable_key": {
+            "title": "Supabase Publishable Key",
+            "type": "string"
+          },
+          "supabase_url": {
+            "title": "Supabase Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supabase_url",
+          "supabase_publishable_key"
+        ],
+        "title": "SupabaseConfig",
         "type": "object"
       },
       "TimelineEntry": {
@@ -1762,6 +2065,37 @@
         ],
         "title": "TimelineEntry",
         "type": "object"
+      },
+      "User": {
+        "description": "The signed-in person. `name` is what the app shows and records (R-AUTH-6).",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name"
+        ],
+        "title": "User",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "A Supabase access token",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -1795,6 +2129,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1816,6 +2160,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create",
         "tags": [
           "activities"
@@ -1840,6 +2189,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1861,6 +2220,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete",
         "tags": [
           "activities"
@@ -1900,6 +2264,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1921,9 +2295,56 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update",
         "tags": [
           "activities"
+        ]
+      }
+    },
+    "/api/config": {
+      "get": {
+        "description": "Open without a token: what the frontend needs to sign in. The key is public by design.",
+        "operationId": "auth_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupabaseConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Some fields need attention"
+          }
+        },
+        "summary": "Config",
+        "tags": [
+          "auth"
         ]
       }
     },
@@ -1963,6 +2384,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1984,6 +2415,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List",
         "tags": [
           "contacts"
@@ -2012,6 +2448,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2033,6 +2479,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create",
         "tags": [
           "contacts"
@@ -2057,6 +2508,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2078,6 +2539,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete",
         "tags": [
           "contacts"
@@ -2107,6 +2573,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2128,6 +2604,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get",
         "tags": [
           "contacts"
@@ -2167,6 +2648,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2188,6 +2679,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update",
         "tags": [
           "contacts"
@@ -2223,6 +2719,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2244,6 +2750,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Timeline",
         "tags": [
           "contacts"
@@ -2264,6 +2775,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2285,6 +2806,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get",
         "tags": [
           "dashboard"
@@ -2309,6 +2835,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2330,6 +2866,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List",
         "tags": [
           "deals"
@@ -2358,6 +2899,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2379,6 +2930,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create",
         "tags": [
           "deals"
@@ -2403,6 +2959,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2424,6 +2990,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete",
         "tags": [
           "deals"
@@ -2453,6 +3024,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2474,6 +3055,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get",
         "tags": [
           "deals"
@@ -2513,6 +3099,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2534,6 +3130,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update",
         "tags": [
           "deals"
@@ -2579,6 +3180,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2600,6 +3211,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Move",
         "tags": [
           "deals"
@@ -2635,6 +3251,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2656,6 +3282,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Timeline",
         "tags": [
           "deals"
@@ -2707,19 +3338,29 @@
         ]
       }
     },
-    "/api/meta": {
+    "/api/me": {
       "get": {
-        "operationId": "meta_get",
+        "operationId": "auth_me",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Meta"
+                  "$ref": "#/components/schemas/User"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
           },
           "404": {
             "content": {
@@ -2742,6 +3383,67 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Some fields need attention"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get",
         "tags": [
           "meta"
@@ -2766,6 +3468,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2787,6 +3499,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List",
         "tags": [
           "organizations"
@@ -2815,6 +3532,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2836,6 +3563,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create",
         "tags": [
           "organizations"
@@ -2860,6 +3592,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2881,6 +3623,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete",
         "tags": [
           "organizations"
@@ -2910,6 +3657,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2931,6 +3688,11 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get",
         "tags": [
           "organizations"
@@ -2970,6 +3732,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2991,9 +3763,82 @@
             "description": "Some fields need attention"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update",
         "tags": [
           "organizations"
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "search_search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Some fields need attention"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search",
+        "tags": [
+          "search"
         ]
       }
     }

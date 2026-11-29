@@ -56,4 +56,14 @@ class OrganizationOut(BaseModel):
     open_deal_count: int
     open_value_cents: int
     created_at: datetime
+    created_by_name: str | None
     updated_at: datetime
+    updated_by_name: str | None
+
+
+class OrganizationMatch(BaseModel):
+    """An organization found by the top bar's search, with its industry as the detail."""
+
+    id: int
+    name: str
+    industry: str | None

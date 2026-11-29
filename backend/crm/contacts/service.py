@@ -2,10 +2,13 @@
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
+from backend.core.auth import User
 from backend.core.clock import Clock
 from backend.core.errors import Invalid, NotFound
+from backend.core.fields import name_contains, starts_first
+from backend.core.who import created_by, updated_by
 from backend.crm.activities.tables import activities
-from backend.crm.contacts.schemas import ContactIn, ContactOut, ContactPatch
+from backend.crm.contacts.schemas import ContactIn, ContactMatch, ContactOut, ContactPatch
 from backend.crm.contacts.tables import ContactStatus, contacts
 from backend.crm.deals.tables import deals
 from backend.crm.organizations import service as organizations_service
@@ -50,6 +53,20 @@ def get(conn: Connection, contact_id: int) -> ContactOut:
     return ContactOut.model_validate(dict(row))
 
 
+def search(conn: Connection, q: str, limit: int) -> list[ContactMatch]:
+    """Contacts whose name contains `q`, ignoring case; those starting with it first."""
+    rows = conn.execute(
+        select(contacts.c.id, contacts.c.name, organizations.c.name.label("organization_name"))
+        .select_from(
+            contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+        )
+        .where(name_contains(contacts.c.name, q))
+        .order_by(*starts_first(contacts.c.name, q))
+        .limit(limit)
+    ).mappings()
+    return [ContactMatch.model_validate(dict(row)) for row in rows]
+
+
 def exists(conn: Connection, contact_id: int) -> bool:
     return (
         conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is not None
@@ -64,18 +81,22 @@ def _check_organization(conn: Connection, organization_id: int | None) -> None:
         )
 
 
-def create(conn: Connection, clock: Clock, data: ContactIn) -> ContactOut:
+def create(conn: Connection, clock: Clock, user: User, data: ContactIn) -> ContactOut:
     _check_organization(conn, data.organization_id)
     now = clock.now_utc()
     values = data.model_dump()
     values["status"] = data.status.value
     new_id = conn.execute(
-        insert(contacts).values(**values, created_at=now, updated_at=now).returning(contacts.c.id)
+        insert(contacts)
+        .values(**values, created_at=now, updated_at=now, **created_by(user))
+        .returning(contacts.c.id)
     ).scalar_one()
     return get(conn, new_id)
 
 
-def update_(conn: Connection, clock: Clock, contact_id: int, data: ContactPatch) -> ContactOut:
+def update_(
+    conn: Connection, clock: Clock, user: User, contact_id: int, data: ContactPatch
+) -> ContactOut:
     get(conn, contact_id)
     changes = data.model_dump(exclude_unset=True)
     if "organization_id" in changes:
@@ -86,7 +107,7 @@ def update_(conn: Connection, clock: Clock, contact_id: int, data: ContactPatch)
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**changes, updated_at=clock.now_utc())
+            .values(**changes, updated_at=clock.now_utc(), **updated_by(user))
         )
     return get(conn, contact_id)
 

@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import Column, Integer, MetaData, Table, insert, select, text
 from sqlalchemy.exc import StatementError
 
-from backend.core.db import make_engine
+from backend.core.db import make_engine, sqlite_url
 from backend.core.types import UtcDateTime
 
 
@@ -12,7 +12,7 @@ from backend.core.types import UtcDateTime
 def table_and_engine(tmp_path):
     meta = MetaData()
     table = Table("t", meta, Column("id", Integer, primary_key=True), Column("at", UtcDateTime()))
-    engine = make_engine(tmp_path / "types.db")
+    engine = make_engine(sqlite_url(tmp_path / "types.db"))
     meta.create_all(engine)
     return table, engine
 

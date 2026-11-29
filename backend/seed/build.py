@@ -1,8 +1,9 @@
-"""Sample data (R-SEED-1 to 5).
+"""Sample data (R-SEED-1 to 6).
 
 Every date is worked out from today, so the dashboard always looks current. A
 fixed random seed means the same day always gives the same data. Everything is
-replaced in one transaction, so it's safe while the app is running.
+replaced in one transaction, so it's safe while the app is running. Every record
+is added by "Sample data", with no user id.
 """
 
 import random
@@ -11,7 +12,18 @@ from collections import Counter
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import pairwise
 
-from sqlalchemy import Engine, delete, insert
+from sqlalchemy import (
+    Connection,
+    Engine,
+    Select,
+    String,
+    delete,
+    exists,
+    func,
+    insert,
+    literal,
+    select,
+)
 
 from backend.core.clock import Clock
 from backend.crm.activities.tables import ActivityType, activities
@@ -26,6 +38,15 @@ OPEN_COUNTS = {Stage.new: 16, Stage.qualified: 15, Stage.proposal: 13, Stage.neg
 WON_COUNT, LOST_COUNT = 40, 25
 LATE_COUNT = 8
 OPEN_PATH = [Stage.new, Stage.qualified, Stage.proposal, Stage.negotiation]
+# Who added each sample record (R-SEED-6): a name with no person behind it.
+SAMPLE_DATA = "Sample data"
+ADDED_BY_SAMPLE_DATA = {
+    "created_by_id": None,
+    "created_by_name": SAMPLE_DATA,
+    "updated_by_id": None,
+    "updated_by_name": SAMPLE_DATA,
+}
+RECORD_TABLES = (organizations, contacts, deals, activities)
 
 
 def _slug(text: str) -> str:
@@ -312,23 +333,41 @@ class _Builder:
         return rows
 
 
-def seed(engine: Engine, clock: Clock) -> dict[str, int]:
-    """Replaces all data with fresh sample data, in one transaction."""
+def _added_by_sample_data(rows: list[dict]) -> list[dict]:
+    return [{**row, **ADDED_BY_SAMPLE_DATA} for row in rows]
+
+
+def id_sequence_resets() -> list[Select]:
+    """On Postgres, moves each table's id sequence past the sample data's own ids, so the
+    next record added gets a new id rather than one the sample data already uses."""
+    return [
+        select(
+            func.setval(
+                func.pg_get_serial_sequence(literal(table.name, String), literal("id", String)),
+                select(func.max(table.c.id)).scalar_subquery(),
+            )
+        )
+        for table in (organizations, contacts, deals, stage_changes, activities)
+    ]
+
+
+def load(conn: Connection, clock: Clock) -> dict[str, int]:
+    """Adds the sample data to empty tables, in the caller's transaction."""
     builder = _Builder(clock)
     orgs = builder.organizations()
     people = builder.contacts(orgs)
     deal_rows, change_rows = builder.deals(orgs, people)
     activity_rows = builder.activities(deal_rows, people)
-
-    with engine.begin() as conn:
-        for table in (activities, stage_changes, deals, contacts, organizations):
-            conn.execute(delete(table))
-        conn.execute(insert(organizations), orgs)
-        conn.execute(insert(contacts), people)
-        conn.execute(insert(deals), deal_rows)
-        conn.execute(insert(stage_changes), change_rows)
-        conn.execute(insert(activities), activity_rows)
     assert {Stage(d["stage"]) for d in deal_rows} == set(STAGE_ORDER)
+
+    conn.execute(insert(organizations), _added_by_sample_data(orgs))
+    conn.execute(insert(contacts), _added_by_sample_data(people))
+    conn.execute(insert(deals), _added_by_sample_data(deal_rows))
+    conn.execute(insert(stage_changes), change_rows)
+    conn.execute(insert(activities), _added_by_sample_data(activity_rows))
+    if conn.dialect.name == "postgresql":
+        for statement in id_sequence_resets():
+            conn.execute(statement)
     return {
         "organizations": len(orgs),
         "contacts": len(people),
@@ -336,3 +375,21 @@ def seed(engine: Engine, clock: Clock) -> dict[str, int]:
         "stage_changes": len(change_rows),
         "activities": len(activity_rows),
     }
+
+
+def seed(engine: Engine, clock: Clock) -> dict[str, int]:
+    """Replaces all data with fresh sample data, in one transaction."""
+    with engine.begin() as conn:
+        for table in (activities, stage_changes, deals, contacts, organizations):
+            conn.execute(delete(table))
+        return load(conn, clock)
+
+
+def seed_if_empty(engine: Engine, clock: Clock) -> bool:
+    """Loads the sample data only if there are no organizations, contacts, deals or
+    activities, checking and loading in one transaction. Returns whether it loaded."""
+    with engine.begin() as conn:
+        if any(conn.execute(select(exists().select_from(t))).scalar() for t in RECORD_TABLES):
+            return False
+        load(conn, clock)
+        return True

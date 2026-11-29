@@ -41,8 +41,8 @@ test("each activity shows its type and when it happened, relative to today (R-RE
     activityEntry(activity({ id: 2, type: "note", description: "Budget approved", occurred_on: "2026-11-10" })),
   ]);
   const [first, second] = screen.getAllByRole("listitem");
-  expect(within(first!).getByText("Email · Yesterday")).toBeInTheDocument();
-  expect(within(second!).getByText("Note · 10 Nov")).toBeInTheDocument();
+  expect(within(first!).getByText("Email · Yesterday · by Sam Okafor")).toBeInTheDocument();
+  expect(within(second!).getByText("Note · 10 Nov · by Sam Okafor")).toBeInTheDocument();
 });
 
 test("marking a follow-up done saves it and confirms", async () => {

@@ -1,7 +1,8 @@
 import { Building2, DollarSign, Kanban, LayoutDashboard, Plus, Users } from "lucide-react";
 import { Link, NavLink } from "react-router";
-import { ThemeToggle } from "./ThemeToggle";
+import { SearchBox } from "../features/search/SearchBox";
 import styles from "./TopBar.module.css";
+import { UserMenu } from "./UserMenu";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -33,11 +34,12 @@ export function TopBar({ onAddDeal }: { onAddDeal: () => void }) {
       </nav>
       <span className={styles.spacer} />
       <div className={styles.actions}>
-        <ThemeToggle />
+        <SearchBox />
         <button type="button" className="btn btn-primary" onClick={onAddDeal}>
           <Plus size={16} aria-hidden="true" />
           Add deal
         </button>
+        <UserMenu />
       </div>
     </header>
   );

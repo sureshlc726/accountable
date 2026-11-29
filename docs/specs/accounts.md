@@ -43,7 +43,7 @@ How people sign in, how the app names them, the menu under their initials, and t
 - **R-AUTH-9** Each organization, contact, deal and activity records who added it and when, and who last changed it and when.
   - Adding a record sets both to the person adding it. Any later save sets who last changed it, including moving a deal on the board, marking a follow-up done and editing an activity. Moving one deal on the board doesn't count as a change to the other deals in its columns.
   - Record pages show both at the foot of the details panel: "Added by Ana Ruiz on 3 Nov 2026 · Last changed by Ben Ode on 20 Nov 2026". When nobody has changed it since it was added, only the first part shows.
-  - Each activity in a timeline and in the dashboard's recent activity shows who logged it.
+  - Each activity in a timeline and in the dashboard's recent activity shows who logged it, as "by Ana Ruiz": after the type and day in a timeline ("Call · Today · by Ana Ruiz"), and on a line of its own in recent activity. Nothing shows when nobody was recorded.
   - The sample data is added by "Sample data". A record with nobody recorded, such as one made in the local database before this was added, shows "Added on 3 Nov 2026" with no name.
 - **R-AUTH-10** Everyone who signs in sees and changes the same organizations, contacts, deals and activities, and everyone can do everything. Changes made by someone else show the next time the app fetches the data: on opening a page, or on coming back to the browser window. When two people save the same record, the later save wins.
 
@@ -91,9 +91,10 @@ How people sign in, how the app names them, the menu under their initials, and t
 ### Sign-in in the frontend (§2.7)
 
 - On start-up the frontend loads `GET /api/config` for Supabase's address and publishable key, then creates the Supabase Auth client with them. The browser holds no other key.
-- The Supabase client keeps the session in localStorage, signs in with `signInWithPassword` and renews the token before it runs out.
-- `auth/AuthGate.tsx` shows the sign-in screen while there's no session, and the app once there is one.
-- The API client (`api/client.ts`) adds `Authorization: Bearer <access token>` to every request. A 401 makes it try to renew the session once and repeat the request. If that fails, the session ends and the sign-in screen shows (R-AUTH-4).
+- The Supabase client keeps the session in localStorage, signs in with `signInWithPassword` and renews the token before it runs out. Where storage is blocked, supabase-js keeps the session in memory instead, so signing in still works but lasts only until the page is reloaded.
+- `auth/AuthGate.tsx` shows the sign-in screen while there's no session, and the app once there is one. When the session goes, for whatever reason, it clears the TanStack Query cache, so nothing fetched stays behind.
+- A session that ends without the person choosing Sign out (Supabase couldn't renew it, or the API client's renewal failed) is a session that ended, so the sign-in screen says "Your session ended. Sign in again".
+- The API client (`api/client.ts`) adds `Authorization: Bearer <access token>` to every request. A 401 makes it try to renew the session once and repeat the request. If that fails, the session ends and the sign-in screen shows (R-AUTH-4), and the request's error reads "Your session ended. Sign in again."
 - Signing out calls `signOut({ scope: "local" })`, then clears the TanStack Query cache.
 - The menu's name and email come from `GET /api/me`, so the frontend never works out a name itself. Initials use `lib/initials.ts`, the same code as the contact initials on board cards.
 

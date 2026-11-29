@@ -4,7 +4,7 @@ import { mockApi, renderWithApp } from "../test/render";
 import { TopBar } from "./TopBar";
 
 function renderTopBar(at: string) {
-  mockApi({});
+  mockApi({ "GET /api/me": () => ({ id: "user-ana", email: "ana@example.com", name: "Ana Ruiz" }) });
   const onAddDeal = vi.fn();
   const view = renderWithApp(<TopBar onAddDeal={onAddDeal} />, { path: "*", at });
   return { ...view, onAddDeal, nav: screen.getByRole("navigation", { name: "Sections" }) };
@@ -41,10 +41,19 @@ test("Add deal asks for a new deal from any page", async () => {
   expect(onAddDeal).toHaveBeenCalledTimes(1);
 });
 
-test("the mode toggle sits between the sections and Add deal", () => {
+test("search, Add deal and then the initials, at the right end; no mode button (R-AUTH-7)", async () => {
   const { nav } = renderTopBar("/");
-  const toggle = screen.getByRole("button", { name: "Switch to dark mode" });
+  const search = screen.getByPlaceholderText("Search");
   const addDeal = screen.getByRole("button", { name: "Add deal" });
-  expect(nav.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(toggle.compareDocumentPosition(addDeal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const account = await screen.findByRole("button", { name: "Your account, Ana Ruiz" });
+  expect(nav.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(search.compareDocumentPosition(addDeal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(addDeal.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(account).toHaveTextContent("AR");
+  expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
+});
+
+test("the search box is in the bar on every page (R-SRCH-1)", () => {
+  renderTopBar("/deals/5");
+  expect(screen.getByRole("banner")).toContainElement(screen.getByPlaceholderText("Search"));
 });

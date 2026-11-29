@@ -89,3 +89,17 @@ test("says so when nothing has happened yet", () => {
   expect(screen.getByText("Nothing has happened yet")).toBeInTheDocument();
   expect(screen.queryByRole("list")).not.toBeInTheDocument();
 });
+
+test("each activity says who logged it; stage changes don't (R-AUTH-9)", () => {
+  renderWithApp(
+    <RecentActivity
+      entries={[
+        entry(1, { created_by_name: "Ana Ruiz" }),
+        entry(2, { kind: "stage_change", type: null, description: "Moved", created_by_name: null }),
+      ]}
+    />,
+  );
+  const [logged, moved] = items();
+  expect(logged).toHaveTextContent("by Ana Ruiz");
+  expect(moved).not.toHaveTextContent("by ");
+});

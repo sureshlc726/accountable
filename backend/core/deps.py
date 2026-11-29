@@ -10,6 +10,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import Engine
 
+from backend.core.auth import User, current_user
 from backend.core.clock import Clock
 
 
@@ -23,3 +24,4 @@ def get_clock(request: Request) -> Clock:
 
 EngineDep = Annotated[Engine, Depends(get_engine)]
 ClockDep = Annotated[Clock, Depends(get_clock)]
+UserDep = Annotated[User, Depends(current_user)]

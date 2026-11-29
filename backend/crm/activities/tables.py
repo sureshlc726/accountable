@@ -16,6 +16,7 @@ from sqlalchemy import (
 
 from backend.core.db import metadata
 from backend.core.types import UtcDateTime
+from backend.core.who import who_columns
 
 
 class ActivityType(StrEnum):
@@ -39,6 +40,7 @@ activities = Table(
     Column("done", Boolean, nullable=False, server_default=false()),
     Column("created_at", UtcDateTime(), nullable=False),
     Column("updated_at", UtcDateTime(), nullable=False),
+    *who_columns(),
     CheckConstraint(f"type IN ({_types})", name="type"),
     # Logged on exactly one record: a contact or a deal.
     CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="one_record"),

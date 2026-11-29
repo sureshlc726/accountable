@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { deal } from "../../test/fixtures";
 import { renderWithApp } from "../../test/render";
-import { DealCard, initials } from "./DealCard";
+import { DealCard } from "./DealCard";
 
 const card = () => document.querySelector("[data-deal-id]") as HTMLElement;
 
@@ -47,9 +47,10 @@ test("a deal that isn't late, a won deal, and a deal with no date have no late l
   }
 });
 
-test("initials", () => {
-  expect(initials("Emma Hughes")).toBe("EH");
-  expect(initials("Cher")).toBe("C");
-  expect(initials("Ana María de la Cruz")).toBe("AC");
-  expect(initials(null)).toBe("");
+test("shows the main contact's initials, and none without a main contact", () => {
+  const { unmount } = renderWithApp(<DealCard deal={deal({ contact_name: "Ana María de la Cruz" })} />);
+  expect(screen.getByText("AC")).toBeInTheDocument();
+  unmount();
+  renderWithApp(<DealCard deal={deal({ contact_name: null })} />);
+  expect(screen.queryByText("AC")).toBeNull();
 });

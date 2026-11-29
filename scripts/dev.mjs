@@ -2,21 +2,30 @@
 // npm run dev: the one command that starts Accountable.
 //
 // 1. Checks that Node.js 24+ and uv are installed, and says how to install them if not.
-// 2. Installs npm packages if they're missing or out of date, and Python packages with uv.
-// 3. Starts the backend (port 8000), waits until it answers, then starts the
+// 2. Reads .env and stops, naming the setting, if SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY
+//    is missing. The data stays in the local SQLite file: DATABASE_URL is never passed on.
+// 3. Installs npm packages if they're missing or out of date, and Python packages with uv.
+// 4. Starts the backend (port 8000), waits until it answers, then starts the
 //    frontend (port 5173) and opens the browser.
-// Ctrl+C stops both. Plain Node only, so it works the same on Mac, Linux and Windows.
+//
+// npm run dev:local-auth (--local-auth) signs in against the stand-in for Supabase Auth
+// on this computer instead, so it needs no settings and no internet connection.
+// Ctrl+C stops everything. Plain Node only, so it works the same on Mac, Linux and Windows.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import net from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { firstMissing, loadDotEnv, missingMessage, SUPABASE_SETTINGS } from "./settings.mjs";
+import { describePeople, STAND_IN_PORT, startStandIn } from "./stand-in-auth.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const isWin = process.platform === "win32";
 const npm = isWin ? "npm.cmd" : "npm";
 const API_PORT = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
 const WEB_PORT = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
+const LOCAL_AUTH = process.argv.includes("--local-auth");
+const LOCAL_DB = "data/accountable.db";
 
 const say = (text) => console.log(`\x1b[36m[accountable]\x1b[0m ${text}`);
 const fail = (text) => {
@@ -67,10 +76,10 @@ function portIsFree(port) {
 
 const children = [];
 
-function start(name, color, command, args, env = {}) {
+function start(name, color, command, args, env = process.env) {
   const child = spawn(command, args, {
     cwd: root,
-    env: { ...process.env, ...env },
+    env,
     shell: isWin,
     detached: !isWin,
     stdio: ["ignore", "pipe", "pipe"],
@@ -127,8 +136,30 @@ async function waitForBackend() {
   fail("The backend didn't start within a minute. Look at the [api] lines above for the reason.");
 }
 
+/** Where the backend signs people in: Supabase, from .env, or the stand-in on this computer. */
+async function signInSettings() {
+  if (!LOCAL_AUTH) {
+    loadDotEnv(root);
+    const missing = firstMissing(SUPABASE_SETTINGS);
+    if (missing) fail(missingMessage(missing));
+    return { SUPABASE_URL: process.env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY };
+  }
+  if (!(await portIsFree(STAND_IN_PORT))) fail(`Port ${STAND_IN_PORT}, for the stand-in sign-in, is already in use.`);
+  const standIn = await startStandIn();
+  say(`Signing in against the stand-in at ${standIn.url}. Made-up people:\n${describePeople()}`);
+  return { SUPABASE_URL: standIn.url, SUPABASE_PUBLISHABLE_KEY: "stand-in-publishable-key" };
+}
+
+function backendEnv(signIn) {
+  // The local file, never DATABASE_URL: npm run dev never touches the team's database.
+  const env = { ...process.env, ...signIn, ACCOUNTABLE_DB: process.env.ACCOUNTABLE_DB ?? LOCAL_DB };
+  delete env.DATABASE_URL;
+  return env;
+}
+
 async function main() {
   checkTools();
+  const signIn = await signInSettings();
   installIfNeeded();
   for (const port of [API_PORT, WEB_PORT]) {
     if (!(await portIsFree(port))) {
@@ -141,21 +172,28 @@ async function main() {
   process.on("SIGTERM", () => stopAll(0));
 
   say("Starting the backend…");
-  start("api", 35, "uv", [
-    "run",
-    "--quiet",
-    "uvicorn",
-    "backend.main:app",
-    "--port",
-    String(API_PORT),
-    "--reload",
-    "--reload-dir",
-    "backend",
-  ]);
+  start(
+    "api",
+    35,
+    "uv",
+    [
+      "run",
+      "--quiet",
+      "uvicorn",
+      "backend.main:app",
+      "--port",
+      String(API_PORT),
+      "--reload",
+      "--reload-dir",
+      "backend",
+    ],
+    backendEnv(signIn),
+  );
   await waitForBackend();
   say("Starting the frontend…");
   const open = process.env.ACCOUNTABLE_NO_OPEN ? [] : ["--", "--open"];
   start("web", 32, npm, ["run", "dev", "-w", "frontend", ...open], {
+    ...process.env,
     ACCOUNTABLE_API_PORT: String(API_PORT),
     ACCOUNTABLE_WEB_PORT: String(WEB_PORT),
   });

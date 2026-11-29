@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { mockApi, renderWithApp } from "../test/render";
 import {
+  AddedBy,
   DateText,
   ErrorPanel,
   LatePill,
@@ -93,4 +94,40 @@ test("counts use the singular for one and the plural otherwise", () => {
   expect(plural(1, "deal")).toBe("1 deal");
   expect(plural(0, "deal")).toBe("0 deals");
   expect(plural(3, "activity", "activities")).toBe("3 activities");
+});
+
+// Midday UTC, so the local date is the same in any time zone the tests run in.
+const ADDED = "2026-11-03T12:00:00Z";
+const CHANGED = "2026-11-20T12:00:00Z";
+
+test("who added a record and who last changed it, with the dates (R-AUTH-9)", () => {
+  renderWithApp(
+    <AddedBy
+      record={{
+        created_at: ADDED,
+        created_by_name: "Ana Ruiz",
+        updated_at: CHANGED,
+        updated_by_name: "Ben Ode",
+      }}
+    />,
+  );
+  expect(
+    screen.getByText("Added by Ana Ruiz on 3 Nov 2026 · Last changed by Ben Ode on 20 Nov 2026"),
+  ).toBeInTheDocument();
+});
+
+test("only who added it, when nobody has changed it since", () => {
+  renderWithApp(
+    <AddedBy
+      record={{ created_at: ADDED, created_by_name: "Ana Ruiz", updated_at: ADDED, updated_by_name: "Ana Ruiz" }}
+    />,
+  );
+  expect(screen.getByText("Added by Ana Ruiz on 3 Nov 2026")).toBeInTheDocument();
+});
+
+test("no name for a record made before anyone was recorded", () => {
+  renderWithApp(
+    <AddedBy record={{ created_at: ADDED, created_by_name: null, updated_at: CHANGED, updated_by_name: null }} />,
+  );
+  expect(screen.getByText("Added on 3 Nov 2026 · Last changed on 20 Nov 2026")).toBeInTheDocument();
 });

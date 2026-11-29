@@ -175,3 +175,13 @@ test("a failed delete says so and stays on the page", async () => {
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
 });
+
+test("the details panel says who added the contact, alone when nobody changed it since (R-AUTH-9)", async () => {
+  showPage({
+    ...ana,
+    created_at: "2026-11-03T12:00:00Z",
+    updated_at: "2026-11-03T12:00:00Z",
+    created_by_name: "Ana Ruiz",
+  });
+  expect(await screen.findByText("Added by Ana Ruiz on 3 Nov 2026")).toBeInTheDocument();
+});

@@ -21,3 +21,18 @@ test("lands on the dashboard, with sample data on every screen", async ({ page }
   }
   await expect(page.locator("[data-deal-id]")).not.toHaveCount(0);
 });
+
+test("the top bar fits on one line from 1280px wide, with no sideways scroll", async ({ page }) => {
+  for (const width of [1280, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const account = page.getByRole("button", { name: /^Your account/ });
+    await expect(account).toBeVisible();
+    const bar = await page.getByRole("banner").boundingBox();
+    const button = await account.boundingBox();
+    expect(button!.x + button!.width, `initials inside the bar at ${width}px`).toBeLessThanOrEqual(bar!.x + bar!.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scroll at ${width}px`).toBe(
+      width,
+    );
+  }
+});

@@ -1,3 +1,4 @@
+import { fakeAuth } from "../test/auth";
 import { mockApi } from "../test/render";
 import { api, ApiError, unwrap } from "./client";
 
@@ -54,4 +55,46 @@ test("any other failure asks the user to try again (R-Q-4)", async () => {
   const error = await failureOf(loadDeals());
   expect(error.message).toBe("Couldn't load deals. Try again.");
   expect(error.status).toBe(500);
+});
+
+// --- the sign-in token (R-AUTH-4) ---------------------------------------------
+
+test("the sign-in token goes on every request", async () => {
+  const seen: (string | null)[] = [];
+  vi.stubGlobal("fetch", async (request: Request) => {
+    seen.push(request.headers.get("Authorization"));
+    return Response.json([]);
+  });
+  await loadDeals();
+  await unwrap(api.POST("/api/organizations", { body: { name: "Northwind" } }), "Couldn't save.");
+  expect(seen).toEqual(["Bearer test-access-token", "Bearer test-access-token"]);
+});
+
+test("a 401 renews the session once and repeats the request with the new token", async () => {
+  const seen: { token: string | null; body: string }[] = [];
+  vi.stubGlobal("fetch", async (request: Request) => {
+    seen.push({ token: request.headers.get("Authorization"), body: await request.text() });
+    if (seen.length === 1) return Response.json({ detail: "Sign in to continue" }, { status: 401 });
+    return Response.json({ id: 3 });
+  });
+  const saved = await unwrap(api.POST("/api/organizations", { body: { name: "Northwind" } }), "Couldn't save.");
+  expect(saved).toEqual({ id: 3 });
+  expect(seen.map((s) => s.token)).toEqual(["Bearer test-access-token", "Bearer renewed-access-token"]);
+  expect(seen[1]?.body).toBe(seen[0]?.body);
+  expect(fakeAuth.state.calls).toEqual(["refreshSession"]);
+});
+
+test("when renewing fails, the session ends and the error says to sign in again", async () => {
+  fakeAuth.state.refreshFails = true;
+  mockApi({ "GET /api/deals": () => Response.json({ detail: "Sign in to continue" }, { status: 401 }) });
+  const error = await failureOf(loadDeals());
+  expect(error.message).toBe("Your session ended. Sign in again.");
+  expect(fakeAuth.state.calls).toEqual(["refreshSession", "signOut local"]);
+});
+
+test("a second 401 after renewing ends nothing more: the error says to sign in again", async () => {
+  mockApi({ "GET /api/deals": () => Response.json({ detail: "Sign in to continue" }, { status: 401 }) });
+  const error = await failureOf(loadDeals());
+  expect(error.status).toBe(401);
+  expect(fakeAuth.state.calls).toEqual(["refreshSession"]);
 });

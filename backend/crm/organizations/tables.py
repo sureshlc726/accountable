@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, Table, Text
 
 from backend.core.db import metadata
 from backend.core.types import UtcDateTime
+from backend.core.who import who_columns
 
 organizations = Table(
     "organizations",
@@ -13,4 +14,5 @@ organizations = Table(
     Column("notes", Text),
     Column("created_at", UtcDateTime(), nullable=False),
     Column("updated_at", UtcDateTime(), nullable=False),
+    *who_columns(),
 )

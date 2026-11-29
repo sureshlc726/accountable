@@ -1,11 +1,34 @@
 import createClient from "openapi-fetch";
+import { authClient } from "../auth/supabase";
 import type { paths } from "./schema";
+
+async function withToken(request: Request, token: string | undefined): Promise<Response> {
+  const headers = new Headers(request.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  return globalThis.fetch(new Request(request, { headers }));
+}
+
+/** Every request carries the sign-in token. A 401 renews the session once and repeats the
+ * request; if renewing fails, the session ends and the sign-in screen shows (R-AUTH-4). */
+async function signedInFetch(request: Request): Promise<Response> {
+  const auth = await authClient();
+  const { data } = await auth.getSession();
+  const response = await withToken(request.clone(), data.session?.access_token);
+  if (response.status !== 401) return response;
+  const renewed = await auth.refreshSession();
+  const token = renewed.data.session?.access_token;
+  if (renewed.error || !token) {
+    await auth.signOut({ scope: "local" });
+    return response;
+  }
+  return withToken(request, token);
+}
 
 /** The typed API client. Every route and body is checked against the generated schema.
  * `fetch` is looked up on each call, so tests can replace it. */
 export const api = createClient<paths>({
   baseUrl: globalThis.location?.origin ?? "",
-  fetch: (request) => globalThis.fetch(request),
+  fetch: signedInFetch,
 });
 
 /** An error to show the user: a plain message, plus a message per field when a form was refused. */
@@ -34,6 +57,7 @@ export async function unwrap<T>(call: Promise<Result<T>>, failure: string): Prom
   if (result.response.ok) return result.data as T;
   const body = (result.error ?? {}) as { detail?: unknown; fields?: Record<string, string> };
   const fields = body.fields ?? {};
+  if (result.response.status === 401) throw new ApiError("Your session ended. Sign in again.", 401);
   if (result.response.status === 404)
     throw new ApiError("That record no longer exists. It may have been deleted.", 404);
   if (result.response.status === 422) {

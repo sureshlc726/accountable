@@ -141,7 +141,7 @@ The design is in `docs/mockups/final/`, with a screenshot beside each page. It t
   - It holds the wordmark with the tagline beside it in Instrument Serif, then the five sections in order (Dashboard, Organizations, Contacts, Deals, Pipeline), each with a Lucide icon.
   - The current section is an `--inverse` pill: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode.
   - On the right, in this order: the search box (R-SRCH-1, `docs/specs/search.md`), "Add deal" as a Sea Green button, and the round button with the person's initials that opens the menu (R-AUTH-7, `docs/specs/accounts.md`). The theme is chosen in that menu; the top bar has no mode button of its own.
-  - Everything fits on one line from 1280px wide. Below 1440px the tagline is hidden, to make room for the search box. The wordmark stays.
+  - Everything fits on one line from 1280px wide. Below 1520px the tagline is hidden, to make room for the search box and the initials, so the bar fits on 1280px and 1440px screens. The wordmark stays.
 - **Sign-in screen**: signed out, the sign-in screen takes the place of the whole page, top bar included (R-AUTH-1, design in `docs/specs/accounts.md`).
 - **Routes** (each one shows the sign-in screen when signed out):
   - `/` Dashboard

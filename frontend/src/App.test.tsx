@@ -35,6 +35,7 @@ function mockBackend() {
     "GET /api/organizations": () => [],
     "GET /api/contacts": () => [],
     "GET /api/deals": () => [],
+    "GET /api/me": () => ({ id: "user-sam", email: "sam@example.com", name: "Sam Okafor" }),
   });
 }
 
@@ -53,10 +54,9 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
 });
 
-test("waits for meta, then opens on the dashboard dated with today from the API (R-REC-6)", async () => {
+test("loads meta first, then opens on the dashboard dated with today from the API (R-REC-6)", async () => {
   const calls = mockBackend();
   await startAppAt("/");
-  expect(screen.getByLabelText("Loading")).toBeInTheDocument();
   expect(await screen.findByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument();
   expect(screen.getByText("Friday 27 November 2026")).toBeInTheDocument();
   expect(calls[0]?.path).toBe("/api/meta");
@@ -85,17 +85,18 @@ test("an unknown address shows Page not found inside the app", async () => {
   expect(screen.getByRole("navigation", { name: "Sections" })).toBeInTheDocument();
 });
 
-test("toasts follow the mode, from the top bar's toggle (R-MODE-4)", async () => {
+test("toasts follow the theme chosen in the menu (R-MODE-4)", async () => {
   mockBackend();
   const user = await startAppAt("/");
   const { toast } = await import("sonner");
-  await user.click(await screen.findByRole("button", { name: "Switch to dark mode" }));
+  await user.click(await screen.findByRole("button", { name: "Your account, Sam Okafor" }));
+  await user.click(await screen.findByRole("menuitemradio", { name: "Dark" }));
   act(() => {
     toast("Deal saved");
   });
   expect(await screen.findByText("Deal saved")).toBeInTheDocument();
   expect(document.querySelector("[data-sonner-toaster]")).toHaveAttribute("data-sonner-theme", "dark");
 
-  await user.click(screen.getByRole("button", { name: "Switch to light mode" }));
+  await user.click(screen.getByRole("menuitemradio", { name: "Light" }));
   expect(document.querySelector("[data-sonner-toaster]")).toHaveAttribute("data-sonner-theme", "light");
 });

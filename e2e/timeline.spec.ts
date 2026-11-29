@@ -12,7 +12,7 @@ test("log on a contact and on a deal; the deal's call shows on its main contact 
   await timeline.getByRole("button", { name: "Log activity" }).click();
   await expect(page.getByText("Activity logged")).toBeVisible();
   await expect(timeline.getByRole("listitem").first()).toContainText("Met at the trade fair");
-  await expect(timeline.getByRole("listitem").first()).toContainText("Note · Today");
+  await expect(timeline.getByRole("listitem").first()).toContainText("Note · Today · by Ana Ruiz");
 
   const deals = await apiGet<Deal[]>(request, "/api/deals");
   const deal = deals.find((d) => d.stage === "qualified" && d.contact_id)!;
@@ -76,4 +76,18 @@ test("a change of stage appears as an entry, and activities can be edited, marke
   await expect(page.getByRole("alertdialog")).toContainText("Only this activity will be deleted.");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(timeline.getByRole("listitem").filter({ hasText: "Send the signed contract" })).toHaveCount(0);
+});
+
+test("the dashboard's recent activity says who logged each activity", async ({ page, request }) => {
+  const contacts = await apiGet<Contact[]>(request, "/api/contacts");
+  await page.goto(`/contacts/${contacts[0]!.id}`);
+  const timeline = page.getByRole("region", { name: "Timeline" });
+  await timeline.getByLabel("What happened").fill("Asked about delivery times");
+  await timeline.getByRole("button", { name: "Log activity" }).click();
+  await expect(page.getByText("Activity logged")).toBeVisible();
+
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  const newest = page.getByRole("region", { name: "Recent activity" }).getByRole("listitem").first();
+  await expect(newest).toContainText("Asked about delivery times");
+  await expect(newest).toContainText("by Ana Ruiz");
 });

@@ -112,7 +112,8 @@ def upgrade() -> None:
         sa.Column("description", sa.Text(), nullable=False),
         sa.Column("occurred_on", sa.Date(), nullable=False),
         sa.Column("follow_up_on", sa.Date(), nullable=True),
-        sa.Column("done", sa.Boolean(), server_default=sa.text("0"), nullable=False),
+        # false(), not "0": Postgres refuses an integer default on a boolean. SQLite still gets 0.
+        sa.Column("done", sa.Boolean(), server_default=sa.false(), nullable=False),
         sa.Column("created_at", UTC_TEXT, nullable=False),
         sa.Column("updated_at", UTC_TEXT, nullable=False),
         sa.CheckConstraint("type IN ('note', 'call', 'email')", name=op.f("ck_activities_type")),

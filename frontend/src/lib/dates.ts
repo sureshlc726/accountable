@@ -60,6 +60,13 @@ export function relativeDay(iso: string, today: string): string {
   return iso.slice(0, 4) === today.slice(0, 4) ? formatDayShort(iso) : formatDay(iso);
 }
 
+/** The calendar date of a UTC timestamp in the viewer's own time zone, as "YYYY-MM-DD" */
+export function localDate(timestamp: string): string {
+  const moment = new Date(timestamp);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
+}
+
 /** The local time of a UTC timestamp, such as 10:42 */
 export function formatTime(timestamp: string): string {
   return new Date(timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });

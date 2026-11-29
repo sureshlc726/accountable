@@ -82,7 +82,9 @@ class DealOut(BaseModel):
     is_late: bool
     activity_count: int
     created_at: datetime
+    created_by_name: str | None
     updated_at: datetime
+    updated_by_name: str | None
 
 
 class StageChangeOut(BaseModel):
@@ -91,3 +93,12 @@ class StageChangeOut(BaseModel):
     from_stage: Stage
     to_stage: Stage
     changed_at: datetime
+
+
+class DealMatch(BaseModel):
+    """A deal found by the top bar's search, with its organization and stage as the detail."""
+
+    id: int
+    name: str
+    stage: Stage
+    organization_name: str | None

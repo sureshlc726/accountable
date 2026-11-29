@@ -3,8 +3,10 @@ optional follow-up date and a done flag."""
 
 from sqlalchemy import Connection, delete, insert, select, update
 
+from backend.core.auth import User
 from backend.core.clock import Clock
 from backend.core.errors import Invalid, NotFound
+from backend.core.who import created_by, updated_by
 from backend.crm.activities.schemas import ActivityIn, ActivityOut, ActivityPatch
 from backend.crm.activities.tables import activities
 from backend.crm.contacts import service as contacts_service
@@ -51,7 +53,7 @@ def list_all(conn: Connection) -> list[ActivityOut]:
     return _many(conn, _select())
 
 
-def create(conn: Connection, clock: Clock, data: ActivityIn) -> ActivityOut:
+def create(conn: Connection, clock: Clock, user: User, data: ActivityIn) -> ActivityOut:
     if data.contact_id is not None and not contacts_service.exists(conn, data.contact_id):
         raise Invalid("That contact doesn't exist", {"contact_id": "That contact doesn't exist"})
     if data.deal_id is not None and not deals_service.exists(conn, data.deal_id):
@@ -61,13 +63,15 @@ def create(conn: Connection, clock: Clock, data: ActivityIn) -> ActivityOut:
     values["type"] = data.type.value
     new_id = conn.execute(
         insert(activities)
-        .values(**values, created_at=now, updated_at=now)
+        .values(**values, created_at=now, updated_at=now, **created_by(user))
         .returning(activities.c.id)
     ).scalar_one()
     return get(conn, new_id)
 
 
-def update_(conn: Connection, clock: Clock, activity_id: int, data: ActivityPatch) -> ActivityOut:
+def update_(
+    conn: Connection, clock: Clock, user: User, activity_id: int, data: ActivityPatch
+) -> ActivityOut:
     get(conn, activity_id)
     changes = data.model_dump(exclude_unset=True)
     if "type" in changes:
@@ -76,7 +80,7 @@ def update_(conn: Connection, clock: Clock, activity_id: int, data: ActivityPatc
         conn.execute(
             update(activities)
             .where(activities.c.id == activity_id)
-            .values(**changes, updated_at=clock.now_utc())
+            .values(**changes, updated_at=clock.now_utc(), **updated_by(user))
         )
     return get(conn, activity_id)
 

@@ -1,0 +1,28 @@
+# Render: Accountable as one web service on the free plan (R-RUN-14).
+# FastAPI serves the built frontend and the API. Migrations run when it starts, and
+# an empty database gets the sample data once. Every push to main deploys.
+# The three settings are entered in Render's dashboard, never written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    branch: main
+    autoDeploy: true
+    # uv installs the Python in .python-version, whatever Render's own is.
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci && npm run build -w frontend
+    startCommand: uv run --frozen --no-dev uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # The team's time zone for "today" (R-REC-6).
+      - key: ACCOUNTABLE_TZ
+        value: America/New_York
+      # Supabase's session pooler string: Render can't reach the direct connection.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

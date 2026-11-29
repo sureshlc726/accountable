@@ -6,7 +6,16 @@ import { ApiError } from "../../api/client";
 import { useMeta } from "../../api/meta";
 import { useDeleteOrganization, useOrganization } from "../../api/queries";
 import { ConfirmDelete, organizationDeleteText } from "../../components/ConfirmDelete";
-import { DateText, LatePill, LoadingPanel, Money, StagePill, StatusPill, ErrorPanel } from "../../components/Display";
+import {
+  AddedBy,
+  DateText,
+  ErrorPanel,
+  LatePill,
+  LoadingPanel,
+  Money,
+  StagePill,
+  StatusPill,
+} from "../../components/Display";
 import { NotFound } from "../../components/NotFound";
 import { Details, RecordHeader, recordStyles as styles } from "../../components/RecordLayout";
 import { toastError } from "../../lib/forms";
@@ -63,6 +72,7 @@ export function OrganizationPage() {
               ["Notes", org.notes],
             ]}
           />
+          <AddedBy record={org} />
         </section>
         <div className={styles.stack}>
           <section className="panel" aria-label="Contacts">

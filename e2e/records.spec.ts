@@ -1,7 +1,7 @@
 // Success criterion 3: contacts can be filtered by status, and each record's page
 // shows the records it's linked to.
-import { expect, test } from "./fixtures";
-import { type Deal, apiGet } from "./helpers";
+import { expect, PEOPLE, test } from "./fixtures";
+import { type Deal, apiGet, search } from "./helpers";
 
 test("contacts can be filtered by each status", async ({ page }) => {
   await page.goto("/contacts");
@@ -59,4 +59,48 @@ test("an unknown record says it wasn't found", async ({ page, problems }) => {
   await expect(page.getByRole("heading", { name: "Deal not found" })).toBeVisible();
   // The browser reports the 404 response itself; that one is expected here.
   problems.splice(0, problems.length, ...problems.filter((p) => !p.includes("404")));
+});
+
+test("a record shows who added it and, after someone else changes it, who last changed it", async ({
+  page,
+  openAs,
+}) => {
+  await page.goto("/organizations");
+  await page.getByRole("button", { name: "Add organization" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Quayside Traders");
+  await dialog.getByRole("button", { name: "Save organization" }).click();
+  await expect(page.getByText("Organization saved")).toBeVisible();
+  await search(page, "Search organizations", "Quayside");
+  await page.getByRole("link", { name: "Quayside Traders" }).click();
+  await expect(page.getByText(/^Added by Ana Ruiz on \d+ \w+ 2026$/)).toBeVisible();
+  const address = page.url();
+
+  // Ben, signed in in another browser, changes it.
+  const ben = await openAs(PEOPLE.ben);
+  await ben.goto(address);
+  await ben.getByRole("button", { name: "Edit", exact: true }).first().click();
+  await ben.getByRole("dialog").getByLabel("Industry").fill("Retail");
+  await ben.getByRole("dialog").getByRole("button", { name: "Save organization" }).click();
+  await expect(ben.getByText("Last changed by Ben Ode", { exact: false })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(/Added by Ana Ruiz on .* · Last changed by Ben Ode on /)).toBeVisible();
+});
+
+test.describe("someone with no display name", () => {
+  test.use({ asPerson: PEOPLE.casey });
+
+  test("shows as their email", async ({ page }) => {
+    await page.goto("/contacts/1");
+    await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+    await page.getByRole("dialog").getByLabel("Job title").fill("Head of buying");
+    await page.getByRole("dialog").getByRole("button", { name: "Save contact" }).click();
+    await expect(page.getByText(/Last changed by casey@example.com on /)).toBeVisible();
+  });
+});
+
+test("a sample record was added by Sample data", async ({ page }) => {
+  await page.goto("/organizations/1");
+  await expect(page.getByText(/^Added by Sample data on /)).toBeVisible();
 });

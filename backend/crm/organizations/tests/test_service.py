@@ -4,12 +4,15 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import Connection
 
+from backend.conftest import SIGNED_IN, Person
 from backend.core.clock import Clock
 from backend.core.errors import NotFound
 from backend.crm.organizations import service
 from backend.crm.organizations.schemas import OrganizationIn, OrganizationPatch
 from backend.crm.stages import Stage
 from backend.crm.tests import factories as make
+
+USER = SIGNED_IN.as_user()
 
 
 def test_create_read_update_delete(conn: Connection, clock: Clock) -> None:
@@ -19,7 +22,7 @@ def test_create_read_update_delete(conn: Connection, clock: Clock) -> None:
     assert created.industry == "Retail"
     assert created.created_at.utcoffset() == timedelta(0)
 
-    updated = service.update_(conn, clock, created.id, OrganizationPatch(notes="Key account"))
+    updated = service.update_(conn, clock, USER, created.id, OrganizationPatch(notes="Key account"))
     assert updated.notes == "Key account"
     assert updated.industry == "Retail"  # fields not sent are kept
 
@@ -53,3 +56,22 @@ def test_list_counts_contacts_open_deals_and_open_value(conn: Connection, clock:
     assert north.open_deal_count == 2
     assert north.open_value_cents == 2_500_000
     assert listed["Acme"].contact_count == 0
+
+
+ANA = Person(id="user-ana", email="ana@example.com", display_name="Ana Ruiz").as_user()
+BEN = Person(id="user-ben", email="ben@example.com", display_name="Ben Ode").as_user()
+
+
+def test_who_added_and_who_last_changed_it(conn: Connection, clock: Clock) -> None:
+    added = make.organization(conn, clock, by=ANA)
+    assert (added.created_by_name, added.updated_by_name) == ("Ana Ruiz", "Ana Ruiz")
+
+    changed = service.update_(conn, clock, BEN, added.id, OrganizationPatch(notes="Key"))
+    assert (changed.created_by_name, changed.updated_by_name) == ("Ana Ruiz", "Ben Ode")
+
+
+def test_search_finds_part_of_a_name_with_the_industry(conn: Connection, clock: Clock) -> None:
+    make.organization(conn, clock, "Northwind Ltd", industry="Retail")
+    make.organization(conn, clock, "Southwind")
+    found = service.search(conn, "NORTH", limit=5)
+    assert [(o.name, o.industry) for o in found] == [("Northwind Ltd", "Retail")]

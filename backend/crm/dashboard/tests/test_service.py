@@ -5,12 +5,15 @@ from datetime import date
 import pytest
 from sqlalchemy import Connection
 
+from backend.conftest import SIGNED_IN, Person
 from backend.core.clock import Clock
 from backend.crm.dashboard import service
 from backend.crm.deals import service as deals_service
 from backend.crm.deals.schemas import DealMove
 from backend.crm.stages import Stage
 from backend.crm.tests import factories as make
+
+USER = SIGNED_IN.as_user()
 
 K = 100_000  # one thousand dollars, in cents
 
@@ -139,7 +142,7 @@ def test_recent_activity_is_the_ten_newest_and_none_in_the_future(
     make.activity(
         conn, clock, contact_id=contact.id, occurred_on=date(2026, 12, 1), description="Planned"
     )
-    deals_service.move(conn, clock, deal.id, DealMove(stage=Stage.won, index=0))
+    deals_service.move(conn, clock, USER, deal.id, DealMove(stage=Stage.won, index=0))
 
     recent = service.build(conn, clock).recent
     assert len(recent) == 10
@@ -169,3 +172,21 @@ def test_follow_ups_and_recent_activity_carry_the_organization(
         "Solo Trader": None,
     }
     assert {e.organization_name for e in result.recent} == {"Halvorsen Freight", None}
+
+
+ANA = Person(id="user-ana", email="ana@example.com", display_name="Ana Ruiz").as_user()
+BEN = Person(id="user-ben", email="ben@example.com", display_name="Ben Ode").as_user()
+
+
+def test_recent_activity_says_who_logged_it(conn: Connection, clock: Clock) -> None:
+    contact = make.contact(conn, clock)
+    deal = make.deal(conn, clock, by=ANA)
+    make.activity(conn, clock, contact_id=contact.id, by=ANA)
+    deals_service.move(conn, clock, BEN, deal.id, DealMove(stage=Stage.qualified, index=0))
+
+    recent = service.build(conn, clock).recent
+
+    activity = next(e for e in recent if e.kind == "activity")
+    change = next(e for e in recent if e.kind == "stage_change")
+    assert activity.created_by_name == "Ana Ruiz"
+    assert change.created_by_name is None

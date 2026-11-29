@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response
 
-from backend.core.deps import ClockDep, EngineDep
+from backend.core.deps import ClockDep, EngineDep, UserDep
 from backend.crm.contacts import service as contacts_service
 from backend.crm.contacts.schemas import ContactOut
 from backend.crm.deals import service as deals_service
@@ -24,10 +24,10 @@ def list_organizations(engine: EngineDep) -> list[OrganizationOut]:
 
 @router.post("", name="create", status_code=201)
 def create_organization(
-    data: OrganizationIn, engine: EngineDep, clock: ClockDep
+    data: OrganizationIn, engine: EngineDep, clock: ClockDep, user: UserDep
 ) -> OrganizationOut:
     with engine.begin() as conn:
-        return service.create(conn, clock, data)
+        return service.create(conn, clock, user, data)
 
 
 @router.get("/{organization_id}", name="get")
@@ -45,10 +45,10 @@ def get_organization(
 
 @router.patch("/{organization_id}", name="update")
 def update_organization(
-    organization_id: int, data: OrganizationPatch, engine: EngineDep, clock: ClockDep
+    organization_id: int, data: OrganizationPatch, engine: EngineDep, clock: ClockDep, user: UserDep
 ) -> OrganizationOut:
     with engine.begin() as conn:
-        return service.update_(conn, clock, organization_id, data)
+        return service.update_(conn, clock, user, organization_id, data)
 
 
 @router.delete("/{organization_id}", name="delete", status_code=204)

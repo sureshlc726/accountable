@@ -4,6 +4,7 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Toaster } from "sonner";
 import { MetaProvider } from "./api/meta";
+import { AuthGate } from "./auth/AuthGate";
 import { AppShell } from "./components/AppShell";
 import { LoadingPanel } from "./components/Display";
 import { NotFound } from "./components/NotFound";
@@ -38,7 +39,8 @@ const router = createBrowserRouter([
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 0 },
+      // Coming back to the window shows what others changed meanwhile (R-AUTH-10).
+      queries: { retry: 1, refetchOnWindowFocus: true, staleTime: 0 },
       mutations: { retry: 0 },
     },
   });
@@ -64,15 +66,17 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Tooltip.Provider delayDuration={300}>
-        <MetaProvider
-          fallback={
-            <div style={{ padding: 24 }}>
-              <LoadingPanel rows={4} />
-            </div>
-          }
-        >
-          <RouterProvider router={router} />
-        </MetaProvider>
+        <AuthGate>
+          <MetaProvider
+            fallback={
+              <div style={{ padding: 24 }}>
+                <LoadingPanel rows={4} />
+              </div>
+            }
+          >
+            <RouterProvider router={router} />
+          </MetaProvider>
+        </AuthGate>
         <ThemedToaster />
       </Tooltip.Provider>
     </QueryClientProvider>

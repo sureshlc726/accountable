@@ -2,12 +2,15 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import Connection
 
+from backend.conftest import SIGNED_IN, Person
 from backend.core.clock import Clock
 from backend.core.errors import Invalid, NotFound
 from backend.crm.contacts import service
 from backend.crm.contacts.schemas import ContactIn, ContactPatch
 from backend.crm.contacts.tables import ContactStatus
 from backend.crm.tests import factories as make
+
+USER = SIGNED_IN.as_user()
 
 
 def test_create_with_and_without_an_organization(conn: Connection, clock: Clock) -> None:
@@ -21,12 +24,12 @@ def test_create_with_and_without_an_organization(conn: Connection, clock: Clock)
 def test_read_update_delete(conn: Connection, clock: Clock) -> None:
     contact = make.contact(conn, clock, email="ana@example.com", job_title="Buyer")
     updated = service.update_(
-        conn, clock, contact.id, ContactPatch(status=ContactStatus.qualified, phone=" 0400 ")
+        conn, clock, USER, contact.id, ContactPatch(status=ContactStatus.qualified, phone=" 0400 ")
     )
     assert updated.status == ContactStatus.qualified
     assert updated.phone == "0400"
     assert updated.email == "ana@example.com"
-    cleared = service.update_(conn, clock, contact.id, ContactPatch(email=None))
+    cleared = service.update_(conn, clock, USER, contact.id, ContactPatch(email=None))
     assert cleared.email is None
     service.delete_(conn, contact.id)
     with pytest.raises(NotFound):
@@ -55,3 +58,23 @@ def test_unknown_organization_is_refused(conn: Connection, clock: Clock) -> None
     with pytest.raises(Invalid) as error:
         make.contact(conn, clock, organization_id=999)
     assert "organization_id" in error.value.fields
+
+
+ANA = Person(id="user-ana", email="ana@example.com", display_name="Ana Ruiz").as_user()
+BEN = Person(id="user-ben", email="ben@example.com", display_name="Ben Ode").as_user()
+
+
+def test_who_added_and_who_last_changed_it(conn: Connection, clock: Clock) -> None:
+    added = make.contact(conn, clock, by=ANA)
+    assert (added.created_by_name, added.updated_by_name) == ("Ana Ruiz", "Ana Ruiz")
+
+    changed = service.update_(conn, clock, BEN, added.id, ContactPatch(job_title="CFO"))
+    assert (changed.created_by_name, changed.updated_by_name) == ("Ana Ruiz", "Ben Ode")
+
+
+def test_search_finds_part_of_a_name_with_the_organization(conn: Connection, clock: Clock) -> None:
+    org = make.organization(conn, clock, "Northwind Ltd")
+    make.contact(conn, clock, "Ana Ruiz", organization_id=org.id)
+    make.contact(conn, clock, "Ben Ode")
+    found = service.search(conn, "ruI", limit=5)
+    assert [(c.name, c.organization_name) for c in found] == [("Ana Ruiz", "Northwind Ltd")]

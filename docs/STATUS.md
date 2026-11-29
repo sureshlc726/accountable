@@ -16,22 +16,57 @@ The MVP is built. Each change since has its own `docs/changes/<branch name>/` fo
 
 You don't need to install Python. uv downloads Python 3.12 the first time.
 
+### Set up Supabase and `.env`, once
+
+Accountable signs people in with Supabase Auth, and the built app keeps its data in Supabase's Postgres. `npm run dev` needs the first two settings below; `npm start` and Render need all three. The tests need none of them.
+
+1. Create a project at https://supabase.com (the free plan is enough).
+2. **Turn on asymmetric signing keys.** In the dashboard, open Project Settings, JWT Keys, and start using a new ECC (P-256) or RSA signing key. Older projects sign tokens with a shared secret (HS256), which the backend refuses, so every request would answer "Sign in to continue".
+3. **Copy the settings into `.env`.** Copy `.env.example` to `.env` at the repo root and fill in:
+   - `SUPABASE_URL`: the project URL, such as `https://abcd1234.supabase.co` (Project Settings, Data API).
+   - `SUPABASE_PUBLISHABLE_KEY`: the publishable key, starting `sb_publishable_` (Project Settings, API Keys). It's public by design, since the browser uses it, but it stays in `.env` anyway.
+   - `DATABASE_URL`: the **session pooler** connection string (Connect, Session pooler), with your database password in it. Render can't reach the direct connection, and the transaction pooler breaks psycopg's prepared statements.
+
+   `.env` is ignored by git. A command that needs a setting that's missing stops and names it.
+4. **Add the people.** There's no sign-up page. In Authentication, Users, choose Add user, Create new user, with their email and a password, and tick Auto Confirm User. Then give them a display name, which is what Accountable shows: in the SQL Editor, run
+
+   ```sql
+   update auth.users
+   set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"display_name": "Ana Ruiz"}'
+   where email = 'ana@example.com';
+   ```
+
+   Someone with no display name is shown by their email. A new display name shows on records they save from then on; records saved before keep the old one.
+
+The first time the built app starts against the empty Supabase database, it creates the tables and loads the sample data. It never loads sample data again, even if every record is deleted. `npm run seed` refuses to touch Postgres.
+
 ### The commands
 
 Run them from the repo's folder:
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts Accountable and opens it in your browser at http://localhost:5173. The first run installs everything it needs, which takes a few minutes and needs the internet. After that, no internet is needed. Ctrl+C stops it |
-| `npm run seed` | Replaces all data with fresh sample data, dated from today. It works while the app is running: refresh the browser afterwards |
+| `npm run dev` | Starts Accountable and opens it in your browser at http://localhost:5173, on the sign-in screen. It keeps its data in the local SQLite file and signs in against Supabase, so it needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env` and an internet connection; it never uses `DATABASE_URL`. The first run installs everything it needs, which takes a few minutes. Ctrl+C stops it |
+| `npm run dev:local-auth` | The same, but signs in against a stand-in for Supabase Auth on this computer (port 5300), so it needs no settings and no internet. It prints its made-up people when it starts: `ana@example.com` (password `stand-in-ana`), `ben@example.com` (`stand-in-ben`) and `casey@example.com` (`stand-in-casey`, no display name) |
+| `npm start` | Runs the built app the way Render does: builds the frontend, then one server at http://localhost:8000 serving the frontend and the API, against Supabase's Postgres at `DATABASE_URL`, signed in against Supabase. Needs all three settings |
+| `npm run seed` | Replaces all data in the local SQLite file with fresh sample data, dated from today. It works while the app is running: refresh the browser afterwards. It refuses a Postgres database |
 | `npm test` | Runs every test: backend (pytest), frontend (type check and Vitest), then end-to-end (Playwright's own Chromium, several at once). About 30 seconds. It fails if any test fails, and never touches your data. The first run downloads Chromium, which needs the internet once |
 | `npm run test:e2e:chrome` | The end-to-end tests in the installed Google Chrome instead. On a laptop where company policy adds extensions to Chrome, it takes several minutes |
-| `npm run check` | Every quality check, then every test: Prettier, ESLint, ruff, ty, gitleaks, then `npm test` with unit test coverage of at least 80%. It runs them all, prints a summary, and fails if any failed |
+| `npm run check` | Every quality check, then every test: the registry check, Prettier, ESLint, ruff, ty, gitleaks, then `npm test` with unit test coverage of at least 80%. It runs them all, prints a summary, and fails if any failed |
 | `npm run check:quick` | The same, without the end-to-end tests |
 | `npm run format` | Fixes the formatting (Prettier and ruff format) |
 
-- **Ports:** the backend runs on port 8000 and the frontend on 5173. The end-to-end tests use ports from 8101 and from 5201, one pair per worker, so they can run while the app is open.
-- **Your data** lives in `data/accountable.db`. Delete that file to start again with fresh sample data.
+- **Ports:** the backend runs on port 8000 and the frontend on 5173. The end-to-end tests use ports from 8101 and from 5201, one pair per worker, and the stand-in sign-in on 5300, so they can run while `npm run dev` is open (but not while `npm run dev:local-auth` is, since both use 5300).
+- **Your data** under `npm run dev` lives in `data/accountable.db`. Delete that file to start again with fresh sample data. The team's data lives in Supabase.
+
+### Deploy to Render, once
+
+1. Push the repo to GitHub.
+2. In Render's dashboard, choose New, Blueprint, and pick the repo. Render reads `render.yaml`: one free web service that installs the packages, builds the frontend, runs Uvicorn, and checks `/api/health`.
+3. Render asks for `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (they're `sync: false` in the file, so they're never written in it). Paste the same values as in `.env`.
+4. Set `ACCOUNTABLE_TZ` in `render.yaml` to the team's time zone, such as `Australia/Sydney`; it's `America/New_York` for now. It decides "today" for everyone.
+
+Every push to `main` deploys. The app answers at its onrender.com address. On the free plan it sleeps after 15 minutes with no visits, and the first visit after that waits while it wakes.
 
 ### For developers
 
@@ -42,7 +77,7 @@ Run them from the repo's folder:
   - Review or switch the hooks off with `/hooks`.
 - **Claude Code subagents** (`.claude/agents/`, both on Sonnet, neither changes code). Claude Code loads new subagents when it starts, so restart it after adding one.
   - **reviewer** reviews a branch, commit or range against `docs/REVIEW.md`. Its Bash runs only commands that read (`.claude/hooks/reviewer-read-only.mjs`). Hooks in an agent's file only run once the folder is trusted.
-  - **ui-check** checks the running app (`npm run dev` first) with the Playwright MCP server, in light and dark mode. Its screenshots go in `.playwright-mcp/`, which git ignores.
+  - **ui-check** checks the running app (`npm run dev:local-auth` first) with the Playwright MCP server, in light and dark mode, signed in as a stand-in person. Its screenshots go in `.playwright-mcp/`, which git ignores.
 - **API types:** after changing any backend route or schema, run `npm run gen:api` to regenerate `frontend/src/api/openapi.json` and `schema.d.ts`, and commit both. `npm test` fails if they're out of date.
 - **Database migrations:** after changing a table in `backend/crm/<module>/tables.py`:
   1. Run `uv run alembic revision --autogenerate -m "what changed"`.
@@ -52,12 +87,13 @@ Run them from the repo's folder:
   The app applies new migrations by itself the next time it starts.
 - **Opening the browser:** set `ACCOUNTABLE_NO_OPEN=1` to stop `npm run dev` from opening a browser tab.
 - **How the end-to-end tests run:**
-  - Global setup runs `uv sync` and builds the frontend once.
-  - The tests then run in parallel. Each Playwright worker starts its own backend (port 8101+n, database `data/e2e-n.db`) and its own `vite preview` of the build (port 5201+n). See `e2e/servers.ts`.
+  - Global setup runs `uv sync`, builds the frontend once, and starts the stand-in for Supabase Auth on port 5300. It never reads `.env`.
+  - The tests then run in parallel. Each Playwright worker starts its own backend (port 8101+n, database `data/e2e-n.db`, `SUPABASE_URL` pointing at the stand-in) and its own `vite preview` of the build (port 5201+n). See `e2e/servers.ts`.
+  - Each worker signs in once per stand-in person through the sign-in screen and reuses the saved browser state. Tests start signed in as Ana Ruiz; `test.use({ signedOut: true })` or `test.use({ asPerson: PEOPLE.casey })` changes that, and `openAs(PEOPLE.ben)` opens a second browser as someone else. See `e2e/fixtures.ts`.
   - Before each test, the worker's data is reset with the seed command.
   - The day is fixed at 27 Nov 2026 (`ACCOUNTABLE_TODAY`), in UTC.
   - A test fails on any console error or warning, and on any request that leaves the computer.
-- **npm registry:** `package-lock.json` resolves every package from `https://registry.npmjs.org/`. If your npm uses a private mirror, it still installs through it, but an `npm install` that changes packages can write the mirror's address into the lockfile. Put those URLs back to `https://registry.npmjs.org/` before committing.
+- **npm registry:** the repo's `.npmrc` sets `registry=https://registry.npmjs.org/`, which wins over a laptop's own npm settings for installs in this repo, so a company mirror's address never lands in `package-lock.json`. The `registry` check in `npm run check` and `check:quick` (so CI too) fails, naming each package, if any `resolved` URL in `package-lock.json` isn't on `https://registry.npmjs.org/`, or any package in `uv.lock` isn't from `https://pypi.org/simple`. If your network blocks the public registry, ask before falling back to a mirror.
 - **Workers:** half the CPU cores, at most one per 3 GB of memory. The cap is 8 for Chromium and 3 for `test:e2e:chrome`. `ACCOUNTABLE_E2E_WORKERS` overrides it.
 - **CI** (`.github/workflows/ci.yml`): GitHub Actions runs on every push to any branch. One job, `check`, installs gitleaks and scans for secrets first, then installs Node and uv and runs `npm run check:quick`. CI doesn't run the end-to-end tests, so run `npm run check` locally before calling a piece of work done. CI needs no secrets. On a fork, enable workflows in the **Actions** tab first, and pushing a workflow file needs the `workflow` scope (`gh auth refresh -s workflow`).
 - **Where the build differs from `docs/changes/mvp/plan.md`:**
@@ -267,3 +303,29 @@ Run them from the repo's folder:
   - Every requirement ID lives in exactly one area file. Section numbers are kept in the area files' headings, such as "Data model (§2.3)", so the "spec §…" comments in the code still lead to the right place through the index.
   - `AGENTS.md`: read `docs/spec.md` first, then only the area files the change touches, and update the area files a change affects in the same change. The by-eye pass is in `docs/specs/quality.md` §3.
   - `docs/REVIEW.md`: the spec passes cover the area files, and flag an affected area file the change didn't update. The reviewer and ui-check subagents point at the area files and the renamed passes.
+- 2026-11-29: **Sign-in, search and a user menu built** from `docs/changes/multi-user/plan.md`, all three phases (R-AUTH-1–10, R-SRCH-1–5, R-MODE-1–6, R-RUN-1–15, R-SEED-6).
+  - **Phase 1, sign-in and the database:**
+    - The backend picks its database from `ACCOUNTABLE_DB`, then `DATABASE_URL` (Postgres through psycopg, a pool of 5), then `data/accountable.db`, and reads only its environment. Every `/api` route but `/health` and `/config` needs a Supabase token, checked against Supabase's public keys (ES256 or RS256 only), fetched once and again at most once a minute. `/config` and `/me` are new. FastAPI serves `frontend/dist` with `index.html` for client routes, and `/docs`, `/redoc` and the public schema are off. Render's host is allowed when `RENDER_EXTERNAL_HOSTNAME` is set.
+    - Migration `0002_who_did_what.py` adds the four who-did-what columns. Each service records the signed-in person; moving a deal records the mover on that deal only, and locks the columns' rows on Postgres. The sample data is added by "Sample data". A new database (no `alembic_version` before start-up) is seeded once, in the same transaction as the emptiness check. `npm run seed` refuses a Postgres address before making an engine.
+    - The frontend loads `/api/config`, makes one Supabase Auth client, and shows the sign-in screen until someone signs in, on every route, keeping the address. Every API request carries the token; a 401 renews once and repeats, then ends the session. Record pages say who added and last changed them; timelines and recent activity say who logged each activity. Data refetches when the window regains focus.
+    - `npm start`, `npm run dev:local-auth`, `scripts/stand-in-auth.mjs`, `render.yaml`, `.env.example`, `.npmrc` and the `registry` check are new. `npm run dev` reads `.env` and names a missing setting.
+  - **Phase 2, search:** `GET /api/search?q=`, with each module's `search(conn, q, limit)` matching `lower(name) LIKE lower(:pattern) ESCAPE '\'`, names starting with the search first. The top bar's search box (cmdk) waits 150ms, keeps the previous results while loading, opens with `/`, and closes then clears with Esc. The tagline hides below 1440px.
+  - **Phase 3, the menu:** `lib/theme.ts` now has Light, Dark and System (the default), System following the device through `matchMedia`; `index.html`'s inline script does the same before the app loads. `UserMenu` (Radix dropdown) has the name and email from `/me`, the theme choices and Sign out. `ThemeToggle` is gone. Initials come from `lib/initials.ts`, shared with the board's cards.
+  - **Where the build differs from the plan:**
+    - **Routes in `test_sign_in_required.py`** come from the app's own OpenAPI schema, not `app.routes`: FastAPI 0.165 keeps included routers nested and lazy, so `app.routes` holds only two entries.
+    - **A body naming someone** (`created_by_name` in a create) is refused with a 422, since the request schemas forbid unknown fields, rather than saved with the token's person. A query or header naming someone else is ignored, and the token's person is recorded.
+    - **`scripts/settings.mjs`** is new, shared by `dev.mjs` and `start.mjs` for reading `.env`.
+    - **The stand-in runs on `127.0.0.1:5300`**, not `localhost`, so the browser, Python and Node all reach the same address.
+    - **Search's SQL helpers** (`name_contains`, `starts_first`) sit in `core/fields.py` beside the LIKE patterns, so the three modules share one match and one order.
+    - **With storage blocked**, supabase-js keeps the session in memory, so signing in works until a reload. The plan didn't say; the spec now does (`accounts.md` §2.7).
+    - **`render.yaml`'s `ACCOUNTABLE_TZ`** is `America/New_York` as a placeholder: set it to the team's zone.
+    - **`.npmrc`** was written by the user: Claude Code's permission check refused to let the agent write a file that bypasses the company npm mirror.
+  - **ui-check** against `npm run dev:local-auth`, signed in as the stand-in's Ana Ruiz, in light and dark mode: no console errors or warnings, no request off the computer, and the sign-in screen, menu and search results match the spec and the brand. It found one bug, now fixed: **at exactly 1440px the top bar overflowed**, since the tagline only hid below 1440px, and the initials button hung off the bar's end with a sideways scroll. The tagline now hides below 1520px (`look-and-feel.md` updated), and a new `smoke` test checks the bar fits with no sideways scroll at 1280, 1440 and 1600px; it failed before the fix. Its other notes were expected: your local database predates this change, so its records show "Added on …" with no name (R-AUTH-9), and stage changes record nobody (`accounts.md` §2.3). Two minor notes are left: the search box's input reports `aria-expanded="true"` even with its list closed (cmdk sets it), and on the contact page a long email wraps mid-word in the details panel.
+    - **Watch for:** the Playwright MCP server saved ui-check's screenshots in the repo root, not in `.playwright-mcp/`, despite plain file names. They were deleted by hand. The ui-check instructions, or the MCP server's output folder setting in `.mcp.json`, need a look.
+  - **First start against Supabase's Postgres failed** (Risk 1 in the plan): `0001_initial.py` gave `activities.done` the default `0`, which Postgres refuses on a boolean ("column "done" is of type boolean but default expression is of type integer"). It's now `sa.false()`, which is still `0` on SQLite, so existing SQLite files are unaffected. Postgres rolls back the failed migration, so nothing was left half-made. Found by reading the seed for the same kind of thing: the sample data is inserted with its own ids, which on Postgres don't move the id sequences, so the first record anyone added would have clashed with id 1. The start-up seed now moves each sequence past the sample ids on Postgres. Both have a test that failed first: the Postgres rendering of the migrations now checks the boolean default, and the sequence statements are checked as Postgres SQL. Neither can be proved without a real Postgres: try `npm start` again.
+  - **Tests:** `npm run check` passes all 11 checks: 171 backend (96% coverage), 379 frontend (98% lines) and 45 end-to-end tests. Every unit test runs in under half a second.
+  - **Not checked yet, and needs you** (the agents can't edit `.env`):
+    - Fill in `.env` as above, then run `npm run check` once with it filled in and once without, to confirm the tests never use it (success criterion 1).
+    - `npm run dev` signed in against the real Supabase, and `npm start` against Supabase's Postgres for the first time (Risk 1 in the plan: no test runs Postgres).
+    - **The by-eye pass** (`docs/specs/quality.md` §3): every section and action in light and dark mode, signed in against Supabase, the sign-in screen, the menu, the search results, the top bar at 1280px, a second person signed in elsewhere, and `npm start`. Record the result here. **The change isn't ready to merge until it's recorded.**
+    - Then Deploy: the reviewer, review fixes, `docs/IMPROVE.md`, the merge and the first deploy to Render.

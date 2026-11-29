@@ -143,3 +143,19 @@ test("shows a loading panel, then a plain message if the deal can't be loaded", 
   expect(screen.getByLabelText("Loading")).toBeInTheDocument();
   expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the deal. Try again.");
 });
+
+test("the details panel says who added the deal and who last changed it (R-AUTH-9)", async () => {
+  renderDealPage(
+    {},
+    {
+      ...fleet,
+      created_at: "2026-11-03T12:00:00Z",
+      created_by_name: "Sample data",
+      updated_at: "2026-11-20T12:00:00Z",
+      updated_by_name: "Ben Ode",
+    },
+  );
+  expect(
+    await screen.findByText("Added by Sample data on 3 Nov 2026 · Last changed by Ben Ode on 20 Nov 2026"),
+  ).toBeInTheDocument();
+});

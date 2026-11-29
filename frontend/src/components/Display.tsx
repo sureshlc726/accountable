@@ -1,7 +1,7 @@
 // Small pieces used everywhere: money, dates, stage and status pills.
 import type { ContactStatus, Stage } from "../api/types";
 import { useStage } from "../api/meta";
-import { formatDay, formatDayShort } from "../lib/dates";
+import { formatDay, formatDayShort, localDate } from "../lib/dates";
 import { formatMoney, formatMoneyShort } from "../lib/money";
 import { STAGE_STYLES, STATUS_STYLES } from "../lib/stageStyles";
 
@@ -105,5 +105,29 @@ export function ErrorPanel({ error }: { error: Error }) {
         {error.message}
       </p>
     </div>
+  );
+}
+
+type WhoDidWhat = {
+  created_at: string;
+  created_by_name?: string | null;
+  updated_at: string;
+  updated_by_name?: string | null;
+};
+
+function byOn(verb: string, name: string | null | undefined, timestamp: string): string {
+  const day = formatDay(localDate(timestamp));
+  return name ? `${verb} by ${name} on ${day}` : `${verb} on ${day}`;
+}
+
+/** "Added by Ana Ruiz on 3 Nov 2026 · Last changed by Ben Ode on 20 Nov 2026" (R-AUTH-9).
+ * Only the first part when nobody has changed it since; no name when none was recorded. */
+export function AddedBy({ record }: { record: WhoDidWhat }) {
+  const changed = record.updated_at !== record.created_at;
+  return (
+    <p className="muted" style={{ marginTop: 16, fontSize: 13 }}>
+      {byOn("Added", record.created_by_name, record.created_at)}
+      {changed && ` · ${byOn("Last changed", record.updated_by_name, record.updated_at)}`}
+    </p>
   );
 }

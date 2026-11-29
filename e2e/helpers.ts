@@ -19,6 +19,7 @@ export type Deal = {
   contact_id: number | null;
   contact_name: string | null;
   organization_id: number | null;
+  organization_name: string | null;
   is_late: boolean;
   activity_count: number;
 };
@@ -44,7 +45,8 @@ export async function search(page: Page, placeholder: string, text: string): Pro
 /** Picks an option in a searchable picker (organization or contact). */
 export async function pick(page: Page, label: string, option: string): Promise<void> {
   await page.getByLabel(label, { exact: true }).click();
-  await page.locator("[cmdk-input]").fill(option);
+  // The picker's own search, in its popover, not the top bar's search box.
+  await page.locator("[data-radix-popper-content-wrapper] [cmdk-input]").fill(option);
   await page
     .getByRole("option", { name: new RegExp(option) })
     .first()

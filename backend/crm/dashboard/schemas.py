@@ -63,6 +63,8 @@ class RecentEntry(BaseModel):
     # The organization of the deal, or of the contact, for context.
     organization_id: int | None = None
     organization_name: str | None = None
+    # Who logged an activity. Stage changes don't record who made them.
+    created_by_name: str | None = None
 
 
 class Dashboard(BaseModel):

@@ -1,6 +1,9 @@
 """Every route in spec §2.4 answers with the right status and shape."""
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
+from backend.conftest import Person, auth_header
 
 
 def _org(client: TestClient, name: str = "Northwind Ltd") -> dict:
@@ -136,7 +139,41 @@ def test_validation_errors_name_the_fields(client: TestClient) -> None:
     assert bad_link["fields"] == {"organization_id": "That organization doesn't exist"}
 
 
-def test_there_is_no_reset_route(client: TestClient) -> None:
-    paths = client.get("/openapi.json").json()["paths"]
+def test_there_is_no_reset_route(app: FastAPI, client: TestClient) -> None:
+    paths = app.openapi()["paths"]
     assert not [p for p in paths if "reset" in p or "test" in p]
     assert client.post("/api/test/reset").status_code == 404
+
+
+ANA = Person(id="user-ana", email="ana@example.com", display_name="Ana Ruiz")
+BEN = Person(id="user-ben", email="ben@example.com")
+
+
+def test_who_added_and_last_changed_each_record_comes_from_the_token(
+    client: TestClient,
+) -> None:
+    org = client.post("/api/organizations", json={"name": "Northwind"}, headers=auth_header(ANA))
+    assert org.json()["created_by_name"] == "Ana Ruiz"
+    assert org.json()["updated_by_name"] == "Ana Ruiz"
+
+    changed = client.patch(
+        f"/api/organizations/{org.json()['id']}", json={"notes": "Key"}, headers=auth_header(BEN)
+    )
+    assert changed.json()["created_by_name"] == "Ana Ruiz"
+    assert changed.json()["updated_by_name"] == "ben@example.com"
+
+
+def test_the_person_never_comes_from_the_body_query_or_other_headers(client: TestClient) -> None:
+    spoofed_body = client.post(
+        "/api/organizations", json={"name": "Northwind", "created_by_name": "Mallory"}
+    )
+    assert spoofed_body.status_code == 422
+
+    created = client.post(
+        "/api/organizations",
+        json={"name": "Northwind"},
+        params={"created_by_name": "Mallory", "user": "Mallory"},
+        headers={**auth_header(ANA), "X-User": "Mallory", "X-User-Name": "Mallory"},
+    )
+    assert created.status_code == 201
+    assert created.json()["created_by_name"] == "Ana Ruiz"

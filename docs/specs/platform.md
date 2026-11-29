@@ -27,7 +27,8 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
   - at most 15 cyclomatic complexity per function: ESLint's `complexity` rule and ruff's C901,
   - tsc for the frontend and ty for the backend,
   - gitleaks over the repo's files and its git history, allowing the git-ignored `.env`. Wherever gitleaks runs (here, the pre-commit hook and CI) it lists each leak with its file, line and rule, and its commit when it's in the history, with the secret itself redacted,
-  - unit test coverage of at least 80%: lines, statements, functions and branches in Vitest, and lines with branches in pytest.
+  - unit test coverage of at least 80%: lines, statements, functions and branches in Vitest, and lines with branches in pytest,
+  - `registry`: every package in `package-lock.json` resolves from `https://registry.npmjs.org/` and every package in `uv.lock` from `https://pypi.org/simple`, naming any that doesn't. A package from a company mirror would install on one laptop but not in CI or on Render. The repo's `.npmrc` sets the public npm registry, so `npm install` uses it whatever a laptop's own npm settings say.
 
   No rule is weakened in the code. The three places where a rule can't fit are approved by the product owner: `any` for TanStack Table's column types and the React Compiler's `incompatible-library` warning on `useReactTable` (both in `DataTable.tsx`, each with a disable comment that gives the reason), and Playwright's `async ({}, use)` fixtures (ESLint's own `allowObjectPatternsAsParameters` option, for `e2e/` only).
 - **R-RUN-9** Hooks run the checks automatically:
@@ -111,7 +112,8 @@ browser ──> FastAPI (8000, or Render's port) ──> Postgres on Supabase (D
 
   It uses `npm.cmd` and `taskkill` on Windows, and runs the same way on every OS. It reads `.env` with Node's own `process.loadEnvFile`, sets `ACCOUNTABLE_DB`, and passes on the Supabase settings. With `--local-auth` (R-RUN-15) it also starts the stand-in and points the backend at it.
 - **Start runner** (`scripts/start.mjs`, behind `npm start`): reads `.env`, checks the three settings, builds the frontend, then starts `uv run uvicorn backend.main:app --port 8000` with no `ACCOUNTABLE_DB`, so the backend uses `DATABASE_URL`.
-- **Stand-in for Supabase Auth** (`scripts/stand-in-auth.mjs`): a plain Node script with no dependencies. It makes a signing key with `node:crypto` when it starts, and answers the few Supabase Auth routes the app uses: signing in with a password, renewing a session, signing out, the user, and the public keys. Its tokens look like Supabase's, so the backend checks them the same way. It isn't part of the app and never ships in it.
+- **Settings for the Node scripts** (`scripts/settings.mjs`): reads `.env` with `process.loadEnvFile`, and names the first missing setting. Used by the dev and start runners.
+- **Stand-in for Supabase Auth** (`scripts/stand-in-auth.mjs`): a plain Node script with no dependencies, on `http://127.0.0.1:5300`. It makes a signing key with `node:crypto` when it starts, and answers the few Supabase Auth routes the app uses: signing in with a password, renewing a session, signing out, the user, and the public keys, with Supabase's response and error shapes. Its tokens look like Supabase's, so the backend checks them the same way. `POST /stand-in/refresh` with `{"fail": true}` makes renewing a session fail, for tests. It isn't part of the app and never ships in it.
 - **Check runner** (`scripts/check.mjs`): a plain Node script with no dependencies, behind `npm run check` and `npm run check:quick` (R-RUN-8). It runs every check even after one fails, prints a pass or fail summary, and exits non-zero if any failed. Its settings live in `eslint.config.mjs`, `.prettierrc.json` and `.prettierignore`, `.gitleaks.toml`, the `[tool.ruff]`, `[tool.coverage]` and `[tool.ty]` sections of `pyproject.toml`, and the `coverage` block in `frontend/vite.config.ts`.
 
 ### Libraries (§2.2)
@@ -189,7 +191,9 @@ backend/
                       at start-up applies migrations and seeds a new or empty database
   registry.py         imports every module's tables onto the shared MetaData
   openapi.py          writes the OpenAPI schema for `npm run gen:api`
-  conftest.py         shared pytest fixtures
+  conftest.py         shared pytest fixtures: a database per test, one signing key per session
+                      whose public half the app is given, a signed-in `client` and an
+                      `anon_client`, and a guard that fails any connection off this computer
   core/               plumbing every module uses, with no business rules
     settings.py       ACCOUNTABLE_DB, ACCOUNTABLE_TODAY (tests only), ACCOUNTABLE_TZ,
                       DATABASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, RENDER_EXTERNAL_HOSTNAME
@@ -198,9 +202,11 @@ backend/
                       SQLite pragmas, transactions
     auth.py           the User, checking tokens against Supabase's public keys, current_user,
                       GET /config and GET /me
+    who.py            the four who-did-what columns, and their values from the User
     deps.py           FastAPI dependencies for the engine, the clock and the signed-in person
     types.py          UtcDateTime column type, which refuses times with no zone
-    fields.py         trimming text, email check, plain field messages
+    fields.py         trimming text, email check, plain field messages, LIKE patterns and
+                      the name match and order used by search
     errors.py         error responses, field-level validation errors
     migrate.py        upgrade_to_head(), used at start-up, by the seed and by tests
     tests/

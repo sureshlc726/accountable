@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ApiError } from "../../api/client";
 import { useDeal, useDealTimeline, useDeleteDeal } from "../../api/queries";
 import { ConfirmDelete, dealDeleteText } from "../../components/ConfirmDelete";
-import { DateText, LatePill, LoadingPanel, Money, StagePill, ErrorPanel } from "../../components/Display";
+import { AddedBy, DateText, ErrorPanel, LatePill, LoadingPanel, Money, StagePill } from "../../components/Display";
 import { NotFound } from "../../components/NotFound";
 import { Details, RecordHeader, recordStyles as styles } from "../../components/RecordLayout";
 import { Timeline } from "../../components/Timeline";
@@ -75,6 +75,7 @@ export function DealPage() {
               ],
             ]}
           />
+          <AddedBy record={deal} />
         </section>
         {timeline ? <Timeline entries={timeline} target={{ deal_id: deal.id }} /> : <LoadingPanel />}
       </div>

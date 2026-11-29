@@ -20,6 +20,11 @@ ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     422: {"model": ErrorOut, "description": "Some fields need attention"},
 }
 
+# Documented on every route behind the sign-in check.
+SIGN_IN_RESPONSE: dict[int | str, dict[str, object]] = {
+    401: {"model": ErrorOut, "description": "Sign in to continue"},
+}
+
 
 class NotFound(Exception):
     def __init__(self, what: str) -> None:

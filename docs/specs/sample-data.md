@@ -27,5 +27,5 @@ Part of the spec for Accountable. Start from `docs/spec.md`: it summarizes the w
 - **Seed** (`backend/seed/`): run with `uv run python -m backend.seed`, through `npm run seed` (`scripts/seed.mjs`).
   - It takes the database file from `ACCOUNTABLE_DB`, so the end-to-end tests use the same command to reset their own databases.
   - It refuses a Postgres database before it opens a transaction (R-RUN-3). `scripts/seed.mjs` doesn't read `.env`, so it never sees `DATABASE_URL`, and the seed checks the database it's given as well.
-  - The backend calls the same loading code when it creates a new SQLite database, and when it starts against an empty Postgres database. On Postgres it checks that the database is empty and loads the data in one transaction.
+  - The backend calls the same loading code when it starts against a new database, SQLite or Postgres. A database is new when no migration had ever run on it (it had no `alembic_version` table) before start-up. The backend then checks that it has no organizations, contacts, deals or activities, and loads the data, in one transaction. A database that has been migrated before is never seeded at start-up, even if every record has been deleted, and a database from before sign-in was added gets its migration but no sample data.
   - The app has no reset route, and nothing used only by tests ships inside it.

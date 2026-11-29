@@ -3,14 +3,9 @@ import { Link } from "react-router";
 import type { Deal } from "../../api/types";
 import { LatePill } from "../../components/Display";
 import { formatDayShort } from "../../lib/dates";
+import { initials } from "../../lib/initials";
 import { formatMoneyShort } from "../../lib/money";
 import styles from "./Pipeline.module.css";
-
-export function initials(name: string | null | undefined): string {
-  if (!name) return "";
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "")).toUpperCase();
-}
 
 /** A card on the board (R-PIPE-6). A late card is tinted Raspberry, with a Late
  * label and its date in Raspberry (R-PIPE-8). */

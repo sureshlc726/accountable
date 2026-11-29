@@ -14,7 +14,9 @@ export function organization(over: Partial<Organization> = {}): Organization {
     open_deal_count: 0,
     open_value_cents: 0,
     created_at: at,
+    created_by_name: "Sam Okafor",
     updated_at: at,
+    updated_by_name: "Sam Okafor",
     ...over,
   };
 }
@@ -32,7 +34,9 @@ export function contact(over: Partial<Contact> = {}): Contact {
     deal_count: 0,
     activity_count: 0,
     created_at: at,
+    created_by_name: "Sam Okafor",
     updated_at: at,
+    updated_by_name: "Sam Okafor",
     ...over,
   };
 }
@@ -53,7 +57,9 @@ export function deal(over: Partial<Deal> = {}): Deal {
     is_late: false,
     activity_count: 0,
     created_at: at,
+    created_by_name: "Sam Okafor",
     updated_at: at,
+    updated_by_name: "Sam Okafor",
     ...over,
   };
 }
@@ -71,7 +77,9 @@ export function activity(over: Partial<Activity> = {}): Activity {
     follow_up_on: null,
     done: false,
     created_at: at,
+    created_by_name: "Sam Okafor",
     updated_at: at,
+    updated_by_name: "Sam Okafor",
     ...over,
   };
 }

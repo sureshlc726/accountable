@@ -28,6 +28,7 @@ export function RecentActivity({ entries }: { entries: RecentEntry[] }) {
                 <div>
                   <div className={styles.text}>{entry.description}</div>
                   <RecordContext item={entry} className={styles.for} />
+                  {entry.created_by_name && <div className={styles.for}>by {entry.created_by_name}</div>}
                 </div>
                 <span className={styles.when}>{day === "Today" ? `Today, ${formatTime(entry.entered_at)}` : day}</span>
               </li>
