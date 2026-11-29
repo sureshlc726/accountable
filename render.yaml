@@ -18,7 +18,7 @@ services:
         value: "24"
       # The team's time zone for "today" (R-REC-6).
       - key: ACCOUNTABLE_TZ
-        value: America/New_York
+        value: Australia/Sydney
       # Supabase's session pooler string: Render can't reach the direct connection.
       - key: DATABASE_URL
         sync: false
